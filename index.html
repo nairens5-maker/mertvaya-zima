@@ -73,6 +73,16 @@ h2{margin:0 0 8px}p{line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chip{display:flex;align-items:center;gap:3px;border:1px solid var(--line);padding:1px 6px;font-size:12px}#panel .chip svg{width:16px;height:16px}
 .progress{height:8px;background:#000;border:1px solid var(--line)}.progress i{display:block;height:100%;background:#d8a040}
 #panel button:disabled{opacity:.4}#panel .slot.empty:disabled{opacity:.6}
+#app canvas#compass{left:50%;top:6px;transform:translateX(-50%);width:min(340px,36vw);height:56px}
+#carHud{left:50%;top:66px;transform:translateX(-50%);font-size:13px;white-space:nowrap;background:#101316b0;padding:3px 10px}#carHud b{font-size:17px}
+body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.driving #tb [data-a=reload],body.driving #tb [data-a=crouch],body.driving #tb [data-a=prone]{display:none}
+#fps{top:auto;bottom:2px}
+.mob #top button{min-width:42px;padding:0 7px}
+#panel canvas.map{display:block;margin:6px auto;touch-action:manipulation;border:1px solid var(--line)}
+.legend span{display:inline-block;white-space:nowrap;margin-right:8px}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px}
+.mapwrap.wide{display:flex;gap:14px;align-items:flex-start}.mapwrap.wide .mapside{flex:1;min-width:0}.mapwrap.wide .mapleft canvas{margin:0!important}
+#panel[data-mode=map]{padding-top:12px;padding-bottom:12px}
+@media (orientation:portrait){#app canvas#compass{top:136px;width:min(320px,82vw)}#carHud{top:200px}}
 </style>
 <script>addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#8e0f12;color:#fff;padding:8px;font:13px sans-serif';d.textContent='Ошибка: '+e.message+' (строка '+e.lineno+')';document.body.appendChild(d)});</script>
 <div id="app">
@@ -80,18 +90,19 @@ h2{margin:0 0 8px}p{line-height:1.45}
 <div class="o" id="film"></div><div class="o" id="fps"></div>
 <div class="o" id="hurt"></div><div class="o" id="cross"></div>
 <div class="o" id="stats"></div><div class="o" id="info"></div>
-<div class="o" id="hint"></div><div class="o" id="tag" hidden></div><div class="o" id="msg"></div>
+<div class="o" id="hint"></div><div class="o" id="tag" hidden></div><div class="o" id="msg"></div><canvas class="o" id="compass" hidden></canvas><div class="o" id="carHud" hidden></div>
 <div id="slots"></div>
 <div id="zone"><div id="pad"><div id="knob"></div></div></div>
 <div id="tb"><button data-a="sprint">Бег</button><button data-a="reload">Заряд.</button><button data-a="use">Взять</button><button data-a="jump">Прыжок</button><button data-a="crouch">Присесть</button><button data-a="prone">Лечь</button><button data-a="hit">УДАР</button></div>
-<div id="top"><button data-m="craft">Крафт</button><button data-m="bag">Рюкзак</button><button data-m="pause" aria-label="Пауза">II</button></div>
+<div id="top"><button data-m="craft">Крафт</button><button data-m="bag">Рюкзак</button><button data-m="map">Карта</button><button data-m="pause" aria-label="Пауза">II</button></div>
 <div class="screen" id="menu"><div class="in">
 <h1>Мёртвая зима</h1>
 <p>Россия, после катастрофы. Посёлок занесло снегом, а по улицам бродят заражённые. Ешь, пей, грейся, мастери оружие и переживи как можно больше ночей.</p>
 <p id="saveInfo" hidden></p>
 <button class="go" id="cont" hidden>Продолжить</button> <button class="go" id="start">Начать выживать</button> <button id="gfxBtn">Настройки графики</button>
 <p class="touchtext"><b>Управление:</b> веди пальцем в левой нижней части экрана, чтобы идти. Веди по остальному экрану, чтобы смотреть. «УДАР» можно держать и одновременно тянуть пальцем для прицеливания. «Бег», «Присесть» и «Лечь» включаются и выключаются касанием. Двери открываются и закрываются кнопкой действия. Удобнее играть, повернув телефон горизонтально.</p>
-<p class="desk"><b>Компьютер:</b> WASD — ходьба, Shift — бег, пробел — прыжок, Z — присесть, X — лечь, мышь — обзор (если курсор не захватился, веди с зажатой кнопкой), клик — удар или выстрел, E — взять или открыть дверь, R — зарядить, 1–6 — оружие, C — крафт, I — рюкзак, Esc или P — пауза.</p>
+<p class="desk"><b>Компьютер:</b> WASD — ходьба, Shift — бег, пробел — прыжок, Z — присесть, X — лечь, мышь — обзор (если курсор не захватился, веди с зажатой кнопкой), клик — удар или выстрел, E — взять, открыть дверь или сесть в машину, M — карта, R — зарядить, 1–6 — оружие, C — крафт, I — рюкзак, Esc или P — пауза.</p>
+<p><b>Транспорт:</b> подойди к машине и нажми кнопку действия. Джойстик (или WASD) — газ, задний ход и руль, «Тормоз» (пробел) — тормоз. Бензин в канистрах ищи в гаражах и на военной базе. База на севере, смотри карту.</p>
 <p>В начале у тебя ничего нет: оружие, еду и припасы ищи по миру, находки мерцают. Включи звук и убери беззвучный режим.</p>
 <p>Стреляй и руби по конечностям: без ног враг ползёт, без рук бьёт слабее, без головы падает. Костёр согревает и кипятит воду. Игра содержит много крови и расчленёнку (18+).</p>
 
@@ -310,6 +321,17 @@ breath(v){nz({v:v*.12,t:.2,a:.1,f:1500,type:'bandpass',q:.9});nz({v:v*.09,t:.22,
 zombie(kind,s,mode){const T={runner:[150,900,1500,38],fat:[62,380,820,19],brute:[52,330,700,17],woman:[230,820,1750,31],ded:[88,500,950,23],crawler:[110,600,1300,46],soldier:[84,470,900,25],walker:[96,540,1050,27]}[kind]||[96,540,1050,27];
 const att=mode==='attack',die_=mode==='die';voice({v:(att?.34:die_?.3:.2)*s.vol,t:att?.45:die_?1.1:rr(.7,1.5),f:T[0]*rr(.9,1.12)*(att?1.35:1),bend:die_?.45:att?1.2:rr(.7,1.15),f1:T[1],f2:T[2],rough:T[3]*(att?1.5:1),mouth:att?1.25:rr(.6,1.2),pan:s.pan,rev:.35})}};
 function spatial(x,z,range=32){const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz)||1;return{vol:Math.pow(Math.max(0,1-d/range),1.6),pan:(Math.cos(P.yaw)*dx-Math.sin(P.yaw)*dz)/d*.85}}
+/* ---------- звуки машины ---------- */
+let eng=null;
+Object.assign(SFX,{
+engine(on,speed=0,thr=0){if(!ac)return;if(!eng){if(!on)return;const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),am=ac.createOscillator(),ag=ac.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';g.gain.value=0;am.type='sine';ag.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);am.connect(ag);ag.connect(g.gain);g.connect(mix);o.start();o2.start();am.start();eng={o,o2,f,g,am,ag}}
+const t=ac.currentTime,gear=speed<5?speed:speed<10?2+(speed-5)*.7:2.6+(speed-10)*.55,hz=34+gear*11+thr*9;eng.o.frequency.setTargetAtTime(hz,t,.08);eng.o2.frequency.setTargetAtTime(hz*.502,t,.08);eng.am.frequency.setTargetAtTime(hz*.5,t,.08);eng.f.frequency.setTargetAtTime(230+gear*80+thr*260,t,.1);eng.g.gain.setTargetAtTime(on?.085+thr*.05:0,t,on?.12:.06);eng.ag.gain.setTargetAtTime(on?.03:0,t,.06)},
+ignite(){for(let i=0;i<5;i++)nz({v:.22,t:.07,f:700,type:'bandpass',q:2,d:i*.11});tn({v:.2,t:.5,f:40,f2:90,type:'sawtooth',d:.55})},
+carDoor(){nz({v:.35,t:.09,f:900,f2:200});tn({v:.18,t:.1,f:130,f2:70,type:'triangle',d:.02})},
+horn(){for(const f of[392,494])tn({v:.16,t:.45,f,f2:f,type:'square',a:.02,rev:.25})},
+crash(k){nz({v:.7*k,t:.35,f:2600,f2:180,rev:.3});tn({v:.4*k,t:.25,f:110,f2:40,type:'triangle'});for(let i=0;i<3;i++)tn({v:.14*k,t:.12,f:900+i*430,f2:700+i*300,type:'triangle',d:.02+i*.04})},
+carHit(){nz({v:.5,t:.2,f:700,f2:120,rev:.15});tn({v:.3,t:.14,f:95,f2:45,type:'sine'})},
+pour(){for(let i=0;i<7;i++)nz({v:.18,t:.12,f:500+i*60,type:'bandpass',q:5,d:i*.14})}});
 /* ---------- мир ---------- */
 const R=(a,b)=>a+Math.random()*(b-a),SIZE=140;
 let statics=[],solids=[],nodes=[],houses=[];
@@ -335,7 +357,7 @@ solid(u,v,su,sv,top=0,hy0=0,hy1=0){const[x,z]=P_(u,v);return solid(x,z,dir%2?sv:
 /* мебель: блок с препятствием */
 f(u,v,su,h,sv,c,mt,y0=0){K.b(u,y0+h/2+.06,v,su,h,sv,c,mt);K.solid(u,v,su,sv,y0+h)},
 loot(t,u,v){const[x,z]=P_(u,v);loot(t,x,z)},
-item(u,v,list){const[x,z]=P_(u,v);spots.push({x,z,list})}};return K}
+item(u,v,list){const[x,z]=P_(u,v);spots.push({x,z,y:0,list})}};return K}
 /* стена вдоль u (along=1) или v с проёмами [центр, ширина, 'd'|'w'] */
 function wallRun(K,along,fix,from,to,H,col,mt,ops=[],o={}){const th=o.th||.28;
 const piece=(a,b,y0,y1)=>{if(b-a<.02||y1-y0<.02)return;const c=(a+b)/2,l=b-a;K.b(along?c:fix,(y0+y1)/2,along?fix:c,along?l:th,y1-y0,along?th:l,col,mt);
@@ -367,13 +389,14 @@ function sign(K,text,v,y,bg,fg){const px=.085,gl_=[...text].map(c=>FONT[c]).filt
 K.b(0,y,v,tw+.36,.62,.08,bg,5);K.b(0,y+.34,v,tw+.42,.07,.14,0xd5dce0,1);let u=-tw/2;
 for(const g of gl_){for(let r=0;r<5;r++)for(let i=0;i<g[r].length;i++)if(g[r][i]==='1')K.b(u+i*px+px/2,y+(2-r)*px,v+.05,px*.96,px*.96,.025,fg,7);u+=(g[0].length+1)*px}}
 /* ---------- мебель ---------- */
-const table=(K,u,v,su=1.2,sv=.8,c=0x6a4628)=>{K.b(u,.8,v,su,.07,sv,c,3);for(const a of[-1,1])for(const b of[-1,1])K.b(u+a*(su/2-.08),.42,v+b*(sv/2-.08),.08,.72,.08,0x3c2b1e,3);K.solid(u,v,su,sv,.84)};
+const table=(K,u,v,su=1.2,sv=.8,c=0x6a4628)=>{K.b(u,.8,v,su,.07,sv,c,3);for(const a of[-1,1])for(const b of[-1,1])K.b(u+a*(su/2-.08),.42,v+b*(sv/2-.08),.08,.72,.08,0x3c2b1e,3);shelfSpot(K,u,v,.835,su<sv?1.5708:0,.1);K.solid(u,v,su,sv,.84)};
 const chair=(K,u,v,s=1)=>{K.b(u,.48,v,.42,.06,.42,0x5b3f2a,3);for(const a of[-.16,.16])for(const b of[-.16,.16])K.b(u+a,.26,v+b,.05,.42,.05,0x33231a,3);K.b(u,.8,v+s*.19,.42,.6,.05,0x5b3f2a,3)};
 const bed=(K,u,v,su=1.1,sv=2,c=0x6a3530,fr=0x4a2f25)=>{K.b(u,.3,v,su,.3,sv,fr,3);K.b(u,.52,v,su-.1,.18,sv-.1,0xb0a894,7);K.b(u,.63,v+.2,su-.06,.07,sv-.5,c,7);K.b(u,.66,v-sv/2+.3,su-.3,.14,.4,0xd8d4c8,7,1);K.b(u,.55,v-sv/2,su+.06,.9,.08,fr,3);K.solid(u,v,su,sv,.7)};
 const cabinet=(K,u,v,su,sv,c=0x4a3328,h=1.9)=>{K.f(u,v,su,h,sv,c,3);const alongU=su>sv;for(const s of[-1,1])for(const k of[-.07,.07])K.b(alongU?u+k:u+s*(su/2+.015),1.1,alongU?v+s*(sv/2+.015):v+k,.04,.2,.04,0xc59a3c,10)};
 const GOODS=[0x8c2418,0x6a7a30,0xc9a238,0x3d5570,0xd8cfa8,0x9aa0a4,0x7a4a20];
 function rack(K,u,v,su,sv,full=.6,goods=GOODS){const alongU=su>sv,L=alongU?su:sv;for(const e of[-1,1])K.b(alongU?u+e*(su/2-.04):u,1,alongU?v:v+e*(sv/2-.04),alongU?.06:su,1.9,alongU?sv:.06,0x666a6e,5);
-for(const y of[.35,.9,1.45,1.95]){K.b(u,y,v,su,.05,sv,0x767a7e,5);if(y<1.9)for(let s=-L/2+.25;s<L/2-.15;s+=.34)if(Math.random()<full){const h=R(.12,.34),g=goods[Math.random()*goods.length|0];K.b(alongU?u+s:u,y+h/2+.03,alongU?v:v+s,R(.14,.27),h,R(.14,.27),g,7,Math.random()<.4?2:0)}}K.solid(u,v,su,sv,2)}
+for(const y of[.35,.9,1.45,1.95]){K.b(u,y,v,su,.05,sv,0x767a7e,5);if(y<1.9)for(let s=-L/2+.25;s<L/2-.15;s+=.34)if(Math.random()<full)for(let i=0;i<5;i++)Math.random()}
+for(const y of[.9,1.45])for(let s=-L/2+.38;s<L/2-.28;s+=.72)shelfSpot(K,alongU?u+s:u,alongU?v:v+s,y+.025,alongU?0:1.5708);K.solid(u,v,su,sv,2)}
 const counter=(K,u,v,su,sv,c=0x5a4a40)=>{K.f(u,v,su,.95,sv,c,3);K.b(u,1.05,v,su+.1,.07,sv+.1,0x33231a,3);K.b(u+su/4,1.22,v,.34,.26,.3,0x2c2c2c,5);K.b(u-su/4,1.13,v,.3,.07,.22,0xd8cfa8,7)};
 const barrel=(K,u,v,c=0x486050)=>{K.b(u,.52,v,.62,.92,.62,c,5,2);for(const y of[.25,.8])K.b(u,y,v,.65,.05,.65,0x33363a,5,2);K.solid(u,v,.6,.6,1)};
 const tires=(K,u,v)=>{for(let i=0;i<4;i++)K.b(u+R(-.04,.04),.18+i*.23,v+R(-.04,.04),.75,.22,.75,0x151515,7,2);K.solid(u,v,.75,.75,1)};
@@ -391,51 +414,51 @@ K.b(2.1,3.9,-.6,.5,1.6,.5,0x6e3b2c,4);K.b(2.1,4.74,-.6,.62,.14,.62,0xcfd6da,1);
 /* русская печь */
 K.f(-2.45,-1.95,1.5,1.25,1.4,0xb9b2a3,4);K.b(-2.45,1.8,-2.25,.8,.95,.7,0xb9b2a3,4);K.b(-1.69,.75,-1.95,.03,.5,.6,0x151515,0);K.b(-1.68,.55,-1.95,.03,.1,.4,0xff8830,0,0,0,.55);K.b(-1.62,.96,-1.95,.18,.06,.75,0x6e3b2c,4);
 bed(K,2.65,-1.65,1,1.9);table(K,-2.5,1.3,1,1.2);chair(K,-1.65,1.3,-1);cabinet(K,.0,-2.45,1.1,.45);rug(K,.2,.1,2,2.4,0x6a2a22);picture(K,-.9,1.7,-2.69,.7,.06,0x486050);picture(K,-3.19,1.75,-.5,.06,.6,0x9a8f6a);
-K.b(-2.5,.95,1.3,.22,.24,.22,0x9aa0a4,5,2);lamp(K,0,0,2.9);
+K.b(-2.5,.95,1.3,.22,.24,.22,0x9aa0a4,5,2);wallShelf(K,3.04,1.95,.3,1.25);lamp(K,0,0,2.9);
 K.item(.1,-1.5,FOOD);K.item(1.35,.3,HOME);K.item(-1.1,2,MED.concat(HOME));K.item(1.5,-2.2,HOME);
-K.loot('crate',2.6,1.9)},
+},
 shop(K){shell(K,10,8,3.2,{kind:'shop',col:0x9a8f6a,mt:4,roof:'flat',floor:0x666a66,floorMt:4,front:[[0,1.9,'d'],[-3,1.9,'w'],[3,1.9,'w']],back:[],left:WINS(.5),right:WINS(.5)});sign(K,'ПРОДУКТЫ',4.14,2.78,0x7b2f25,0xf0e8d0);
 rack(K,0,-3.45,7.6,.55,.45);counter(K,-3.1,-1.6,2.6,.7);rack(K,1.6,.2,.6,3,.5);rack(K,3.7,.2,.6,3,.35);cabinet(K,-4.4,1.4,.65,1.5,0x9aa0a4);lamp(K,-1.5,0,3.2);lamp(K,2.6,0,3.2);
-K.item(-1.4,-2.5,FOOD);K.item(2.65,-.6,FOOD);K.item(2.65,1.1,FOOD);K.item(-.2,.4,FOOD);K.item(-3.1,-2.6,['bread','can','a9','shot']);K.item(-2.5,2,['clean','dirty']);K.loot('crate',4.2,-2.4)},
+K.item(-1.4,-2.5,FOOD);K.item(2.65,-.6,FOOD);K.item(2.65,1.1,FOOD);K.item(-.2,.4,FOOD);K.item(-3.1,-2.6,['bread','can','a9','shot']);K.item(-2.5,2,['clean','dirty']);},
 apteka(K){shell(K,8,7,3.2,{kind:'apteka',col:0xd8d4c8,mt:4,roof:'flat',floor:0x8b8d88,floorMt:4,trim:0x486050,front:[[0,1.7,'d'],[-2.5,1.6,'w'],[2.5,1.6,'w']],back:[],left:WINS(0),right:WINS(0)});sign(K,'АПТЕКА',3.64,2.78,0xd9d8d0,0x1e7a3a);
 const W_=[0xe8e5dc,0x3d7a5a,0x3d5570,0xb83a30];rack(K,-1,-2.95,4.4,.5,.55,W_);cabinet(K,2.9,-2.7,1.3,.55,0xd8d4c8);counter(K,-.6,-1.3,3.6,.65,0xb9b2a3);rack(K,3.4,.5,.5,2.2,.4,W_);lamp(K,0,.4,3.2);
-K.item(-2.6,-2.1,MED);K.item(1.9,-1.9,MED);K.item(-2.8,.8,MED);K.item(1.5,.7,MED);K.loot('crate',2.4,-1.8)},
+K.item(-2.6,-2.1,MED);K.item(1.9,-1.9,MED);K.item(-2.8,.8,MED);K.item(1.5,.7,MED);},
 police(K){shell(K,12,9,3.1,{kind:'police',col:0x7d8590,mt:4,roof:'flat',floor:0x55504a,front:[[-2.5,1.7,'d'],[1.5,1.2,'w'],[4,1.2,'w']],back:[[4,1.1,'w']],left:WINS(1.8,-2.2),right:WINS(1.8)});sign(K,'ПОЛИЦИЯ',4.64,2.72,0x1f3a6a,0xf0f0f0);
 wallRun(K,1,-.7,-5.72,5.72,3.1,0x9aa0a4,4,[[-2.5,1.6,'d']]);wallRun(K,0,.4,-4.22,-.84,3.1,0x9aa0a4,4,[[-2.5,1.5,'d']]);
 /* решётка камеры */
 for(let u=2;u<5.7;u+=.16)K.b(u,1.4,1.3,.04,2.7,.04,0x33363a,5);for(const y of[.2,1.4,2.7])K.b(3.85,y,1.3,3.75,.07,.07,0x33363a,5);K.solid(3.85,1.3,3.75,.1,2.8,.2,2.7);bed(K,4.9,-.0,.9,1.1,0x55504a,0x33363a);
 table(K,-4.6,1.7,1.5,.85);chair(K,-4.6,2.5);table(K,.3,2.3,1.5,.85);chair(K,.3,1.5,-1);cabinet(K,-5.4,-2.4,.55,2.4,0x486050);
 rack(K,3.2,-3.95,4.2,.5,.45,[0x56642f,0x2e3320,0x6a5236]);cabinet(K,5.4,-2.2,.5,1.8,0x56642f);picture(K,-.8,1.8,-.53,1.2,.06,0x3d5570);lamp(K,-2.5,1.7,3.1);lamp(K,3,-2.5,3.1);
-K.item(-3.6,-2.6,AMMOL);K.item(2.4,-2.4,AMMOL);K.item(4.2,-2.8,AMMOL);K.item(1.6,-1.6,['a545','shot','a9']);K.item(-2,3,HOME);K.item(3.2,.3,MED);K.loot('crate',-1.5,-3.6);K.loot('crate',2.2,-1.4)},
+K.item(-3.6,-2.6,AMMOL);K.item(2.4,-2.4,AMMOL);K.item(4.2,-2.8,AMMOL);K.item(1.6,-1.6,['a545','shot','a9']);K.item(-2,3,HOME);K.item(3.2,.3,MED);},
 school(K){shell(K,20,10,3.3,{kind:'school',col:0x6e3b2c,mt:4,roof:'flat',trim:0xd8d4c8,floor:0x5a4a40,front:[[0,2,'d'],...WINS(-8,-5.5,-3,3,5.5,8)],back:WINS(-7.5,-4,4,7.5),left:WINS(-2,2.5),right:WINS(-2,2.5)});sign(K,'ШКОЛА',5.14,2.9,0xb9b2a3,0x6a2018);
 wallRun(K,1,1.4,-9.72,9.72,3.3,0xb9b2a3,4,[[-3.5,1.7,'d'],[3.5,1.7,'d']]);wallRun(K,0,0,-4.72,1.26,3.3,0xb9b2a3,4,[]);
 for(const s of[-1,1]){K.b(s*9.66,1.8,-1.7,.06,1.2,2.8,0x1f3a2e,7);for(let i=0;i<3;i++)for(const v of[-2.9,-.9]){const u=s*(3+i*1.9);table(K,u,v,1,.6,0x8a6a3c);chair(K,u+s*.0,v+.55)}cabinet(K,s*.6,-3.6,.5,1.6)}
-for(const u of[-8,7.5])K.f(u,4.1,1.9,.45,.45,0x486050,3);cabinet(K,-9.4,2.4,.5,1.1);lamp(K,-5,-1.7,3.3);lamp(K,5,-1.7,3.3);lamp(K,0,3.1,3.3);
-K.item(-6,3,HOME);K.item(5,2.9,MED);K.item(-1.5,-1.8,['bread','can','cloth']);K.item(1.5,-3,['cloth','clean','bread']);K.item(-8.7,-1.8,TOOL);K.item(8.7,-3.8,HOME);K.loot('crate',9.2,4);K.loot('crate',-9,-4.1)},
+for(const u of[-8,7.5])K.f(u,4.1,1.9,.45,.45,0x486050,3);cabinet(K,-9.4,2.4,.5,1.1);wallShelf(K,-9.53,.1,.3,1.5);wallShelf(K,9.53,.1,.3,1.5);lamp(K,-5,-1.7,3.3);lamp(K,5,-1.7,3.3);lamp(K,0,3.1,3.3);
+K.item(-6,3,HOME);K.item(5,2.9,MED);K.item(-1.5,-1.8,['bread','can','cloth']);K.item(1.5,-3,['cloth','clean','bread']);K.item(-8.7,-1.8,TOOL);K.item(8.7,-3.8,HOME);},
 medpunkt(K){shell(K,10,8,3.1,{kind:'med',col:0xb9b2a3,mt:4,roof:'flat',trim:0x7b2f25,floor:0x8b8d88,floorMt:4,front:[[0,1.7,'d'],...WINS(-3,3)],back:WINS(-2,2),left:WINS(0),right:WINS(0)});sign(K,'МЕДПУНКТ',4.14,2.72,0xe8e5dc,0xb02020);
 for(const u of[-3.9,-2,2,3.9])bed(K,u,-2.6,.9,1.9,0x9aa8b0,0x9aa0a4);cabinet(K,0,-3.45,1.4,.5,0xd8d4c8);table(K,-3.6,2.1,1.5,.8,0xb9b2a3);chair(K,-3.6,2.9);rack(K,4.45,1.6,.5,2.4,.4,[0xe8e5dc,0xb83a30,0x3d5570]);lamp(K,-2,0,3.1);lamp(K,2,0,3.1);
-K.item(-1,-1.5,MED);K.item(1,-2.3,MED);K.item(3,.2,MED);K.item(-2,.7,MED.concat(['can']));K.loot('crate',3.3,2.9)},
+K.item(-1,-1.5,MED);K.item(1,-2.3,MED);K.item(3,.2,MED);K.item(-2,.7,MED.concat(['can']));},
 post(K){shell(K,8,7,3.1,{kind:'post',col:0x3d5570,mt:4,roof:'gable',rh:1.4,trim:0xd8d4c8,front:[[0,1.7,'d'],...WINS(-2.6,2.6)],back:[],left:WINS(0),right:WINS(0)});sign(K,'ПОЧТА',3.64,2.68,0xd8d4c8,0x1f3a6a);
 counter(K,-.9,-.9,4,.65);rack(K,-.4,-2.95,5,.5,.5,[0x8a6a3c,0x7a5a30,0xd8cfa8]);boxes(K,3.1,-2.5);boxes(K,-3.2,2.4);K.f(3.35,.9,.5,.45,2,0x4a2f25,3);lamp(K,0,.5,3.1);
-K.item(1.9,-1.9,HOME);K.item(-2.6,-1.8,HOME);K.item(1.6,1.2,FOOD);K.item(-1.8,1,TOOL);K.loot('crate',2.4,2.6)},
+K.item(1.9,-1.9,HOME);K.item(-2.6,-1.8,HOME);K.item(1.6,1.2,FOOD);K.item(-1.8,1,TOOL);},
 canteen(K){shell(K,11,8,3.2,{kind:'canteen',col:0x7a8a6a,mt:4,roof:'flat',trim:0xd8d4c8,front:[[0,1.8,'d'],...WINS(-3.5,3.5)],back:WINS(3.8),left:WINS(1),right:WINS(1)});sign(K,'СТОЛОВАЯ',4.14,2.78,0xd8cfa8,0x6a2018);
 counter(K,-1.8,-2,5,.7,0x9aa0a4);rack(K,-2.2,-3.45,4.4,.5,.45);cabinet(K,2.4,-3.4,1.1,.65,0xd8d4c8);for(const u of[-3.6,-1.7,2,3.9])for(const v of[.2,2.2]){if(Math.abs(u)<2.2&&v>1)continue;table(K,u,v,.9,.9);chair(K,u,v+.65);chair(K,u,v-.65,-1)}lamp(K,-2.5,.5,3.2);lamp(K,2.5,.5,3.2);
-K.item(-4.4,-2.8,FOOD);K.item(.2,-2.8,FOOD);K.item(.3,-.4,FOOD);K.item(4.6,-1.8,FOOD);K.loot('crate',4.6,-3.1)},
+K.item(-4.4,-2.8,FOOD);K.item(.2,-2.8,FOOD);K.item(.3,-.4,FOOD);K.item(4.6,-1.8,FOOD);},
 garage(K){shell(K,7,8,3.1,{kind:'garage',col:0x666a6e,mt:5,roof:'flat',floor:0x45494c,floorMt:2,front:[[0,3.6,'d']],back:[],left:WINS(1),right:[]});sign(K,'ГАРАЖ',4.14,2.72,0x33363a,0xd8b040);
 table(K,-2.65,-2,1,2.4,0x55504a);benches.push(K.P(-2.65,-2));for(let i=0;i<6;i++)K.b(R(-3,-2.3),.9,R(-3,-1),R(.1,.3),.07,R(.06,.2),0x9a9ea2,14);rack(K,.7,-3.45,3.6,.5,.4,[0x7b2f25,0x9aa0a4,0x33363a]);tires(K,2.7,-2.4);barrel(K,2.75,-.9,0x7b2f25);barrel(K,2.75,1.6);K.b(0,.075,.4,1.3,.014,2.6,0x151515,8);lamp(K,0,0,3.1);
-K.item(-1.2,-1.8,TOOL);K.item(1.3,-1.9,TOOL);K.item(-1.5,1,TOOL);K.item(1.4,.6,TOOL.concat(['shot']));K.loot('metal',-2.5,2.4);K.loot('crate',1,-2.4)},
+K.item(-1.2,-1.8,TOOL);K.item(1.3,-1.9,TOOL);K.item(-1.5,1,TOOL);K.item(1.4,.6,TOOL.concat(['shot']));K.loot('metal',-2.5,2.4);},
 barn(K){shell(K,9,8,3.2,{kind:'barn',col:0x4a3b30,mt:3,logs:0x2b1d14,roof:'gable',rh:2.2,floor:0x5a4a30,front:[[0,2.6,'d']],back:[[2,1.4,'d']],left:WINS(0),right:WINS(0)});
 const hay=(u,v,y)=>K.b(u,y,v,1.2,.6,.8,0xa88a40,7,1,R(-.15,.15));for(const[u,v]of[[-3.4,-3],[-2.1,-3],[-3.4,-2],[-3.4,2.6],[3.4,2.7]]){hay(u,v,.36);K.solid(u,v,1.2,.8,.7)}hay(-3.4,-3,.96);hay(-2.7,-3,1.5);
 barrel(K,3.7,-2.8,0x4a3b30);boxes(K,3.5,-1.5);for(const u of[-4.1,4.1])K.b(u,1.6,1.4,.08,1.9,.08,0x6a4628,3);for(let i=0;i<30;i++)K.b(R(-3.8,3.8),.08,R(-3.3,3.3),R(.2,.6),.02,.04,0xa88a40,7,0,R(0,3));lamp(K,0,0,3.2);
-K.item(-1.2,-1.4,TOOL);K.item(.4,-2.6,['wood','wood','shot']);K.item(-2,1,FOOD.concat(TOOL));K.item(2,.7,TOOL);K.loot('crate',2.2,-2.8)},
+K.item(-1.2,-1.4,TOOL);K.item(.4,-2.6,['wood','wood','shot']);K.item(-2,1,FOOD.concat(TOOL));K.item(2,.7,TOOL);},
 warehouse(K){shell(K,14,11,3.5,{kind:'sklad',col:0x55585a,mt:5,roof:'flat',floor:0x666a66,floorMt:4,front:[[0,3.2,'d'],...WINS(-5,5)],back:[[-5,1.5,'d']],left:WINS(-2.5,2.5),right:WINS(-2.5,2.5)});sign(K,'СКЛАД',5.64,3,0x33363a,0xd8d4c8);
 for(const u of[-4.2,-1.6,1.8,4.4])rack(K,u,-.9,.7,5,.5,[0x8a6a3c,0x7a5a30,0x56642f,0x9aa0a4]);for(const[u,v]of[[6,-4.6],[6,-3.7],[5,-4.6],[-6,2.6],[6,3.4],[-1,-4.6]])boxes(K,u,v);barrel(K,-6.2,3.7);barrel(K,-5.4,4.4,0x7b2f25);lamp(K,-3,2.5,3.5);lamp(K,3,2.5,3.5);lamp(K,0,-2,3.5);
-K.item(-2.9,-.5,TOOL);K.item(.1,-1.8,FOOD);K.item(3.1,.4,AMMOL);K.item(-5.6,-1,TOOL);K.item(5.6,.2,HOME);K.item(1,3,FOOD);K.loot('crate',3.1,-4.5);K.loot('crate',-3,-4.4);K.loot('metal',3.5,3.9)},
+K.item(-2.9,-.5,TOOL);K.item(.1,-1.8,FOOD);K.item(3.1,.4,AMMOL);K.item(-5.6,-1,TOOL);K.item(5.6,.2,HOME);K.item(1,3,FOOD);K.loot('metal',3.5,3.9)},
 club(K){shell(K,14,12,4,{kind:'club',col:0xa88a58,mt:4,roof:'gable',rh:2.2,trim:0xe8e5dc,floor:0x4a2f25,front:[[0,2.2,'d'],...WINS(-5,-3,3,5)],back:[],left:WINS(-2,1,4),right:WINS(-2,1,4)});sign(K,'КЛУБ',6.14,3.1,0x7b2f25,0xf0e0a0);
 for(const u of[-2.6,-1.6,1.6,2.6])K.b(u,1.9,6.35,.35,3.8,.35,0xe8e5dc,4,2);
 K.f(0,-4.6,9,.55,2.2,0x4a2f25,3);for(const s of[-1,1])K.b(s*4.1,2.2,-4.5,.8,3,1.9,0x7a1c18,7,1);K.b(0,3.6,-4.5,9,.5,1.9,0x7a1c18,7,1);picture(K,0,2.1,-5.68,2.6,.06,0x7a1c18);K.f(1.5,-4.4,.5,1,.4,0x5b3f2a,3,.55);
-for(const v of[-2,-.4,1.2,2.8])for(const s of[-1,1]){K.f(s*3.2,v,3.6,.4,.42,0x6a2a22,7);K.b(s*3.2,.75,v+.2,3.6,.5,.06,0x4a2f25,3)}lamp(K,-3,0,4);lamp(K,3,0,4);
-K.item(-5.8,-4.2,HOME);K.item(5.9,-4,MED);K.item(0,-2.6,FOOD);K.item(-6,3,HOME);K.item(5.9,1.2,AMMOL);K.loot('crate',-5.6,4.8);K.loot('crate',6,-2)},
+for(const v of[-2,-.4,1.2,2.8])for(const s of[-1,1]){K.f(s*3.2,v,3.6,.4,.42,0x6a2a22,7);K.b(s*3.2,.75,v+.2,3.6,.5,.06,0x4a2f25,3)}wallShelf(K,-6.54,2.5,.3,1.5);lamp(K,-3,0,4);lamp(K,3,0,4);
+K.item(-5.8,-4.2,HOME);K.item(5.9,-4,MED);K.item(0,-2.6,FOOD);K.item(-6,3,HOME);K.item(5.9,1.2,AMMOL);},
 banya(K){shell(K,5,5,2.6,{kind:'banya',col:0x4a3328,mt:3,logs:0x2b1d14,roof:'gable',rh:1.2,front:[[.6,1.5,'d']],back:[],left:WINS(0),right:[]});
 K.f(-1.6,-1.55,1.1,.8,1.1,0x33363a,5);K.b(-1.6,1.8,-1.8,.25,1.7,.25,0x33363a,5,2);for(let i=0;i<8;i++)K.b(-1.6+R(-.4,.4),.95,-1.55+R(-.4,.4),.22,.18,.22,0x55585a,4,3);K.f(1.3,-1.75,1.9,.45,.7,0x9a6a3c,3);barrel(K,-1.75,1.5,0x6a4628);lamp(K,0,0,2.6);
 K.item(.3,-.5,['clean','cloth','dirty']);K.item(1.3,.4,['wood','bandage','clean'])},
@@ -448,7 +471,7 @@ for(const s of[-1,1])for(const v of[-1.5,2]){K.b(s*2.4,2.5,v,.6,4.9,.6,0xd8d4c8,
 K.f(0,-4.3,9.4,.35,.3,0x4a2f25,3);K.b(0,2,-4.5,9.4,3.4,.12,0x5b3f2a,3);for(let i=-4;i<=4;i++){K.b(i*1.02,1.55,-4.4,.78,1.25,.05,0xc9a238,10);K.b(i*1.02,1.55,-4.36,.6,1.05,.04,[0x7a2018,0x233a5a,0x2f4a2a][(i+4)%3],7);K.b(i*1.02,1.8,-4.33,.2,.2,.03,0xd8b078,7,3);K.b(i*1.02,2.9,-4.4,.55,.7,.05,0xc9a238,10)}
 for(const u of[-3.4,-1.6,1.6,3.4]){K.b(u,.65,-3.2,.12,1.2,.12,0xc9a238,10,2);K.b(u,1.27,-3.2,.45,.05,.45,0xc9a238,10,2);for(let i=0;i<5;i++){const a=i*1.26;K.b(u+Math.sin(a)*.14,1.4,-3.2+Math.cos(a)*.14,.025,R(.1,.22),.025,0xe8d8a0,7,2);K.b(u+Math.sin(a)*.14,1.55,-3.2+Math.cos(a)*.14,.035,.06,.035,0xffb040,0,3,0,1)}K.solid(u,-3.2,.4,.4,1.3)}
 for(const s of[-1,1])K.f(s*4.3,.3,.5,.45,2.6,0x4a2f25,3);rug(K,0,1,1.6,6.5,0x6a1a18);
-K.item(-3.6,-2,MED);K.item(3.6,-2.2,['bread','clean','cloth']);K.item(-3.5,3.8,['bread','can','bandage']);K.item(1.2,-2.4,AMMOL);K.loot('crate',4,4.8);K.loot('crate',-3.9,-3.6)},
+K.item(-3.6,-2,MED);K.item(3.6,-2.2,['bread','clean','cloth']);K.item(-3.5,3.8,['bread','can','bandage']);K.item(1.2,-2.4,AMMOL);},
 panelka(K,fl){const W=18,D=9,wc=[0x8b8d88,0x9a948a,0x848a90][Math.random()*3|0];
 shell(K,W,D,2.7,{kind:'panelka',col:wc,mt:4,floor:0x55504a,front:[[-4.5,1.7,'d'],[4.5,1.7,'d'],...WINS(-7.2,-2,2,7.2)],back:WINS(-6.8,-2.2,2.2,6.8),left:WINS(-2.2,2),right:WINS(-2.2,2),door:0x3a4a30});
 /* верхние этажи */
@@ -461,8 +484,8 @@ const in_=0x9a948a;wallRun(K,0,0,-4.22,4.22,2.7,in_,4,[[1.8,1.5,'d']]);
 for(const s of[-1,1]){wallRun(K,1,0,s<0?-8.72:.14,s<0?-.14:8.72,2.7,in_,4,[[s*2.4,1.5,'d']]);wallRun(K,0,s*4.5,-4.22,-.14,2.7,in_,4,[[-1.7,1.4,'d']]);
 bed(K,s*8,-3.1,1.2,2.1,s<0?0x6a3530:0x3d5570);cabinet(K,s*5.1,-3.7,.55,.9);rug(K,s*6.8,-1.7,2,1.8,0x6a2a22);picture(K,s*6.6,1.7,-4.2,1.1,.06,0x486050);
 table(K,s*1.3,-3.3,1.1,1);chair(K,s*1.3,-2.45);cabinet(K,s*3.9,-3.9,.9,.55,0xd8d4c8,1.6);K.f(s*2.65,-3.9,1,.9,.55,0x9aa0a4,5);
-K.f(s*8.1,2.3,.9,.45,2,0x486050,7);K.b(s*8.5,.75,2.3,.18,.6,2,0x486050,7);cabinet(K,s*.5,3.5,.45,1.2);table(K,s*6.7,2.3,.8,1.1);lamp(K,s*4.5,2.2,2.7);lamp(K,s*2.2,-2,2.7);
-K.item(s*2.2,-1.2,FOOD);K.item(s*6.2,-3,HOME);K.item(s*6.4,.8,HOME.concat(MED));K.item(s*2.2,3,['a9','can','bandage','cloth','clean']);K.loot('crate',s*7.9,-.8)}
+K.f(s*8.1,2.3,.9,.45,2,0x486050,7);K.b(s*8.5,.75,2.3,.18,.6,2,0x486050,7);cabinet(K,s*.5,3.5,.45,1.2);table(K,s*6.7,2.3,.8,1.1);wallShelf(K,s*.31,-1.4,.3,1.7);lamp(K,s*4.5,2.2,2.7);lamp(K,s*2.2,-2,2.7);
+K.item(s*2.2,-1.2,FOOD);K.item(s*6.2,-3,HOME);K.item(s*6.4,.8,HOME.concat(MED));K.item(s*2.2,3,['a9','can','bandage','cloth','clean']);}
 const[x,z]=K.P(10.2,1);loot('metal',x,z)}};
 const SIZES={izba:[7,6],shop:[10,8],apteka:[8,7],police:[12,9],school:[20,10],medpunkt:[10,8],post:[8,7],canteen:[11,8],garage:[7,8],barn:[9,8],warehouse:[14,11],club:[14,12],banya:[5,5],church:[10,12],panelka:[18,9]};
 /* застройка: [вид, x, z, куда смотрит вход, этажи] */
@@ -477,7 +500,7 @@ const PLAN=[
 ['panelka',87,-48,3,5],['panelka',87,-24,3,4],['medpunkt',87,15,3],['club',90,35,3],['warehouse',89,57,3],['panelka',112,-30,3,5],['panelka',112,24,3,4],['canteen',110,50,3],
 ['izba',-14,100,1],['izba',14,100,3],['izba',-14,117,1],['apteka',14,117,3],['barn',-15,-108,1],['garage',14,-110,3],['izba',-14,-124,1],['izba',14,-126,3],
 ['izba',-50,115,0],['izba',-100,116,0],['barn',50,118,2],['garage',104,-116,0],['barn',-52,-120,0]];
-function house(type,x,z,dir,fl){BUILD[type](Kit(x,z,dir),fl);houses[houses.length-1].type=type}
+function house(type,x,z,dir,fl){const from=spots.length;BUILD[type](Kit(x,z,dir),fl);houses[houses.length-1].type=type;stockHouse(from,type)}
 function birch(x,z){const h=R(4,7);S(x,h/2,z,.28,h,.28,0xd9d8d0,0,0,2);S(x,h+.5,z,.14,1.1,.14,0xd9d8d0,0,0,4);for(let i=0;i<7;i++){const a=R(0,6.28),y=h*R(.55,1.02),l=R(.7,1.5);S2(x+Math.sin(a)*l*.4,y+l*.2,z+Math.cos(a)*l*.4,.05,l,.05,0x4a3b30,a,R(.7,1.15),3)}
 solid(x,z,.35,.35);nodes.push({t:'tree',x,z,hp:3})}
 function spruce(x,z,k){S(x,.7*k,z,.36*k,1.4*k,.36*k,0x4a3b30,0,0,2);for(let i=0;i<5;i++){const w=(2.9-i*.48)*k,y=(1.5+i*.86)*k;S(x,y,z,w,1.5*k,w,0x24382c,i,0,4,11)}}
@@ -486,8 +509,92 @@ function car(x,z,a,c){S(x,.7,z,3.4,.6,1.6,c,a);S(x-.2*Math.cos(a),1.25,z+.2*Math
 for(const i of[-1.1,1.1])for(const j of[-.75,.75]){const wx=x+i*Math.cos(a)+j*Math.sin(a),wz=z-i*Math.sin(a)+j*Math.cos(a);S2(wx,.37,wz,.74,.3,.74,0x151515,a,1.5708);S2(wx,.37,wz,.36,.33,.36,0x777777,a,1.5708,5)}
 S(x-.2*Math.cos(a),1.54,z+.2*Math.sin(a),1.64,.18,1.42,0xdfe5e8,a,0,1);S(x+1.2*Math.cos(a),1.02,z-1.2*Math.sin(a),.85,.14,1.3,0xdfe5e8,a,0,1);for(const j of[-.5,.5]){S(x+1.72*Math.cos(a)+j*Math.sin(a),.75,z-1.72*Math.sin(a)+j*Math.cos(a),.06,.18,.26,0xd9d2b0,a,0,1)}solid(x,z,Math.abs(Math.cos(a))>.7?3.4:1.8,Math.abs(Math.cos(a))>.7?1.8:3.4,1.5);loot('metal',x+2.5,z+2.2)}
 function loot(t,x,z){nodes.push({t,x,z,hp:1,taken:0})}
-function build(){statics=[];solids=[];sgrid=new Map();nodes=[];houses=[];spots=[];doors=[];builds=[];benches=[];
-const L=SIZE*2;S(0,-.5,0,L+60,1,L+60,0xc3ccd1);
+/* ---------- военная база на севере ---------- */
+const ZMIN=-232,BASEW=54,BASE={x0:-48,x1:48,z0:-224,z1:-156,cx:0,cz:-190};
+const MIL=['a545','a545','a9','shot','bandage','can','can','clean','powder','metal','tape','cloth','medkit'],ARMS=['a545','a545','a545','a9','a9','shot','powder','powder','metal','tape'],BUNK=['cloth','cloth','can','bread','clean','a545','bandage','alcohol','a9','tape'],PARTS=['fuel','fuel','metal','metal','nails','tape','powder','wood','cloth'];
+const OLIVE=0x4d5440,CONC=0x8b8d88;
+function bunk(K,u,v){bed(K,u,v,.95,1.9,0x4d5440,0x33363a);for(const a of[-.45,.45])for(const b of[-.9,.9])K.b(u+a,1.05,v+b,.06,1.9,.06,0x33363a,5);K.b(u,1.62,v,.95,.08,1.9,0x33363a,5);K.b(u,1.72,v,.88,.14,1.8,0xb0a894,7);K.b(u,1.81,v+.2,.9,.06,1.3,0x4d5440,7)}
+Object.assign(SIZES,{kpp:[5,5],kazarma:[16,8],shtab:[14,9],arsenal:[10,8],hangar:[16,12]});
+Object.assign(BUILD,{
+kpp(K){shell(K,5,5,2.7,{kind:'kpp',col:CONC,mt:4,roof:'flat',floor:0x55504a,front:[[0,1.6,'d']],back:WINS(0),left:WINS(0),right:WINS(0)});sign(K,'КПП',2.64,2.42,OLIVE,0xe8e0c0);table(K,-1.4,-1.2,1.2,.8);chair(K,-1.4,-.4);rack(K,1.2,-1.9,1.7,.45);lamp(K,0,0,2.7);K.item(1.3,.6,BUNK);K.item(-1.6,1.2,MIL)},
+kazarma(K){shell(K,16,8,3.2,{kind:'kazarma',col:0x7a7e68,mt:4,roof:'gable',rh:1.5,floor:0x5a4a40,front:[[0,1.9,'d'],...WINS(-5.5,-2.8,2.8,5.5)],back:WINS(-5,0,5),left:WINS(1),right:WINS(1)});sign(K,'КАЗАРМА',4.14,2.78,OLIVE,0xe8e0c0);
+for(const u of[-6.9,-4.9,-2.9,2.9,4.9,6.9])bunk(K,u,-2.6);for(const u of[-3.9,3.9])cabinet(K,u,-3.4,.75,.5,0x666a6e);rack(K,-7.4,1.6,.5,2.6);rack(K,7.4,1.6,.5,2.6);table(K,-3,1.7,1.6,.8);chair(K,-3,2.45);table(K,3,1.7,1.6,.8);chair(K,3,.95,-1);lamp(K,-4,0,3.2);lamp(K,4,0,3.2);
+K.item(-5.9,-1,BUNK);K.item(.2,-2.4,MIL);K.item(5.9,-1.1,BUNK);K.item(-5.5,2.6,BUNK);K.item(5.4,2.7,MIL)},
+shtab(K){shell(K,14,9,3.2,{kind:'shtab',col:0x9a9680,mt:4,roof:'flat',floor:0x4a2f25,front:[[0,2,'d'],...WINS(-4.5,-2.4,2.4,4.5)],back:WINS(-4,4),left:WINS(0),right:WINS(0)});sign(K,'ШТАБ',4.64,2.78,OLIVE,0xe8e0c0);
+wallRun(K,0,-2.2,-4.22,4.22,3.2,0xb9b2a3,4,[[1.4,1.6,'d']]);wallRun(K,0,2.2,-4.22,4.22,3.2,0xb9b2a3,4,[[1.4,1.6,'d']]);
+table(K,0,-2.4,2.6,1.2,0x4a2f25);for(const u of[-.8,.8])chair(K,u,-3.4,-1);picture(K,0,1.9,-4.2,2.8,.06,0x486050);table(K,-5,-1.6,1.6,.85);chair(K,-5,-.8);cabinet(K,-6.4,-3.4,.55,1,0x5b3f2a);rack(K,-4.4,-3.95,2.4,.45);rack(K,5,-3.95,3,.45);table(K,5,.2,1.6,.85);chair(K,5,1);cabinet(K,6.45,-2,.5,1.4,0x666a6e);lamp(K,0,0,3.2);lamp(K,-4.6,0,3.2);lamp(K,4.6,0,3.2);
+K.item(1.4,-.4,MIL);K.item(-4,2.4,BUNK);K.item(4.2,2.5,MIL);K.item(-5.8,2.6,ARMS)},
+arsenal(K){shell(K,10,8,3.1,{kind:'arsenal',col:0x666a60,mt:4,roof:'flat',floor:0x45494c,floorMt:4,front:[[0,2,'d']],back:[],left:[],right:[]});sign(K,'ОРУЖИЕ',4.14,2.72,0x7b2f25,0xf0e8d0);
+rack(K,-2.2,-3.45,3.8,.55);rack(K,2.2,-3.45,3.8,.55);rack(K,-4.45,-.2,.55,4.2);rack(K,4.45,-.2,.55,4.2);table(K,0,-.8,2.4,1);lamp(K,-2,0,3.1);lamp(K,2,0,3.1);K.item(-2.6,-1.8,ARMS);K.item(2.6,-1.8,ARMS);K.item(2.8,2.2,ARMS)},
+hangar(K){shell(K,16,12,4.4,{kind:'hangar',col:0x5d6458,mt:5,roof:'gable',rh:2.2,floor:0x55585a,floorMt:4,front:[[0,6,'d']],back:[[-5.5,1.5,'d']],left:WINS(-3,1,4),right:WINS(-3,1,4)});sign(K,'АНГАР',6.14,3.6,OLIVE,0xe8e0c0);
+rack(K,.8,-5.45,6.4,.55);rack(K,-7.45,-1,.55,4.6);rack(K,7.45,-1,.55,4.6);table(K,6.2,3.6,1.1,2,0x55504a);benches.push(K.P(6.2,3.6));tires(K,-6.8,4.6);tires(K,-6.8,3.6);barrel(K,6.8,-4.8,0x7b2f25);barrel(K,6,-5,0x7b2f25);barrel(K,-6.6,-4.8,0x486050);K.b(-3.4,.075,.6,1.6,.014,3,0x151515,8);lamp(K,-4,0,4.4);lamp(K,4,0,4.4);
+K.item(-5.6,.6,PARTS);K.item(5.6,-.6,PARTS);K.item(5,-3.8,['fuel','metal','tape']);K.item(-5.4,2.6,PARTS)}});
+const BASEPLAN=[['kpp',-10,-161.5,1],['kazarma',-32,-171,0],['kazarma',-32,-188,0],['shtab',28,-172,0],['canteen',27,-190,0],['arsenal',31,-209,0],['medpunkt',-33,-209,0],['hangar',3,-209,0]];
+/* бетонный забор с колючкой */
+function fenceRun(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/4),ax=x1!==x0;for(let i=0;i<n;i++){const k=(i+.5)/n,x=x0+(x1-x0)*k,z=z0+(z1-z0)*k,l=L/n;
+S(x,1.2,z,ax?l-.06:.24,2.4,ax?.24:l-.06,CONC,0,0,0,4);S(x,1.65,z,ax?l-.5:.3,.14,ax?.3:l-.5,0x666a66,0,0,0,4);S(x,2.47,z,ax?l:.34,.1,ax?.34:l,0xd5dce0,0,0,0,1);
+for(const e of[-.5,.5]){const px=x+(ax?e*l:0),pz=z+(ax?0:e*l);S(px,2.75,pz,.07,.7,.07,0x33363a,0,0,0,5)}for(const y of[2.68,2.88,3.06])S(x,y,z,ax?l:.025,.025,ax?.025:l,0x666a6e,0,0,0,5);
+for(let t=0;t<6;t++){const q=(t/6-.42)*l;S(x+(ax?q:0),2.78+(t%2)*.18,z+(ax?0:q),.1,.1,.1,0x55595d,t,0,0,5)}
+solid(x,z,ax?l:.3,ax?.3:l,2.5)}}
+function tower(x,z){for(const a of[-1.1,1.1])for(const b of[-1.1,1.1]){S(x+a,2.2,z+b,.18,4.4,.18,0x4a3b30,0,0,0,3);solid(x+a,z+b,.24,.24)}S(x,4.45,z,2.8,.16,2.8,0x5b3f2a,0,0,0,3);for(const s of[-1,1]){S(x+s*1.34,5,z,.1,.9,2.8,OLIVE,0,0,0,3);S(x,5,z+s*1.34,2.8,.9,.1,OLIVE,0,0,0,3);for(const b of[-1.2,1.2])S(x+s*1.2,5.9,z+b,.1,1,.1,0x4a3b30,0,0,0,3)}S(x,6.48,z,3.2,.16,3.2,0x3a4030,0,0,0,5);S(x,6.62,z,3.24,.12,3.24,0xd5dce0,0,0,0,1);S(x,4.9,z+1.45,.35,.3,.25,0x33363a,0,0,0,5);
+for(let y=.5;y<4.4;y+=.45)S(x+1.2,y,z+1.28,.06,.06,.45,0x33363a,0,0,0,5);S(x,2.3,z,.08,.12,3.1,0x4a3b30,.785,0,0,3);S(x,2.3,z,.08,.12,3.1,0x4a3b30,-.785,0,0,3)}
+function sandbags(x,z,len,along){const n=Math.round(len/.62);for(let row=0;row<3;row++)for(let i=0;i<n-(row%2);i++){const q=(i+(row%2)*.5-(n-1)/2)*.62;S(x+(along?q:0),.17+row*.27,z+(along?0:q),along?.64:.46,.3,along?.46:.64,row%2?0x8a7a54:0x7a6c4a,(i%3-1)*.07,0,1,7)}solid(x,z,along?len:.5,along?.5:len,.9)}
+function wheelS(x,y,z,d,w){S2(x,y,z,d,w,d,0x151515,0,1.5708,7);S2(x,y,z,d*.45,w+.03,d*.45,0x4d5440,0,1.5708,5)}
+/* брошенный армейский грузовик (капотом на юг) и бронемашина */
+function truck(x,z){for(const dz of[-2,-.7,1.9])for(const s of[-1,1]){S2(x+s*1.05,.55,z+dz,1.1,.42,1.1,0x151515,1.5708,1.5708,7);S2(x+s*1.06,.55,z+dz,.45,.45,.45,0x3a4030,1.5708,1.5708,5)}
+S(x,.95,z,2,.3,6,0x22261e,0,0,0,5);S(x,1.75,z+1.7,2.3,1.35,1.5,OLIVE,0,0,0,5);S(x,2.02,z+2.46,2.05,.55,.04,0x1d262b,0,0,0,9);S(x,1.4,z+2.9,2,.7,1,OLIVE,0,0,0,5);S(x,1.35,z+3.42,1.3,.5,.06,0x22261e,0,0,0,5);for(const s of[-.75,.75])S(x+s,1.55,z+3.42,.25,.25,.08,0xd9d2b0,0,0,0,9);
+S(x,1.5,z-1.2,2.4,.85,3.6,0x3a4030,0,0,0,3);S(x,2.55,z-1.2,2.36,1.3,3.5,0x5a5a40,0,0,0,7);S(x,3.24,z-1.2,2.4,.1,3.55,0xd5dce0,0,0,0,1);S(x,2.56,z+1.7,2.34,.08,1.54,0xd5dce0,0,0,0,1);solid(x,z+.1,2.5,6.7,3)}
+function apc(x,z){for(const dz of[-2.1,-.75,.75,2.1])for(const s of[-1,1]){S2(x+s*1.15,.5,z+dz,1,.4,1,0x151515,1.5708,1.5708,7);S2(x+s*1.16,.5,z+dz,.4,.43,.4,0x3a4030,1.5708,1.5708,5)}
+S(x,1.15,z,2.2,.9,6,OLIVE,0,0,0,5);S(x,1.72,z-.2,2,.36,4.6,0x454c38,0,0,0,5);S2(x,1.3,z+3,.9,2.18,.9,OLIVE,1.5708,1.5708,5);S(x,2.15,z+.4,1.3,.55,1.4,OLIVE,0,0,2,5);S(x,2.2,z+1.9,.14,.14,2.2,0x22261e,0,0,0,5);S(x,1.98,z-1.6,1.5,.1,1.6,0xd5dce0,0,0,0,1);for(const s of[-1,1])S(x+s*1.12,1.35,z+.4,.03,.35,.35,0xb02020,0,0,0,7);solid(x,z+.2,2.5,6.6,2.4)}
+function buildBase(){const{x0,x1,z0,z1}=BASE;
+S(0,.004,(-SIZE-158)/2,7,.02,158-SIZE,0x45494c);S(0,.006,-186,9,.02,57,0x4b4e50);S(0,.003,-196,44,.02,9,0x55585a);S(14,.002,-180.5,13,.02,20,0x55585a);
+for(const p of BASEPLAN)house(p[0],p[1],p[2],p[3]);
+fenceRun(x0,z1,-4.6,z1);fenceRun(4.6,z1,x1,z1);fenceRun(x0,z0,x1,z0);fenceRun(x0,z0,x0,z1);fenceRun(x1,z0,x1,z1);
+/* ворота: распахнутые створки, шлагбаум, мешки */
+for(const s of[-1,1]){S(s*4.65,1.7,z1,.4,3.4,.4,CONC,0,0,0,4);solid(s*4.65,z1,.4,.4,3);S(s*4.75,1.3,z1-2.2,.12,2.3,4,OLIVE,0,0,0,5);for(let k=0;k<4;k++)S(s*4.68,1.3,z1-.7-k,.04,2.3,.12,0x22261e,0,0,0,5);solid(s*4.75,z1-2.2,.2,4,2.4)}
+S(-3.9,1,-153.6,.3,2,.3,0xd8d4c8,0,0,0,5);for(let k=0;k<7;k++)S(-3.9+Math.cos(1.2)*k*.62,2+Math.sin(1.2)*k*.62,-153.6,.28,.62,.1,k%2?0xb02020:0xe8e5dc,.0,0,0,7);solid(-3.9,-153.6,.4,.4,2);
+sandbags(-7,-154.2,3.8,true);sandbags(7,-154.2,3.8,true);sandbags(6.6,-160.5,2.6,false);
+for(const[sx,sz]of[[x0+3,z1-3],[x1-3,z1-3],[x0+3,z0+3],[x1-3,z0+3]])tower(sx,sz);
+truck(12.2,-181);truck(16.6,-181);apc(-9,-176.5);
+/* флагшток, щиты, бочки, палатка */
+S(9,3.5,-166,.12,7,.12,0xb9bec2,0,0,2,5);S(9.8,6.4,-166,1.5,.3,.04,0xe8e5dc,0,0,0,7);S(9.8,6.1,-166,1.5,.3,.04,0x2450a0,0,0,0,7);S(9.8,5.8,-166,1.5,.3,.04,0xb02020,0,0,0,7);solid(9,-166,.25,.25);
+for(const[bx,bz]of[[-17,-200],[-16.2,-200.3],[-16.6,-199.4],[18,-201]]){S(bx,.52,bz,.62,.95,.62,OLIVE,0,0,2,5);S(bx,.8,bz,.65,.05,.65,0x22261e,0,0,2,5);solid(bx,bz,.65,.65,1)}
+const K=Kit(7.5,-155.4,0);S(7.5,2.1,-151.8,2.6,.9,.08,0xd8d4c8,0,0,0,5);for(const s of[-1,1])S(7.5+s*1.1,1,-151.8,.1,2,.1,0x55504a,0,0,0,3);sign(Kit(7.5,-151.8,0),'ЗАПРЕТНАЯ',.06,2.1,0x7b2f25,0xf0e8d0);solid(7.5,-151.8,2.4,.2,2);
+/* лес вокруг */
+for(let x=-BASEW-4;x<=BASEW+4;x+=5.5)spruce(x+R(-1,1),ZMIN-R(3,9),R(1.1,1.9));for(let z=ZMIN;z<-SIZE-3;z+=5.5)for(const s of[-1,1]){spruce(s*(BASEW+R(3,8)),z+R(-1,1),R(1.1,1.9));spruce(s*(BASEW+R(10,18)),z+R(-2,2),R(1.1,1.9))}
+for(let z=ZMIN+4;z<-SIZE;z+=4)for(const s of[-1,1])S(s*(BASEW+.6),1.1,z,.4,R(1.5,2.5),3.8,0x55504a);for(let x=-BASEW;x<=BASEW;x+=4)S(x,1.1,ZMIN-.6,3.8,R(1.5,2.5),.4,0x55504a)}
+const inBase=(x,z,m=0)=>x>BASE.x0-m&&x<BASE.x1+m&&z>BASE.z0-m&&z<BASE.z1+m;
+/* охрана базы: появляется, когда подходишь */
+function baseGuard(dt){P.baseCd=(P.baseCd||0)-dt;if(P.baseCd>0||Math.hypot(P.x-BASE.cx,P.z-BASE.cz)>66)return;P.baseCd=200;
+let have=en.filter(e=>inBase(e.x,e.z)).length;for(let k=0;k<160&&have<7;k++){const x=R(BASE.x0+3,BASE.x1-3),z=R(BASE.z0+3,BASE.z1-3);if(blocked(x,z,.6)||houseOf(x,z)||Math.hypot(x-P.x,z-P.z)<24)continue;const e=spawn(2,60,Math.random()<.78?'soldier':Math.random()<.5?'runner':'brute');if(e){e.x=x;e.z=z;have++}}}
+/* ---------- добыча: на полках, столах и полу ---------- */
+const SHELF_LIST={izba:HOME,shop:FOOD,apteka:MED,police:AMMOL,school:HOME,medpunkt:MED,post:HOME,canteen:FOOD,garage:TOOL.concat(['fuel','fuel']),barn:TOOL.concat(['fuel']),warehouse:TOOL.concat(FOOD,['fuel']),club:HOME,banya:['clean','cloth','wood','bandage'],church:['bread','cloth','clean','bandage','alcohol'],panelka:HOME.concat(FOOD),kpp:MIL,kazarma:BUNK,shtab:MIL,arsenal:ARMS,hangar:PARTS};
+const shelfSpot=(K,u,v,y,yaw,p)=>{const[x,z]=K.P(u,v);spots.push({x,z,y:y-.04,yaw:K.yaw+yaw,shelf:1,p,list:null})};
+function wallShelf(K,u,v,su,sv){const alongU=su>sv,L=alongU?su:sv;for(const y of[.95,1.42]){K.b(u,y,v,su,.05,sv,0x6a4628,3);for(const e of[-1,1])K.b(alongU?u+e*(L/2-.08):u,y-.1,alongU?v:v+e*(L/2-.08),alongU?.04:su*.8,.16,alongU?sv*.8:.04,0x33231a,3);
+for(let s=-L/2+.28;s<L/2-.2;s+=.55)shelfSpot(K,alongU?u+s:u,alongU?v:v+s,y,alongU?0:1.5708,.34)}}
+const SPOT_OF={};
+function stockHouse(from,type){const mil=inBase((houses[houses.length-1][0]+houses[houses.length-1][2])/2,(houses[houses.length-1][1]+houses[houses.length-1][3])/2);for(let i=from;i<spots.length;i++){const s=spots[i];s.mil=mil;s.type=type;if(!s.list)s.list=SHELF_LIST[type]||HOME}}
+const spotChance=s=>s.mil?(s.shelf?.34:.55):s.shelf?(s.p||.2):.4;
+function itemAt(s,t,o){return addItem(t,s.x,s.z,Object.assign({y:s.y||0},s.shelf?{yaw:s.yaw+(t==='wood'||t==='wpn'?1.5708:0)+R(-.2,.2)}:{},o))}
+function spawnItems(){drops=[];
+const W_=(w,x,z,mag)=>addItem('wpn',x,z,{w,mag:mag||0});
+/* оружие лежит в зданиях: простое поблизости, серьёзное дальше */
+W_(0,-1.9,1.6);
+const put=(h,k,w,mag,extra)=>{const own=spots.filter(p=>!p.shelf&&!p.used&&inRect(h,p.x,p.z));if(!own.length)return;const p=own[k%own.length];p.used=1;W_(w,p.x,p.z,mag);if(extra)addItem(extra,p.x+.3,p.z+.2)};
+const inH=(type,nth,w,mag,extra)=>{const list=houses.filter(h=>h.type===type&&!inBase(h[0],h[1],1)).sort((p,q)=>Math.hypot(p[0]+p[2],p[1]+p[3])-Math.hypot(q[0]+q[2],q[1]+q[3]));put(list[Math.min(nth,list.length-1)],nth+w,w,mag,extra)};
+inH('barn',0,1,0);inH('garage',0,4,0);inH('police',0,2,5,'a9');inH('panelka',0,2,3,'a9');inH('izba',9,3,2,'shot');inH('barn',2,3,1,'shot');inH('police',1,5,12,'a545');inH('warehouse',2,5,6,'a545');inH('police',0,3,2,'shot');
+const arm=houses.find(h=>h.type==='arsenal');put(arm,0,5,30,'a545');put(arm,0,5,30,'a545');put(arm,0,3,2,'shot');put(houses.find(h=>h.type==='shtab'),1,2,8,'a9');
+/* канистры там, где без них не обойтись */
+for(const h of[houses.find(h=>h.type==='garage'),houses.find(h=>h.type==='hangar')]){const s=spots.find(p=>!p.shelf&&!p.used&&inRect(h,p.x,p.z));if(s){s.used=1;addItem('fuel',s.x,s.z)}}
+/* в зданиях: на полу, столах и полках */
+for(const p of spots)if(!p.used&&Math.random()<spotChance(p))itemAt(p,rnd(p.list));
+/* на улице совсем немного */
+for(const[t,x,z]of[['bread',2.2,1],['dirty',-2.4,6.5],['wood',2.6,9],['wood',-3.1,-2],['cloth',1.6,-5]])addItem(t,x,z);
+for(let i=0,n=0;i<300&&n<26;i++){const p=freeSpot(10);if(p&&!houseOf(p[0],p[1])){addItem(rnd(['wood','wood','wood','metal','cloth']),p[0],p[1]);n++}}}
+/* со временем вещи появляются снова, только в домах вдали */
+function restock(){if(drops.length>=420||!spots.length)return;for(let k=0;k<12;k++){const s=spots[Math.random()*spots.length|0];if(Math.hypot(s.x-P.x,s.z-P.z)<40||drops.some(d=>Math.abs(d.x-s.x)<.3&&Math.abs(d.z-s.z)<.3&&Math.abs(d.y-(s.y||0))<.2))continue;itemAt(s,rnd(s.list));return}}
+function build(){cars=[];statics=[];solids=[];sgrid=new Map();nodes=[];houses=[];spots=[];doors=[];builds=[];benches=[];
+const L=SIZE*2;S(0,-.5,-50,L+60,1,L+160,0xc3ccd1);
 for(const r of ROADS){S(r,.005,0,7,.02,L,0x45494c);S(0,.01,r,L,.02,6,0x4b4e50);for(let i=-SIZE;i<SIZE;i+=5)if(!nearRoad(1000,i,4))S(r,.03,i,.2,.02,2,0xbdb9a5)}
 for(const p of PLAN)house(...p);
 car(2,-18,1.6,0x7b2f25);car(-2,22,1.4,0x486050);car(18,1.5,.1,0x9a8f6a);car(-34,-1,.3,0x3d5570);
@@ -495,19 +602,19 @@ for(const[x,z,a,c]of[[70,40,1.5,0x7b2f25],[74,-60,1.7,0x3d5570],[-70,-38,1.5,0x9
 S(5,1.3,8,.12,2.6,.12,0x777777);S(5,2.5,8,1.8,.7,.08,0xe8e8e0);S(5,2.5,8.05,1.5,.12,.02,0x222222);S(5,2.5,8.05,1.5,.1,.02,0xb02020,.0);
 for(const r of ROADS)for(let z=-SIZE+8;z<SIZE-6;z+=20){if(nearRoad(1000,z+0,5))continue;S(r-5,3,z,.2,6,.2,0x4a3b30);S(r-5,5.8,z,1.6,.1,.1,0x4a3b30);S(r-5,5.85,z+10,.03,.03,20,0x111111);solid(r-5,z,.25,.25)}
 let n=0,tries=0;while(n<270&&tries++<4000){const x=R(-SIZE+2,SIZE-2),z=R(-SIZE+2,SIZE-2);if(nearRoad(x,z,6.2)||reserved(x,z,2.6)||blocked(x,z,1.6))continue;birch(x,z);n++}
-for(let i=-SIZE;i<=SIZE;i+=5){for(const s of[-1,1]){S(i,1.2,s*(SIZE+1),4.6,R(1.6,2.8),.4,0x55504a);S(s*(SIZE+1),1.2,i,.4,R(1.6,2.8),4.6,0x55504a)}}
-for(const[x,z]of[[3,6],[-9,17],[11,-9]])loot('crate',x,z);
+for(let i=-SIZE;i<=SIZE;i+=5){for(const s of[-1,1]){S(i,s<0&&Math.abs(i)<BASEW+2?-9:1.2,s*(SIZE+1),4.6,R(1.6,2.8),.4,0x55504a);S(s*(SIZE+1),1.2,i,.4,R(1.6,2.8),4.6,0x55504a)}}
 let k=0;tries=0;while(k<150&&tries++<3000){const x=R(-SIZE+2,SIZE-2),z=R(-SIZE+2,SIZE-2);if(nearRoad(x,z,8)||reserved(x,z,3)||blocked(x,z,2))continue;spruce(x,z,R(.8,1.35));solid(x,z,.6,.6);k++}
-for(let i=-SIZE-6;i<=SIZE+6;i+=6)for(const s of[-1,1]){spruce(i+R(-1,1),s*(SIZE+R(3.5,9)),R(1.1,1.9));spruce(s*(SIZE+R(3.5,9)),i+R(-1,1),R(1.1,1.9))}
+for(let i=-SIZE-6;i<=SIZE+6;i+=6)for(const s of[-1,1]){{const x=i+R(-1,1),z=s*(SIZE+R(3.5,9));spruce(x,s<0&&Math.abs(x)<BASEW+3?z-108:z,R(1.1,1.9))}spruce(s*(SIZE+R(3.5,9)),i+R(-1,1),R(1.1,1.9))}
 const bank=(x,z,w,h,d)=>{if(!reserved(x,z,Math.max(w,d)/2+.2))S(x,0,z,w,h,d,0xcfd6da,0,0,DRIFT)};
 for(const r of ROADS)for(let i=-SIZE;i<=SIZE;i+=4.4)for(const s of[-1,1]){if(nearRoad(1000,i,5))continue;bank(r+s*R(4.1,4.8),i,R(1.2,2.4),R(.25,.65),R(2,3.8));bank(i,r+s*R(3.6,4.3),R(2,3.8),R(.25,.6),R(1,2))}
-for(let i=0;i<380;i++){const x=R(-SIZE,SIZE),z=R(-SIZE,SIZE);if(nearRoad(x,z,5)||reserved(x,z,2))continue;if(i%3)bank(x,z,R(1,3.5),R(.15,.5),R(1,2.5));else for(let j=0;j<5;j++)S(x+R(-.4,.4),.2,z+R(-.4,.4),.05,R(.25,.55),.05,0x7a6a48,0,0,4,0)}bake()}
+for(let i=0;i<380;i++){const x=R(-SIZE,SIZE),z=R(-SIZE,SIZE);if(nearRoad(x,z,5)||reserved(x,z,2))continue;if(i%3)bank(x,z,R(1,3.5),R(.15,.5),R(1,2.5));else for(let j=0;j<5;j++)S(x+R(-.4,.4),.2,z+R(-.4,.4),.05,R(.25,.55),.05,0x7a6a48,0,0,4,0)}buildBase();bake()}
 /* препятствия: сетка для быстрого поиска. [x0,z0,x1,z1,высота для обзора, окно от, окно до] */
 let sgrid=new Map(),spots=[],doors=[],builds=[],benches=[],worldSeed=1;
 const CELL=6,ck_=(i,j)=>(i+200)*1000+j+200;
 function solid(x,z,w,d,top=0,hy0=0,hy1=0){const s=[x-w/2,z-d/2,x+w/2,z+d/2,top,hy0,hy1];solids.push(s);for(let i=Math.floor(s[0]/CELL);i<=Math.floor(s[2]/CELL);i++)for(let j=Math.floor(s[1]/CELL);j<=Math.floor(s[3]/CELL);j++){const k=ck_(i,j);let c=sgrid.get(k);if(!c)sgrid.set(k,c=[]);c.push(s)}return s}
 function anySolid(x0,z0,x1,z1,fn){for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const c=sgrid.get(ck_(i,j));if(c)for(const s of c)if(!s[7]&&fn(s))return true}return false}
-function blocked(x,z,r){if(Math.abs(x)>SIZE-r||Math.abs(z)>SIZE-r)return true;return anySolid(x-r,z-r,x+r,z+r,s=>x>s[0]-r&&x<s[2]+r&&z>s[1]-r&&z<s[3]+r)}
+function solidAt(x,z,r){if(Math.abs(x)>SIZE-r||z>SIZE-r||z<ZMIN+r||(z<r-SIZE&&Math.abs(x)>BASEW-r))return true;return anySolid(x-r,z-r,x+r,z+r,s=>x>s[0]-r&&x<s[2]+r&&z>s[1]-r&&z<s[3]+r)}
+function blocked(x,z,r){return solidAt(x,z,r)||carHit(x,z,r)}
 /* прямая видимость между двумя точками; minTop — учитывать только преграды не ниже */
 function los(ax,ay,az,bx,by,bz,minTop=.1,skip=null){const dx=bx-ax,dy=by-ay,dz=bz-az;return!anySolid(Math.min(ax,bx),Math.min(az,bz),Math.max(ax,bx),Math.max(az,bz),s=>{if(s===skip||s[4]<minTop)return false;let t0=0,t1=1;
 for(const[o,d,lo,hi]of[[ax,dx,s[0],s[2]],[az,dz,s[1],s[3]]]){if(Math.abs(d)<1e-6){if(o<lo||o>hi)return false}else{let a=(lo-o)/d,b=(hi-o)/d;if(a>b){const q=a;a=b;b=q}if(a>t0)t0=a;if(b<t1)t1=b;if(t0>t1)return false}}
@@ -522,8 +629,8 @@ return side<.45&&along>-.5?to:from}
 let P,inv,en,gibs,drops,blood,decals,fires,flakes,time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
 const WN=['Нож','Топор','ПМ','Обрез','Мачете','АК-74','Кулаки'],ORDER=[6,0,4,1,2,3,5],AMMO={2:'a9',3:'shot',5:'a545'},MAGMAX={2:8,3:2,5:30},melee=w=>!AMMO[w];
 let corpses=[],shells=[],rec=0,equip=0,lastW=0,reloadT=0,reloadDur=1.4,act=null,useAct=null,pickAnim=null,combo=0,comboT=0,runK=0,moveK=0,runBlock=0,landK=0,breathT=0,heartT=0,crackT=0,lootT=18,HL=0,NOHAND=false;
-function reset(seed){worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}P={x:0,z:4,y:0,vy:0,stance:0,eh:1.65,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
-inv={wood:0,metal:0,cloth:0,can:0,bread:0,dirty:0,clean:0,bandage:0,a9:0,shot:0,a545:0,nails:0,tape:0,powder:0,alcohol:0,medkit:0,soup:0};
+function reset(seed){worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,stance:0,eh:1.65,car:null,mark:null,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
+inv={wood:0,metal:0,cloth:0,can:0,bread:0,dirty:0,clean:0,bandage:0,a9:0,shot:0,a545:0,nails:0,tape:0,powder:0,alcohol:0,medkit:0,soup:0,fuel:0};
 corpses=[];shells=[];rec=0;reloadT=0;equip=0;lastW=6;act=null;useAct=null;pickAnim=null;runK=0;moveK=0;lootT=18;
 en=[];gibs=[];blood=[];decals=[];fires=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
 time=.3;day=1;kills=0;spawnT=20;spawnItems();for(let i=0;i<3;i++)spawn(32,50,i?undefined:'walker')}
@@ -611,7 +718,7 @@ for(const i of[0,1]){if(names.includes('sh')){pts['sh'+i]=J.sh[i];if(has[i?'armR
 if(names.includes('hip')){pts['hip'+i]=J.hip[i];if(has[i?'legR':'legL']){pts['kn'+i]=J.kn[i];pts['an'+i]=J.an[i]}}}return pts}
 const partsOn=e=>Object.fromEntries(LIMB.map((n,i)=>[n,!!e.parts[i+1].on]));
 /* не даём точкам родиться внутри стены */
-function unstick(b,anchor){for(const q of b.list){if(!blocked(q.x,q.z,q.r*.5))continue;for(let k=.8;k>=0;k-=.2){const x=anchor[0]+(q.x-anchor[0])*k,z=anchor[2]+(q.z-anchor[2])*k;if(!blocked(x,z,q.r*.5)||k<.1){q.x=q.px=x;q.z=q.pz=z;break}}}}
+function unstick(b,anchor){for(const q of b.list){if(!solidAt(q.x,q.z,q.r*.5))continue;for(let k=.8;k>=0;k-=.2){const x=anchor[0]+(q.x-anchor[0])*k,z=anchor[2]+(q.z-anchor[2])*k;if(!solidAt(x,z,q.r*.5)||k<.1){q.x=q.px=x;q.z=q.pz=z;break}}}}
 function addBody(b){corpses.push(b);let n=0;for(let i=corpses.length-1;i>=0;i--)if(++n>18)corpses.splice(i,1);return b}
 /* скорость точке или всему телу; point — куда пришёлся удар */
 function shove(b,v,point,radius=.9){for(const q of b.list){const k=point?Math.max(0,1-Math.hypot(q.x-point[0],q.y-point[1],q.z-point[2])/radius):1;if(!k)continue;q.px-=v[0]*k*RSTEP;q.py-=v[1]*k*RSTEP;q.pz-=v[2]*k*RSTEP}b.sleep=false;b.still=0;b.age=Math.min(b.age,3)}
@@ -637,7 +744,7 @@ else{const b=addBody(limbPiece(e,J,q.n));shove(b,[dir[0]*R(1.2,2.4)+R(-.8,.8),R(
 for(let i=0;i<4;i++)gib(p,[R(.04,.09),R(.03,.07),R(.04,.09)],C(i?0x7a0b0d:0xd8cfc0),2)}
 bleed(...p,45,4);splat(p[0],p[2],R(.7,1.4));e.bleed+=3;SFX.sever(spatial(e.x,e.z));
 if(q.n==='head'){e.hp=0;say(burst?'Голову разнесло!':'Голова с плеч!')}else if(q.n.startsWith('leg'))say(legs(e)?'Нога отрублена!':'Без ног — ползёт!');else say(burst?'Руку оторвало!':'Рука отрублена!')}
-function loot_(e){if(Math.random()<.45)return;const t=e.type==='soldier'?rnd(['a9','a545','can','bandage','metal']):rnd(['cloth','cloth','bread','dirty','a9','shot','metal']);addItem(t,e.x+R(-.5,.5),e.z+R(-.5,.5))}
+function loot_(e){if(Math.random()>(e.type==='soldier'?.18:.1))return;const t=e.type==='soldier'?rnd(['a9','a545','can','bandage','metal']):rnd(['cloth','cloth','bread','dirty','a9','shot','metal']);addItem(t,e.x+R(-.5,.5),e.z+R(-.5,.5))}
 /* смерть: тело всегда остаётся телом; split — дробь в упор рвёт его пополам */
 function die(e,how){const i=en.indexOf(e);if(i<0)return;en.splice(i,1);kills++;loot_(e);SFX.zombie(e.type,spatial(e.x,e.z),'die');
 const J=pose(e),dir=flat(hitDir(e)),force=e.last?e.last.force:.8,point=e.last?e.last.point:J.chest;
@@ -656,10 +763,10 @@ for(const q of L){const vx=(q.x-q.px)*.992,vy=(q.y-q.py)*.992,vz=(q.z-q.pz)*.992
 for(let it=0;it<8;it++){for(const[a,c,lo,hi]of b.c){const dx=c.x-a.x,dy=c.y-a.y,dz=c.z-a.z,d=Math.hypot(dx,dy,dz)||1e-6,want=d<lo?lo:d>hi?hi:0;if(!want)continue;const k=(d-want)/d*.5;a.x+=dx*k;a.y+=dy*k;a.z+=dz*k;c.x-=dx*k;c.y-=dy*k;c.z-=dz*k}
 for(const q of L)if(q.y<q.r)q.y=q.r}
 let top=0,hit=0;for(let i=0;i<L.length;i++){const q=L[i],o=pre[i],rr=q.r*.6;
-if(blocked(q.x,q.z,rr)&&!blocked(o[0],o[2],rr)){if(!blocked(q.x,o[2],rr)){q.z=o[2];q.pz=q.z+(q.z-q.pz)*.25}else if(!blocked(o[0],q.z,rr)){q.x=o[0];q.px=q.x+(q.x-q.px)*.25}else{q.x=q.px=o[0];q.z=q.pz=o[2]}}
+if(solidAt(q.x,q.z,rr)&&!solidAt(o[0],o[2],rr)){if(!solidAt(q.x,o[2],rr)){q.z=o[2];q.pz=q.z+(q.z-q.pz)*.25}else if(!solidAt(o[0],q.z,rr)){q.x=o[0];q.px=q.x+(q.x-q.px)*.25}else{q.x=q.px=o[0];q.z=q.pz=o[2]}}
 if(q.y<=q.r+.002){const vy=q.y-q.py,fall=o[1]-q.y;if(fall>hit)hit=fall;const grip=b.kind==='head'?.9:.72;q.px=q.x-(q.x-q.px)*grip;q.pz=q.z-(q.z-q.pz)*grip;q.py=q.y+(fall>.035?-fall*.28:0)}
 /* застрявшую в стене точку тянем обратно к телу */
-if(blocked(q.x,q.z,rr)){const c=b.list[0];if(c!==q){const dx=c.x-q.x,dz=c.z-q.z,l=Math.hypot(dx,dz)||1;q.x+=dx/l*.015;q.z+=dz/l*.015;q.px=q.x;q.pz=q.z}}
+if(solidAt(q.x,q.z,rr)){const c=b.list[0];if(c!==q){const dx=c.x-q.x,dz=c.z-q.z,l=Math.hypot(dx,dz)||1;q.x+=dx/l*.015;q.z+=dz/l*.015;q.px=q.x;q.pz=q.z}}
 const m=Math.hypot(q.x-o[0],q.y-o[1],q.z-o[2]);if(m>top)top=m}
 if(hit>.04&&!b.thud){b.thud=true;const q=L[0],o=spatial(q.x,q.z,18);if(b.kind==='head'||b.kind==='arm')SFX.thud({vol:o.vol*.45,pan:o.pan});else SFX.thud(o)}
 b.age+=RSTEP;b.still=top<.0035?b.still+RSTEP:0;if(b.still>.7||b.age>9)b.sleep=true}
@@ -698,7 +805,7 @@ function drawBodies(far,range){for(const b of corpses){const q=b.list[0];if(!far
 function knock(e,dir,v){const d=flat(dir),k=v/(e.m*e.m*(e.type==='fat'?1.7:1));e.kx=(e.kx||0)+d[0]*k;e.kz=(e.kz||0)+d[2]*k}
 function updateKnock(e,dt){if(!e.kx&&!e.kz)return;move(e,e.kx*dt,e.kz*dt,.3);const f=Math.exp(-dt*9);e.kx*=f;e.kz*=f;if(Math.abs(e.kx)+Math.abs(e.kz)<.05)e.kx=e.kz=0}
 /* обломки отскакивают от стен */
-function moveGib(g,dt){const nx=g.x+g.vx*dt,nz=g.z+g.vz*dt,free=!blocked(g.x,g.z,.04);if(free&&blocked(nx,g.z,.04))g.vx*=-.35;else g.x=nx;if(free&&blocked(g.x,nz,.04))g.vz*=-.35;else g.z=nz;g.y+=g.vy*dt}
+function moveGib(g,dt){const nx=g.x+g.vx*dt,nz=g.z+g.vz*dt,free=!solidAt(g.x,g.z,.04);if(free&&solidAt(nx,g.z,.04))g.vx*=-.35;else g.x=nx;if(free&&solidAt(g.x,nz,.04))g.vz*=-.35;else g.z=nz;g.y+=g.vy*dt}
 /* луч против сфер частей тела */
 function ray(dir,ex,ey,ez,range){let best=null,bd=range;for(const e of en){if(Math.hypot(e.x-ex,e.z-ez)>range+2)continue;const J=pose(e);for(const q of e.parts){if(!q.on)continue;for(const[p,rad]of spheres(J,q.n,e.m,e.wid)){
 const lx=p[0]-ex,ly=p[1]-ey,lz=p[2]-ez,t=lx*dir[0]+ly*dir[1]+lz*dir[2];if(t<0||t>bd)continue;const d2=lx*lx+ly*ly+lz*lz-t*t;if(d2<rad*rad){best={e,q,p};bd=t}}}}
@@ -743,23 +850,10 @@ const floorAt=(x,z)=>houseOf(x,z)?.065:.03;
 const COMMON=['wood','wood','wood','wood','wood','metal','metal','metal','metal','cloth','cloth','cloth','can','bread','dirty','bandage','a9','nails','nails','tape','powder'];
 const rnd=l=>l[Math.random()*l.length|0];
 function freeSpot(minD,maxR=SIZE-4){for(let k=0;k<40;k++){const x=R(-maxR,maxR),z=R(-maxR,maxR);if(!blocked(x,z,.7)&&Math.hypot(x-P.x,z-P.z)>=minD)return[x,z]}return null}
-function spawnItems(){drops=[];
-const W_=(w,x,z,mag)=>addItem('wpn',x,z,{w,mag:mag||0});
-/* оружие лежит в зданиях: простое поблизости, серьёзное дальше */
-W_(0,-1.9,1.6);
-const inH=(type,nth,w,mag,extra)=>{const list=houses.filter(h=>h.type===type).sort((p,q)=>Math.hypot(p[0]+p[2],p[1]+p[3])-Math.hypot(q[0]+q[2],q[1]+q[3]));const h=list[Math.min(nth,list.length-1)];const own=spots.filter(p=>inRect(h,p.x,p.z));const p=own[(nth+w)%own.length];p.used=1;W_(w,p.x,p.z,mag);if(extra){const q=own[(nth+w+1)%own.length];addItem(extra,q.x+.3,q.z+.2)}};
-inH('barn',0,1,0);inH('garage',0,4,0);inH('police',0,2,5,'a9');inH('panelka',0,2,3,'a9');inH('izba',9,3,2,'shot');inH('barn',2,3,1,'shot');inH('police',1,5,24,'a545');inH('warehouse',2,5,10,'a545');inH('police',0,3,2,'shot');
-/* в зданиях */
-for(const p of spots)if(!p.used&&Math.random()<.78)addItem(rnd(p.list),p.x,p.z);
-/* около старта и по дорогам */
-for(const[t,x,z]of[['bread',2.2,1],['dirty',-2.4,6.5],['wood',2.6,9],['wood',-3.1,-2],['cloth',1.6,-5],['metal',3.2,-10],['can',-2.8,13]])addItem(t,x,z);
-const outside=(m,r)=>{for(let k=0;k<20;k++){const p=freeSpot(m,r);if(p&&!houseOf(p[0],p[1]))return p}return null};
-for(let i=0;i<230;i++){const p=outside(8);if(p)addItem(rnd(COMMON),p[0],p[1])}
-for(let i=0;i<16;i++){const p=outside(8,34);if(p)addItem(rnd(['wood','can','clean','metal','cloth','bandage']),p[0],p[1])}}
 function updateItems(dt){for(const d of drops)if(d.air){d.vy-=9*dt;const nx=d.x+d.vx*dt,nz=d.z+d.vz*dt;if(!blocked(nx,nz,.1)){d.x=nx;d.z=nz}d.y+=d.vy*dt;d.yaw+=dt*5;if(d.y<=0){d.y=0;d.air=false;SFX.thud({vol:.18,pan:0})}}}
 /* что берём: ближайшее к прицелу */
-function focusItem(){if(P.pit>-.3&&focusDoor())return null;const f=look(),ey=P.eh+P.y;let best=null,bs=-9;for(const d of drops){const dx=d.x-P.x,dz=d.z-P.z,hd=Math.hypot(dx,dz);if(hd>3.1)continue;const dy=.15-ey,l=Math.hypot(dx,dy,dz),dot=(dx*f[0]+dy*f[1]+dz*f[2])/l,flat=(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/(hd||1);
-if(!(dot>.86||(hd<1.9&&flat>.55)))continue;if(!los(P.x,ey,P.z,d.x,.5,d.z,2))continue;const sc=dot-hd*.06;if(sc>bs){bs=sc;best=d}}return best}
+function focusItem(){if(P.car!=null)return null;if(P.pit>-.3&&focusDoor())return null;const f=look(),ey=P.eh+P.y;let best=null,bs=-9;for(const d of drops){const dx=d.x-P.x,dz=d.z-P.z,hd=Math.hypot(dx,dz);if(hd>3.1)continue;const dy=.15+d.y-ey,l=Math.hypot(dx,dy,dz),dot=(dx*f[0]+dy*f[1]+dz*f[2])/l,flat=(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/(hd||1);
+if(!(dot>.86||(hd<1.9&&flat>.55)))continue;if(!los(P.x,ey,P.z,d.x,.5+d.y,d.z,d.y>.4?2.05:2))continue;const sc=dot-hd*.06;if(sc>bs){bs=sc;best=d}}return best}
 /* модели предметов на земле */
 function drawItem(d,t,hl){const y=floorAt(d.x,d.z)+d.y,c=Math.cos(d.yaw),s=Math.sin(d.yaw),at=(x,h,z)=>[d.x+x*c+z*s,y+h,d.z-x*s+z*c];
 const b=(x,h,z,sx,sy,sz,col,mt=0,me=0,pit=0,yw=0,gl_=0)=>{const p=at(x,h,z);box(p[0],p[1],p[2],sx,sy,sz,C(col),d.yaw+yw,pit,gl_,me,mt)};
@@ -779,6 +873,7 @@ else if(d.t==='powder'){b(0,.1,0,.15,.19,.15,0x4a4438,5,2);b(0,.205,0,.09,.04,.0
 else if(d.t==='alcohol'){b(0,.12,0,.12,.23,.12,0xbcd8d0,9,2);b(0,.275,0,.05,.09,.05,0xbcd8d0,9,2);b(0,.33,0,.06,.03,.06,0x2a6a50,5,2);b(0,.12,0,.126,.1,.126,0xe8e2d0,7,2)}
 else if(d.t==='medkit'){b(0,.09,0,.36,.17,.22,0xdadcd6,5,1);b(0,.185,0,.04,.012,.13,0x2a8a50,7);b(0,.186,0,.13,.012,.04,0x2a8a50,7);b(0,.2,-.075,.13,.025,.02,0x55595d,5)}
 else if(d.t==='soup'){b(0,.09,0,.24,.17,.24,0x55595d,5,2);b(0,.178,0,.21,.012,.21,0xb86a28,8,2);b(.15,.13,0,.08,.025,.03,0x33363a,5)}
+else if(d.t==='fuel'){b(0,.17,0,.28,.32,.15,0xa0302a,5,1);b(-.04,.36,0,.15,.03,.04,0xb8463a,5);for(const s of[-.09,.01])b(s,.335,0,.025,.05,.04,0xb8463a,5);b(.1,.355,0,.05,.05,.05,0x55595d,14,2);for(const s of[-1,1]){b(0,.17,s*.078,.3,.028,.006,0x6a1a16,5,0,0,.78);b(0,.17,s*.078,.3,.028,.006,0x6a1a16,5,0,0,-.78)}}
 else if(d.t==='cloth'){b(0,.03,0,.34,.055,.27,0x8a7658,7,1);b(.02,.08,0,.3,.05,.24,0x5a6a78,7,1,0,.25);b(-.01,.125,.01,.25,.045,.2,0x9a948a,7,1,0,-.2);b(0,.1,0,.035,.12,.25,0x3a3026,7)}
 HL=0;
 const dist=Math.hypot(d.x-P.x,d.z-P.z);
@@ -800,7 +895,7 @@ over:{dur:.76,hit:.48,k:[[0,Z6],[.34,[-.07,.17,.08,-.1,.75,-.15]],[.5,[-.16,.02,
 chop:{dur:1.02,hit:.52,k:[[0,Z6],[.34,[.01,.17,.1,-.05,.85,-.3]],[.43,[.01,.19,.11,-.05,.95,-.32]],[.54,[-.2,-.02,-.15,.15,-.8,.35]],[.64,[-.23,-.1,-.12,.2,-1.2,.4]],[.74,[-.23,-.09,-.11,.2,-1.15,.4]],[1,Z6]]},
 side:{dur:1.05,hit:.52,k:[[0,Z6],[.38,[.1,.1,.07,-.75,.35,-1.2]],[.53,[-.17,.04,-.14,.35,-.1,.3]],[.68,[-.42,-.04,-.02,1.25,-.35,1.4]],[1,Z6]]}};
 const GUN={2:{d:36,n:1,sp:.008,range:45,cd:.28,kick:.025,sh:.12},3:{d:17,n:9,sp:.07,range:18,cd:.9,kick:.07,sh:.3},5:{d:29,n:1,sp:.016,range:55,cd:.11,kick:.012,sh:.1}};
-function attack(){if(cd>0||paused||useAct||reloadT>0)return;const w=P.w;
+function attack(){if(P.car!=null&&!paused){honk();return}if(cd>0||paused||useAct||reloadT>0)return;const w=P.w;
 if(melee(w)){if(act)return;const m=MELEE[w];if(P.st<m.st+1)return;P.st-=m.st;const name=m.list[combo++%m.list.length],a=ANIM[name];comboT=1.6;act={w,name,a,t:0,done:false,sw:false};cd=a.dur*.95}
 else{const g=GUN[w];if(!P.mag[w]){if(inv[AMMO[w]])reload();else{SFX.dry();say('Нет патронов');cd=.4}return}
 P.mag[w]--;cd=g.cd;flash=.055;shake=g.sh;rec=Math.min(1.4,rec+(w===5?.55:1));SFX.shot(w);if(w!==3){shells.push({x:.04,y:.02,z:0,vx:R(.7,1.2),vy:R(.7,1.3),vz:R(-.2,.3),a:R(0,6),t:.55});SFX.casing()}
@@ -815,7 +910,7 @@ if(reloadT<=0){reloadT=0;const w=P.w,k=AMMO[w],n=Math.min(MAGMAX[w]-P.mag[w],inv
 if(useAct)updateUse(dt)}
 const RDUR={2:2.1,3:2.5,5:2.8};
 const RSOUND={2:[[.15,'magOut'],[.62,'magIn'],[.82,'rack']],3:[[.07,'brk'],[.17,'eject'],[.5,'shellIn'],[.59,'shellIn'],[.82,'snap']],5:[[.2,'magOut'],[.37,'casing'],[.63,'magIn'],[.83,'rack']]};
-function reload(){const w=P.w;if(melee(w)||reloadT>0||useAct)return;if(P.mag[w]>=MAGMAX[w]){say('Уже заряжено');return}if(!inv[AMMO[w]]){SFX.dry();say('Нет патронов');return}reloadDur=reloadT=RDUR[w];SFX.pick('cloth')}
+function reload(){if(P.car!=null)return;const w=P.w;if(melee(w)||reloadT>0||useAct)return;if(P.mag[w]>=MAGMAX[w]){say('Уже заряжено');return}if(!inv[AMMO[w]]){SFX.dry();say('Нет патронов');return}reloadDur=reloadT=RDUR[w];SFX.pick('cloth')}
 /* ---------- еда, питьё, бинт ---------- */
 const USE={can:{dur:3.6,ev:[[.1,'canOpen'],[.32,'spoon'],[.4,'chew'],[.54,'spoon'],[.62,'chew'],[.76,'spoon'],[.84,'chew'],[.95,'sigh']]},bread:{dur:2.8,ev:[[.24,'chewH'],[.47,'chewH'],[.7,'chewH']]},clean:{dur:2.9,ev:[[.08,'canOpen'],[.32,'gulp'],[.44,'gulp'],[.56,'gulp'],[.68,'gulp'],[.84,'sigh']]},dirty:{dur:2.9,ev:[[.08,'canOpen'],[.32,'gulp'],[.44,'gulp'],[.56,'gulp'],[.68,'gulp'],[.86,'sigh']]},medkit:{dur:4.2,ev:[[.1,'canOpen'],[.22,'wrap'],[.36,'wrap'],[.5,'wrap'],[.64,'wrap'],[.76,'wrap'],[.9,'sigh']]},soup:{dur:3.8,ev:[[.1,'spoon'],[.32,'spoon'],[.4,'gulp'],[.54,'spoon'],[.62,'gulp'],[.76,'spoon'],[.84,'gulp'],[.95,'sigh']]},bandage:{dur:3.2,ev:[[.18,'wrap'],[.32,'wrap'],[.46,'wrap'],[.6,'wrap'],[.74,'wrap'],[.9,'sigh']]}};
 function consume(k){if(useAct||!inv[k]){return}inv[k]--;useAct={k,t:0,dur:USE[k].dur,i:0};act=null;reloadT=0;resume()}
@@ -830,26 +925,28 @@ const NAMES={wood:'Дрова',metal:'Металл',cloth:'Тряпки',can:'Т
 function take(d){const i=drops.indexOf(d);if(i<0)return;const grab=()=>{SFX.pick(d.t);pickAnim={d:Object.assign({},d),t:0}},full=()=>{if(msgT<2.5)SFX.dry();say('Рюкзак полон: освободи место или убери вещи на склад')};
 if(d.t==='wpn'){if(P.own[d.w]){const k=AMMO[d.w];if(k){const n=Math.max(d.mag,d.w===3?2:d.w===5?10:4);if(room(k)<n){full();return}grab();drops.splice(i,1);inv[k]+=n;say(`${WN[d.w]} уже есть. Забраны патроны: +${n}`)}else{if(room('metal')<2){full();return}grab();drops.splice(i,1);inv.metal+=2;say(`${WN[d.w]} уже есть. Разобран на металл: +2`)}}else{grab();drops.splice(i,1);P.own[d.w]=1;P.mag[d.w]=d.mag;pick(d.w);say('Подобрано: '+WN[d.w])}slots()}
 else{const n=Math.min(d.n,room(d.t));if(n<=0){full();return}grab();inv[d.t]+=n;d.n-=n;if(d.n<=0)drops.splice(i,1);say(`${NAMES[d.t]} +${n}`+(d.n>0?' (остальное не поместилось)':''))}syncBag()}
-function target(){const d=focusItem();if(d)return{label:'Взять: '+itemName(d),item:d,go(){take(d)}};
+function target(){const dv=driving();if(dv){if(dv.fuel<30&&inv.fuel>0&&Math.abs(dv.speed)<1)return{label:'Заправить машину',car:'Заправить',go(){refuel(dv)}};return{label:'Выйти из машины',car:'Выйти',go(){exitCar()}}}const d=focusItem();if(d)return{label:'Взять: '+itemName(d),item:d,go(){take(d)}};
 const n=nodes.find(n=>(n.t==='crate'||n.t==='metal')&&!n.taken&&front(n,2.4)&&los(P.x,P.eh+P.y,P.z,n.x,.7,n.z,2));if(n)return{label:n.t==='crate'?'Открыть ящик':'Разобрать хлам',go(){n.taken=240;if(n.t==='crate')SFX.creak();else{SFX.chop();SFX.pick('metal')}pickAnim={t:0};
 const loot=[];if(n.t==='metal'){loot.push('metal','metal');if(Math.random()<.35)loot.push(rnd(['a9','metal','a545','nails','tape']))}else for(let i=0,c=2+(Math.random()*2|0);i<c;i++)loot.push(rnd(['can','bread','dirty','clean','cloth','bandage','wood','metal','a9','shot','a545','nails','tape','powder','alcohol']));
 const back=Math.atan2(P.x-n.x,P.z-n.z);loot.forEach((t,i)=>{const a=back+(i-(loot.length-1)/2)*.75;addItem(t,n.x,n.z,{y:.8,air:true,vy:2.2+R(0,.6),vx:Math.sin(a)*1.1,vz:Math.cos(a)*1.1})});say(n.t==='crate'?'Ящик открыт: забирай вещи':'Из хлама выпал металл')}};
 const bl=focusBuild();if(bl)return{label:bl.t==='box'?'Открыть склад':'Работать за верстаком',build:bl,go(){if(bl.t==='box'){curBox=bl;SFX.creak();open_('store')}else{craftCat='all';open_('craft')}}};
 const dr=focusDoor();if(dr)return{label:dr.open?'Закрыть дверь':'Открыть дверь',door:dr,go(){setDoor(dr,!dr.open)}};
+const cr=focusCar();if(cr){if(cr.fuel<35&&inv.fuel>0)return{label:'Заправить: '+VT[cr.t].name.toLowerCase(),car:'Заправить',go(){refuel(cr)}};return{label:'Сесть за руль: '+VT[cr.t].name.toLowerCase()+' (бензин '+Math.ceil(cr.fuel)+'%)',car:'За руль',go(){enterCar(cr)}}}
 return{label:'',snow:1,go(){if(cd>0)return;if(room('dirty')<1){cd=.8;say('Для снега нет места в рюкзаке');return}inv.dirty++;cd=1.2;pickAnim={t:0};SFX.step('snow',true);SFX.pick('dirty');say('Набрано снега: грязная вода +1')}}}
 function use(){if(paused||useAct)return;target().go()}
 /* ---------- крафт и рюкзак ---------- */
 const nearFire=()=>fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<4);
 const EAT={can:['food',40,'Съесть'],bread:['food',20,'Съесть'],clean:['water',38,'Выпить'],dirty:['water',22,'Выпить (−8 здоровья)'],bandage:['hp',35,'Перевязаться']};
 /* ---------- инвентарь и крафт ---------- */
-Object.assign(NAMES,{nails:'Гвозди',tape:'Изолента',powder:'Порох',alcohol:'Спирт',medkit:'Аптечка',soup:'Горячий суп'});
-const STACKMAX={wood:10,metal:10,cloth:10,nails:40,tape:8,powder:20,alcohol:4,can:4,bread:6,soup:3,clean:4,dirty:4,bandage:5,medkit:2,a9:60,shot:24,a545:90};
-const ITEMINFO={wood:'Для костра, построек и крафта.',metal:'Лом. Из него делают гвозди, оружие и патроны.',cloth:'Для бинтов и снаряжения.',nails:'Нужны для построек, дверей и оружия.',tape:'Скрепляет самодельные вещи.',powder:'Нужен для патронов. Добывается разборкой патронов.',alcohol:'Нужен для аптечки.',can:'Сытость +40.',bread:'Сытость +20.',soup:'Сытость +55, вода +20, тепло +25.',clean:'Вода +38.',dirty:'Вода +22, но здоровье −8. Лучше вскипятить.',bandage:'Здоровье +35.',medkit:'Здоровье +75.',a9:'Для ПМ.',shot:'Для обреза.',a545:'Для АК-74.'};
+Object.assign(NAMES,{nails:'Гвозди',tape:'Изолента',powder:'Порох',alcohol:'Спирт',medkit:'Аптечка',soup:'Горячий суп',fuel:'Канистра бензина'});
+const STACKMAX={wood:10,metal:10,cloth:10,nails:40,tape:8,powder:20,alcohol:4,can:4,bread:6,soup:3,clean:4,dirty:4,bandage:5,medkit:2,fuel:3,a9:60,shot:24,a545:90};
+const ITEMINFO={fuel:'Заливает 40% бака. Подойди к машине.',wood:'Для костра, построек и крафта.',metal:'Лом. Из него делают гвозди, оружие и патроны.',cloth:'Для бинтов и снаряжения.',nails:'Нужны для построек, дверей и оружия.',tape:'Скрепляет самодельные вещи.',powder:'Нужен для патронов. Добывается разборкой патронов.',alcohol:'Нужен для аптечки.',can:'Сытость +40.',bread:'Сытость +20.',soup:'Сытость +55, вода +20, тепло +25.',clean:'Вода +38.',dirty:'Вода +22, но здоровье −8. Лучше вскипятить.',bandage:'Здоровье +35.',medkit:'Здоровье +75.',a9:'Для ПМ.',shot:'Для обреза.',a545:'Для АК-74.'};
 Object.assign(EAT,{medkit:['hp',75,'Лечиться'],soup:['food',55,'Съесть']});
 /* что получается при разборке: [сколько тратится, что выходит] */
 const SCRAP={a9:[5,{powder:1}],shot:[2,{powder:1}],a545:[5,{powder:1}],bandage:[1,{cloth:1}],medkit:[1,{bandage:2}],soup:null};
 const WSCRAP={0:{metal:1},1:{metal:1,wood:1},4:{metal:2,wood:1},2:{metal:3,tape:1},3:{metal:3,wood:2},5:{metal:7,wood:3,nails:3}};
-const ICONS={
+const ICONS={fuel:'<path d="M5 7h9l4 3v11H5z" fill="#a8322a"/><path d="M7 7V4h6v3" fill="none" stroke="#d0584a" stroke-width="2"/><path d="M8 11l7 7M15 11l-7 7" stroke="#6a1a16" stroke-width="1.6"/><rect x="15" y="3" width="4" height="4" fill="#55595d"/>',
+car:'<path d="M3 15v-4l3-1 2-4h8l3 4 2 1v4z" fill="#5a7a8a"/><path d="M9 7h6l2 3H8z" fill="#1d262b"/><circle cx="7" cy="16" r="2.6" fill="#15171a"/><circle cx="17" cy="16" r="2.6" fill="#15171a"/>',
 wood:'<rect x="3" y="7" width="16" height="5" rx="2.5" fill="#8a5a30"/><rect x="5" y="13" width="16" height="5" rx="2.5" fill="#6f4624"/><circle cx="18.5" cy="9.5" r="2" fill="#d2a870"/><circle cx="20.5" cy="15.5" r="2" fill="#c49a62"/>',
 metal:'<path d="M3 16l5-9 8 2 5 8-9 3z" fill="#8d949a"/><path d="M8 7l4 13 4-11z" fill="#b6bec4"/><circle cx="7" cy="15" r="1.2" fill="#8b5a3c"/>',
 cloth:'<path d="M4 8l9-4 7 5-3 10-11 1z" fill="#8a7658"/><path d="M6 10l10 1M7 15l9 0" stroke="#5c4c36" stroke-width="1.4"/>',
@@ -919,7 +1016,7 @@ const doorCanFix=()=>{const d=nearDoor();return!!d&&(d.broken||d.hp<220)};
 function focusBuild(){return builds.find(b=>front(b,2.3)&&los(P.x,P.eh+P.y,P.z,b.x,.8,b.z,2))}
 function dismantleBuild(b){const i=builds.indexOf(b);if(i<0||(b.store&&b.store.some(Boolean)))return;builds.splice(i,1);b.s[7]=true;for(const[t,n]of b.t==='bench'?[['wood',6],['metal',3],['nails',4]]:[['wood',5],['nails',3]])addItem(t,b.x+R(-.3,.3),b.z+R(-.3,.3),{n});SFX.chop()}
 function drawBuilds(far,range){for(const b of builds){if(far(b.x,b.z,Math.min(range,45)))continue;const c=Math.cos(b.yaw),s=Math.sin(b.yaw),q=(u,y,v,sx,sy,sz,col,mt=3,me=0)=>box(b.x+u*c+v*s,y,b.z-u*s+v*c,sx,sy,sz,C(col),b.yaw,0,0,me,mt);
-if(b.t==='box'){q(0,.34,0,.86,.6,.56,0x8a6a3c);for(const u of[-.3,.3])q(u,.34,0,.07,.64,.6,0x3a2d20,5);q(0,.69,0,.9,.12,.6,0x56642f);q(0,.52,.29,.14,.12,.03,0xc8a040,10);q(0,.3,.29,.36,.16,.012,0xd8d0b0,7)}
+if(b.t==='box'){q(0,.34,0,.86,.6,.56,0x8a6a3c);for(const u of[-.3,.3])q(u,.34,0,.07,.64,.6,0x3a2d20,5);q(0,.69,0,.9,.12,.6,0x6a4a2a);q(0,.52,.29,.14,.12,.03,0xc8a040,10);q(0,.3,.29,.36,.16,.012,0xd8d0b0,7)}
 else{q(0,.86,0,1.2,.1,.66,0x8a6a3c);for(const u of[-.52,.52])for(const v of[-.25,.25])q(u,.42,v,.09,.82,.09,0x4a3328);q(0,.3,0,1.08,.06,.54,0x5b3f2a);q(-.38,.99,.1,.22,.16,.2,0x55595d,5);q(-.38,1.1,.1,.26,.06,.07,0x9aa0a4,14);q(.14,.935,-.06,.3,.03,.05,0x6a4628);q(.3,.945,-.06,.06,.05,.17,0x55595d,5);q(.4,.93,.18,.34,.02,.05,0xb6bec4,14);q(-.05,.97,.18,.12,.12,.12,0x486050,5,2);q(.35,.4,0,.34,.18,.3,0x7b2f25,5);q(-.2,.39,0,.4,.14,.34,0x666a6e,5)}}}
 /* склад */
 let curBox=null;
@@ -938,6 +1035,7 @@ RC('camp','Костёр','fire','Греет и позволяет готовит
 RC('camp','Верстак','bench','Ставится перед тобой. Нужен для патронов и сложного оружия. Такой же стоит в каждом гараже.',{wood:10,metal:6,nails:8},{dur:4,make:()=>place('bench'),cond:()=>placeSpot()?'':'Здесь нет места'}),
 RC('camp','Ящик-склад','box','Ставится перед тобой. Хранит вещи и оружие: 24 ячейки.',{wood:8,nails:6},{dur:3,make:()=>place('box'),cond:()=>placeSpot()?'':'Здесь нет места'}),
 RC('camp','Укрепить или починить дверь','door','Подойди к двери. Укреплённая держится вдвое дольше, выломанная встанет на место.',{wood:4,nails:6},{dur:3,make:fixDoor,cond:()=>doorCanFix()?'':nearDoor()?'Дверь уже укреплена':'Рядом нет двери'}),
+RC('camp','Починить машину','car','Подойди к повреждённой машине. Восстанавливает большую часть прочности.',{metal:4,tape:1},{dur:4,make:repairCar,cond:()=>carBroken()?'':nearCar(2.2)?'Машина цела':'Рядом нет машины'}),
 RC('mat','Гвозди','nails','Из куска лома.',{metal:1},{out:{nails:8}}),
 RC('med','Бинт','bandage','Здоровье +35.',{cloth:2},{out:{bandage:1}}),
 RC('med','Аптечка','medkit','Здоровье +75.',{bandage:2,alcohol:1,tape:1},{out:{medkit:1},dur:3}),
@@ -973,7 +1071,7 @@ const wrap=el('div','inv',undefined,b),grid=el('div','grid',undefined,wrap),card
 bag.forEach((q,i)=>slotButton(grid,q,sel===i,()=>{SFX.ui();if(moving&&sel!==null){moveSlot(sel,i);moving=false;sel=null}else sel=q?i:null}));
 if(sel===null)el('p','sub','Нажми на ячейку, чтобы увидеть действия.',card);else{const q=bag[sel],e=EAT[q.k];el('h3','',`${NAMES[q.k]} × ${q.n}`,card);el('p','sub',ITEMINFO[q.k]||'',card);
 if(moving)el('p','warn','Теперь нажми на ячейку, куда переложить.',card);const a=el('div','acts',undefined,card),i=sel;
-if(e)btn(a,e[2],()=>consume(q.k),!useAct,'go2');btn(a,moving?'Отмена':'Переложить',()=>{moving=!moving});btn(a,'Разделить',()=>{if(!splitSlot(i))say('Нет свободной ячейки')},q.n>1);
+if(e)btn(a,e[2],()=>consume(q.k),!useAct,'go2');if(q.k==='fuel')btn(a,'Залить в машину',()=>{refuel()},!!(driving()||nearCar(2.2)),'go2');btn(a,moving?'Отмена':'Переложить',()=>{moving=!moving});btn(a,'Разделить',()=>{if(!splitSlot(i))say('Нет свободной ячейки')},q.n>1);
 if(SCRAP[q.k])btn(a,'Разобрать'+(SCRAP[q.k][0]>1?' '+SCRAP[q.k][0]+' шт.':''),()=>scrapSlot(i),inv[q.k]>=SCRAP[q.k][0]);btn(a,'Выбросить 1',()=>dropSlot(i,false));btn(a,'Выбросить всё',()=>{dropSlot(i,true);sel=null;moving=false})}
 const tools=el('div','acts',undefined,b);btn(tools,'Сложить по порядку',()=>{sortBag();sel=null;moving=false});
 el('h2','','Оружие',b);const have=ORDER.filter(w=>w!==6&&P.own[w]);if(!have.length)el('p','sub','Пока только кулаки.',b);
@@ -994,7 +1092,7 @@ const a2=el('div','acts',undefined,b);btn(a2,'Сложить всё из рюк�
 const have=ORDER.filter(w=>w!==6&&P.own[w]);if(have.length){el('h3','','Оружие при себе: нажми, чтобы убрать на склад',b);const g3=el('div','grid',undefined,b);for(const w of have)slotButton(g3,{w},false,()=>{SFX.pick('metal');weaponToStore(w);slots()})}}
 let mode='';
 function open_(m){if(!run&&m!=='gfx')return;if(run)saveGame();stopTouch();mode=m;paused=true;$('panel').hidden=false;$('panel').scrollTop=0;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=0;firing=false;draw_()}
-function draw_(){const b=$('body');b.innerHTML='';const row=(t,s,l,ok,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${t}<small>${s}</small></span>`;if(l){const u=document.createElement('button');u.textContent=l;u.disabled=!ok;u.onclick=()=>{SFX.ui();f();if(!run)return;slots();draw_()};d.append(u)}b.append(d)};
+function draw_(){const b=$('body');b.innerHTML='';$('panel').dataset.mode=mode;$('close').parentNode.hidden=mode==='map'&&innerWidth>innerHeight*1.25&&innerHeight<560;const row=(t,s,l,ok,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${t}<small>${s}</small></span>`;if(l){const u=document.createElement('button');u.textContent=l;u.disabled=!ok;u.onclick=()=>{SFX.ui();f();if(!run)return;slots();draw_()};d.append(u)}b.append(d)};
 const h=t=>{const e=document.createElement('h2');e.textContent=t;b.append(e)};
 if(mode==='pause'){h('Пауза');
 row('Сохранить игру','Игра и сама сохраняется каждые несколько секунд','Сохранить',true,()=>{say(saveGame()?'Игра сохранена':'Не удалось сохранить: браузер запрещает хранение')});
@@ -1012,14 +1110,14 @@ opt('Затемнение краёв','Киношный эффект','film',[[0
 opt('Чувствительность камеры','','sens',[[.6,'Низкая'],[1,'Обычная'],[1.5,'Высокая'],[2.1,'Очень высокая']]);
 opt('Громкость','','vol',[[0,'Выкл'],[.5,'Тихо'],[1,'Обычная'],[1.6,'Громко']],v=>{if(mix)mix.gain.value=v});
 opt('Счётчик FPS','Кадры в секунду','fps',[[0,'Выкл'],[1,'Вкл']]);return}
-if(mode==='craft')drawCraft(b);else if(mode==='store')drawStore(b);else drawBag(b)}
+if(mode==='map'){if(!(innerWidth>innerHeight*1.25&&innerHeight<560))h('Карта');drawMapPanel(b)}else if(mode==='craft')drawCraft(b);else if(mode==='store')drawStore(b);else drawBag(b)}
 function resume(){cancelCraft();sel=null;moving=false;if(run)saveGame();$('panel').hidden=true;paused=!run;mode='';$('close').textContent='Вернуться в игру'}
 $('close').onclick=resume;$('gfxBtn').onclick=()=>{$('close').textContent='Назад в меню';open_('gfx')};
 function slots(){const s=$('slots');s.innerHTML='';ORDER.filter(i=>P.own[i]).forEach((i,k)=>{const b=document.createElement('button');b.textContent=(mob?'':k+1+' ')+WN[i];if(P.w===i)b.className='on';b.onclick=()=>pick(i);s.append(b)})}
-function pick(i){if(P.w===i||useAct)return;P.w=i;cd=.35;reloadT=0;rec=0;act=null;combo=0;SFX.pick(i===6?'cloth':'wpn');slots()}
+function pick(i){if(P.w===i||useAct||P.car!=null)return;P.w=i;cd=.35;reloadT=0;rec=0;act=null;combo=0;SFX.pick(i===6?'cloth':'wpn');slots()}
 /* ---------- стойки: стоя, присев, лёжа ---------- */
 const EYE=[1.65,1.05,.42],STEALTH=[1,.55,.3],SPEED=[1,.5,.24],NOISE=[1,.4,.2];
-function setStance(s){if(paused||!run)return;const n=P.stance===s?0:s;if(n===P.stance)return;P.stance=n;if(n){sprintOn=false;sprintB.classList.remove('on')}SFX.pick('cloth');if(n===2)SFX.thud({vol:.16,pan:0});stanceButtons();say(['Встал','Присел: тебя труднее заметить','Лёг: тебя почти не видно'][n])}
+function setStance(s){if(paused||!run||P.car!=null)return;const n=P.stance===s?0:s;if(n===P.stance)return;P.stance=n;if(n){sprintOn=false;sprintB.classList.remove('on')}SFX.pick('cloth');if(n===2)SFX.thud({vol:.16,pan:0});stanceButtons();say(['Встал','Присел: тебя труднее заметить','Лёг: тебя почти не видно'][n])}
 function stanceButtons(){for(const[a,n]of[['crouch',1],['prone',2]]){const b=document.querySelector('[data-a='+a+']');b.classList.toggle('on',P.stance===n)}}
 /* ---------- двери ---------- */
 function addDoor(K,along,fix,c,w){const at=(t,o=0)=>K.P(along?t:fix+o,along?fix+o:t),m=at(c),a=at(c+1),sg=Math.sign(fix)||1,n=at(c,sg);
@@ -1048,24 +1146,149 @@ if(d.hp>100)for(const o of[-.062,.062]){for(const y of[.75,1.55])part(len/2,y,o,
 const SAVE_KEY='mz-save';let saveT=10;
 const r2=v=>Math.round(v*100)/100;
 function saveData(){const items=Object.assign({},inv);if(useAct)items[useAct.k]++;
-return{v:1,seed:worldSeed,gear:P.gear,bag:syncBag(),builds:builds.map(b=>({t:b.t,x:r2(b.x),z:r2(b.z),yaw:r2(b.yaw),store:b.store})),gore,time,day,kills,inv:items,P:{x:r2(P.x),z:r2(P.z),yaw:r2(P.yaw),pit:r2(P.pit),hp:r2(P.hp),food:r2(P.food),water:r2(P.water),warm:r2(P.warm),st:r2(P.st),w:P.w,own:P.own,mag:P.mag,stance:P.stance},
-drops:drops.map(d=>[d.t,r2(d.x),r2(d.z),r2(d.yaw),d.n,d.w===undefined?-1:d.w,d.mag||0]),
+return{v:1,w:2,cars:cars.map(v=>[v.t,r2(v.x),r2(v.z),r2(v.yaw),r2(v.fuel),r2(v.hp),v.col]),car:P.car,mark:P.mark,seed:worldSeed,gear:P.gear,bag:syncBag(),builds:builds.map(b=>({t:b.t,x:r2(b.x),z:r2(b.z),yaw:r2(b.yaw),store:b.store})),gore,time,day,kills,inv:items,P:{x:r2(P.x),z:r2(P.z),yaw:r2(P.yaw),pit:r2(P.pit),hp:r2(P.hp),food:r2(P.food),water:r2(P.water),warm:r2(P.warm),st:r2(P.st),w:P.w,own:P.own,mag:P.mag,stance:P.stance},
+drops:drops.map(d=>[d.t,r2(d.x),r2(d.z),r2(d.yaw),d.n,d.w===undefined?-1:d.w,d.mag||0,d.air?0:r2(d.y)]),
 nodes:nodes.map((n,i)=>[i,r2(n.taken||0),r2(n.hp)]).filter(q=>q[1]>0||(nodes[q[0]].t==='tree'&&q[2]<3)),
 doors:doors.map(d=>(d.broken?2:d.open?1:0)+':'+Math.round(d.hp)),fires:fires.map(f=>[r2(f.x),r2(f.z),r2(f.t)])}}
 function saveGame(){if(!run||!P||P.hp<=0)return false;try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData()));return true}catch(e){return false}}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.v===1&&s.P&&s.inv&&Array.isArray(s.drops)?s:null}catch(e){return null}}
 function dropSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function loadGame(s){reset(s.seed);Object.assign(P,s.P,{y:0,vy:0,bob:0,eh:EYE[s.P.stance||0],stance:s.P.stance||0});Object.assign(inv,s.inv);time=s.time;day=s.day;kills=s.kills;gore=s.gore;lastW=P.w;
-drops=[];for(const[t,x,z,yaw,n,w,mag]of s.drops)addItem(t,x,z,w<0?{yaw,n}:{yaw,n,w,mag});
-for(const[i,taken,hp]of s.nodes){const n=nodes[i];if(n){n.taken=taken;n.hp=hp;n.lid=taken>0?1:0}}
+/* в сохранении старой версии были ящики: добычу в мире раскладываем заново */
+const fresh=s.w===2;if(fresh){drops=[];for(const[t,x,z,yaw,n,w,mag,y]of s.drops)addItem(t,x,z,w<0?{yaw,n,y:y||0}:{yaw,n,w,mag,y:y||0})}
+for(const[i,taken,hp]of fresh?s.nodes:[]){const n=nodes[i];if(n){n.taken=taken;n.hp=hp;n.lid=taken>0?1:0}}
 s.doors.forEach((q,i)=>{const d=doors[i];if(!d)return;const[st,hp]=q.split(':').map(Number);d.broken=st===2;d.open=st>0;d.s[7]=d.open;d.k=d.open?1:0;d.hp=hp});
-fires=s.fires.map(([x,z,t])=>({x,z,t}));P.gear=Object.assign({},s.gear);P.bag=Array.isArray(s.bag)?s.bag.map(q=>q&&{k:q.k,n:q.n}):[];for(const b of s.builds||[])addBuild(b.t,b.x,b.z,b.yaw,b.store&&b.store.map(q=>q&&{...q}));syncBag();if(blocked(P.x,P.z,.3)){P.x=0;P.z=4}
+fires=s.fires.map(([x,z,t])=>({x,z,t}));P.gear=Object.assign({},s.gear);P.bag=Array.isArray(s.bag)?s.bag.map(q=>q&&{k:q.k,n:q.n}):[];for(const b of s.builds||[])addBuild(b.t,b.x,b.z,b.yaw,b.store&&b.store.map(q=>q&&{...q}));syncBag();if(Array.isArray(s.cars))cars=s.cars.map(c=>newCar(...c));P.mark=s.mark||null;P.car=null;
+if(fresh&&s.car!=null&&cars[s.car]){P.car=s.car;P.y=0;seat(cars[s.car])}else if(blocked(P.x,P.z,.3)){P.x=0;P.z=4}
 en=[];for(let i=0;i<3;i++)spawn(30,48);spawnT=20}
+/* ---------- транспорт ---------- */
+const VT={sedan:{name:'Легковушка',len:4,wid:1.7,max:17,acc:6.5,hp:100,roof:1.74},jeep:{name:'Военный внедорожник',len:3.9,wid:1.88,max:15,acc:6.2,hp:170,roof:1.9}};
+let cars=[],carSkip=null,brakeT=0;
+const newCar=(t,x,z,yaw,fuel,hp,col)=>({t,x,z,yaw,fuel,hp:hp===undefined?VT[t].hp:hp,col,speed:0,steer:0,hurt:0});
+function resetCars(){cars=[newCar('sedan',-1.9,-9,0,28,70,0x6e2a22),newCar('jeep',3,-209,3.14159,85,undefined,0x4d5440),newCar('sedan',74.4,22,0,12,45,0x3a5670),newCar('sedan',-69.8,-18,3.14159,18,60,0xb0a078)]}
+/* точка машины: s вправо, f вперёд */
+const carW=(v,s,f)=>[v.x+s*Math.cos(v.yaw)-f*Math.sin(v.yaw),v.z-s*Math.sin(v.yaw)-f*Math.cos(v.yaw)];
+const carL=(v,x,z)=>{const dx=x-v.x,dz=z-v.z,c=Math.cos(v.yaw),n=Math.sin(v.yaw);return[dx*c-dz*n,-dx*n-dz*c]};
+function carDist(v,x,z){const[s,f]=carL(v,x,z),T=VT[v.t];return Math.hypot(Math.max(0,Math.abs(s)-T.wid/2),Math.max(0,Math.abs(f)-T.len/2))}
+function carHit(x,z,r){for(const v of cars){if(v===carSkip||Math.abs(v.x-x)>3.5||Math.abs(v.z-z)>3.5)continue;if(carDist(v,x,z)<r)return true}return false}
+function carFits(v,x,z,yaw){const was=carSkip;carSkip=v;const T=VT[v.t],c=Math.cos(yaw),n=Math.sin(yaw),r=T.wid/2-.04,reach=T.len/2-r;let ok=true;for(let i=0;i<5&&ok;i++){const f=-reach+i*reach/2;if(blocked(x-f*n,z-f*c,r))ok=false}carSkip=was;return ok}
+const driving=()=>P&&P.car!=null?cars[P.car]:null;
+function nearCar(range=1.25){let best=null,bd=range;for(const v of cars){const d=carDist(v,P.x,P.z);if(d>=bd)continue;const[s,f]=carL(v,P.x,P.z),T=VT[v.t],q=carW(v,Math.max(-T.wid/2,Math.min(T.wid/2,s))*1.08,Math.max(-T.len/2,Math.min(T.len/2,f)));carSkip=v;const seen=los(P.x,1.1,P.z,q[0],1,q[1],2);carSkip=null;if(seen){best=v;bd=d}}return best}
+function focusCar(){const v=nearCar();if(!v)return null;const dx=v.x-P.x,dz=v.z-P.z,l=Math.hypot(dx,dz)||1;return(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/l>.35?v:null}
+function seat(v){const[x,z]=carW(v,-.4,-.12);P.x=x;P.z=z;P.y=0;P.vy=0;P.eh=v.t==='jeep'?1.62:1.46}
+function driveUI(){const on=!!driving();document.body.classList.toggle('driving',on);const h=document.querySelector('[data-a=hit]'),j=document.querySelector('[data-a=jump]');h.textContent=on?'ГУДОК':'УДАР';j.textContent=on?'Тормоз':'Прыжок';$('carHud').hidden=!on}
+function enterCar(v){if(useAct)return;P.car=cars.indexOf(v);P.stance=0;stanceButtons();sprintOn=false;sprintB.classList.remove('on');act=null;reloadT=0;firing=false;P.yaw=v.yaw;P.pit=-.12;v.speed=0;seat(v);driveUI();SFX.carDoor();if(v.hp>0&&v.fuel>0){SFX.ignite();say(VT[v.t].name+': джойстик вперёд — газ, назад — задний ход')}else say(v.hp<=0?'Двигатель разбит: почини машину в крафте':'Бак пуст: нужна канистра')}
+function exitCar(force){const v=driving();if(!v)return;if(!force&&Math.abs(v.speed)>3){brakeT=1.2;say('Притормаживаю: нажми «Выйти» ещё раз');return}
+const T=VT[v.t],w=T.wid/2+.55,l=T.len/2+.55;for(const[s,f]of[[-w,-.2],[w,-.2],[-w,1],[w,1],[-w,-1.4],[w,-1.4],[0,-l],[0,l],[-w-.6,0],[w+.6,0]]){const[x,z]=carW(v,s,f);if(blocked(x,z,.36))continue;P.x=x;P.z=z;P.car=null;P.eh=EYE[0];v.speed=0;driveUI();SFX.carDoor();return}say('Дверь не открыть: отъедь от стены')}
+function refuel(v){v=v||driving()||nearCar(2.2);if(!v){say('Подойди к машине');return false}if(inv.fuel<1){say('Нет канистры');return false}if(v.fuel>=98){say('Бак полон');return false}inv.fuel--;v.fuel=Math.min(100,v.fuel+40);syncBag();SFX.pour();say('Залито топливо: '+Math.round(v.fuel)+'%');return true}
+const carBroken=()=>{const v=driving()||nearCar(2.2);return v&&v.hp<VT[v.t].hp-1?v:null};
+function repairCar(){const v=carBroken();if(v)v.hp=Math.min(VT[v.t].hp,v.hp+VT[v.t].hp*.6)}
+function carDamage(v,dmg){if(v.hp<=0)return;v.hp=Math.max(0,v.hp-dmg);if(!v.hp&&v===driving())say('Двигатель заглох: машину нужно чинить')}
+function honk(){if(cd>0)return;cd=.8;SFX.horn();for(const e of en)if(Math.hypot(e.x-P.x,e.z-P.z)<35)e.alert=1}
+function runOver(v){const T=VT[v.t],sp=Math.abs(v.speed),dirS=v.speed>=0?1:-1,fx=-Math.sin(v.yaw)*dirS,fz=-Math.cos(v.yaw)*dirS;
+for(const e of[...en]){const[s,f]=carL(v,e.x,e.z);if(Math.abs(s)>T.wid/2+.34||Math.abs(f)>T.len/2+.4)continue;if(sp<3.2){const out=T.wid/2+.36,[nx,nz]=carW(v,(s<0?-1:1)*Math.max(Math.abs(s),out),f);if(Math.abs(s)<out&&!solidAt(nx,nz,.25)){e.x=nx;e.z=nz}continue}if(f*dirS<-.3||e.hitCar>0)continue;e.hitCar=.7;
+const side=(s>0?1:-1)*.45,dir=vnorm([fx+Math.cos(v.yaw)*side,0,fz-Math.sin(v.yaw)*side]),J=pose(e);e.last={dir,point:J.pel,force:1};e.hp-=sp*17;bleed(...J.pel,10+sp*2,3);splat(e.x,e.z,R(.5,1.2));SFX.carHit();shake=Math.min(.4,sp*.03);carDamage(v,sp*.28*e.m*(e.type==='brute'||e.type==='fat'?2:1));
+if(e.hp<=0){const before=corpses.length;die(e);const b=corpses[corpses.length-1];if(b&&corpses.length>=before){shove(b,[dir[0]*sp*.45,1.6+sp*.16,dir[2]*sp*.45]);jitter(b,1.2)}}else{knock(e,dir,sp*1.6);e.stun=1.3;e.alert=1}v.speed*=e.type==='brute'||e.type==='fat'?.6:.88}
+/* тела под колёсами */
+if(sp>1.5)for(const b of corpses)for(const q of b.list){if(carDist(v,q.x,q.z)<.1&&q.y<.8){q.px-=fx*sp*.3*RSTEP+R(-.4,.4)*RSTEP;q.pz-=fz*sp*.3*RSTEP+R(-.4,.4)*RSTEP;q.py-=.8*RSTEP;b.sleep=false;b.still=0;b.age=Math.min(b.age,6)}}}
+function updateCars(dt){brakeT-=dt;for(const e of en)if(e.hitCar>0)e.hitCar-=dt;
+const v=driving();if(!v){SFX.engine(0);return}const T=VT[v.t],alive=v.hp>0&&v.fuel>0;
+let thr=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1],str=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0];thr=Math.max(-1,Math.min(1,thr));str=Math.max(-1,Math.min(1,str));if(Math.abs(thr)<.18)thr=0;
+const braking=keys.Space||brakeT>0;v.steer+=(str-v.steer)*Math.min(1,dt*8);
+if(braking){v.speed-=Math.sign(v.speed)*Math.min(Math.abs(v.speed),16*dt);thr=0}
+else if(alive&&thr){if(thr*v.speed<-.4)v.speed+=thr*14*dt;else v.speed+=thr*T.acc*(thr<0?.55:1)*(v.hp<T.hp*.3?.6:1)*dt}
+const drag=(thr&&alive?.25:2.2)+Math.abs(v.speed)*.04;v.speed-=Math.sign(v.speed)*Math.min(Math.abs(v.speed),drag*dt);
+const snow=!isRoad(v.x,v.z)&&!inBase(v.x,v.z),top=T.max*(snow?.62:1)*(v.hp<T.hp*.3?.55:1);if(v.speed>top)v.speed=Math.max(top,v.speed-9*dt);if(v.speed<-5)v.speed=-5;
+if(alive){v.fuel=Math.max(0,v.fuel-dt*(.04+Math.abs(thr)*.24));if(!v.fuel)say('Кончился бензин')}
+const yaw0=v.yaw,steps=Math.max(1,Math.ceil(Math.abs(v.speed)*dt/.22)),h=dt/steps,stuck=!carFits(v,v.x,v.z,v.yaw);
+for(let i=0;i<steps&&v.speed;i++){const turn_=-v.steer*Math.min(1,Math.abs(v.speed)/4.5)*1.75*Math.sign(v.speed)*(1-Math.min(.5,Math.abs(v.speed)/34)),yaw=v.yaw+turn_*h,nx=v.x-Math.sin(yaw)*v.speed*h,nz=v.z-Math.cos(yaw)*v.speed*h;
+if(stuck||carFits(v,nx,nz,yaw)){v.x=nx;v.z=nz;v.yaw=yaw}else if(carFits(v,nx,nz,v.yaw)){v.x=nx;v.z=nz}else{const hit=Math.abs(v.speed);if(hit>4.5){carDamage(v,(hit-4)*2.6);SFX.crash(Math.min(1,hit/14));shake=Math.min(.5,hit*.035);if(hit>11){P.hp-=(hit-11)*2;$('hurt').style.opacity=.7}}v.speed=hit>1.5?-v.speed*.18:0;break}}
+if(Math.abs(v.speed)<.05&&!thr)v.speed=0;
+P.yaw+=v.yaw-yaw0;runOver(v);seat(v);
+SFX.engine(alive?1:0,Math.abs(v.speed),Math.abs(thr));
+if(Math.abs(v.speed)>2)for(const e of en)if(Math.hypot(e.x-v.x,e.z-v.z)<(v.t==='jeep'?26:23))e.alert=1}
+function carHud(){const v=driving();if(!v)return;const T=VT[v.t];$('carHud').innerHTML=`<b>${Math.round(Math.abs(v.speed)*3.6)}</b> км/ч · Бензин <span class="${v.fuel<15?'no':''}">${Math.ceil(v.fuel)}%</span> · Машина <span class="${v.hp<T.hp*.3?'no':''}">${Math.ceil(v.hp/T.hp*100)}%</span>`}
+function drawCars(far,range){for(const v of cars){if(far(v.x,v.z,Math.min(range,60)))continue;drawCar(v)}}
+function drawCar(v){const T=VT[v.t],c=Math.cos(v.yaw),n=Math.sin(v.yaw),me=v===driving(),jeep=v.t==='jeep',W=T.wid,RF=T.roof,body_=C(v.col),dark=C(0x151718),trim=C(0x26292c),chrome=C(0xaab0b6),glass=C(0x1d262b);
+const q=(s,y,f,sx,sy,sz,col,mt=5,mesh=0,pit=0,gl_=0,yw=0)=>box(v.x+s*c-f*n,y,v.z-s*n-f*c,sx,sy,sz,col,v.yaw+yw,pit,gl_,mesh,mt);
+const wheelF=T.len/2-.72;for(const s of[-1,1])for(const f of[-wheelF,wheelF]){const turnW=f>0?-v.steer*.35:0,d=jeep?.84:.72;q(s*(W/2-.06),d/2,f,d,.3,d,dark,7,2,1.5708,0,1.5708+turnW);q(s*(W/2+.095),d/2,f,d*.5,.03,d*.5,jeep?body_:chrome,5,2,1.5708,0,1.5708+turnW);q(s*(W/2+.115),d/2,f,d*.13,.03,d*.13,trim,5,2,1.5708,0,1.5708+turnW);
+q(s*(W/2-.03),d+.06,f,.14,.08,d+.2,body_)}
+q(0,.46,0,W-.18,.12,T.len-.2,trim);
+/* борта и двери */
+for(const s of[-1,1]){q(s*(W/2-.05),.8,-.08,.1,.58,1.9,body_,5,1);q(s*(W/2+.004),1.04,-.08,.012,.03,1.86,trim);for(const f of[.1,-.72])q(s*(W/2+.008),.95,f,.014,.04,.16,chrome,14);q(s*(W/2+.002),.8,-.1,.012,.52,.022,dark)}
+/* капот и корма */
+const hoodL=T.len/2-.86;q(0,.84,.86+hoodL/2,W-.05,jeep?.46:.36,hoodL,body_,5,1);q(0,jeep?1.08:1.025,.86+hoodL/2,W-.42,.03,hoodL-.2,body_,5);for(const s of[-.2,.2])q(s,jeep?1.1:1.045,.86+hoodL/2,.025,.014,hoodL-.3,trim);
+const rear=T.len/2-1.03;q(0,jeep?1.02:.84,-1.03-rear/2,W-.05,jeep?.78:.4,rear,body_,5,1);
+q(0,.6,T.len/2+.03,W+.04,.16,.14,jeep?trim:chrome,jeep?5:14);q(0,.6,-T.len/2-.03,W+.04,.16,.14,jeep?trim:chrome,jeep?5:14);q(0,.82,T.len/2+.005,W*.46,.22,.04,dark);for(let i=-3;i<=3;i++)q(i*.095,.82,T.len/2+.03,.018,.2,.02,chrome,14);
+for(const s of[-1,1]){q(s*(W/2-.26),.87,T.len/2+.01,.24,.19,.07,[1,.93,.7],9,2,1.5708,me&&night()>.4?1:.12);q(s*(W/2-.24),.88,-T.len/2-.02,.24,.12,.05,[.7,.06,.03],9,0,0,me&&(brakeT>0||keys.Space)?1:.2)}
+q(0,.72,-T.len/2-.11,.5,.12,.02,C(0xd8dcd0),7);
+/* стойки и крыша */
+for(const s of[-1,1]){const e=s*(W/2-.08),top=RF-.04;limb([...(([x,z])=>[x,1.04,z])(carW(v,e,.92))],[...(([x,z])=>[x,top,z])(carW(v,e*.94,jeep?.72:.52))],.075,body_,5);limb([...(([x,z])=>[x,1.02,z])(carW(v,e,-.4))],[...(([x,z])=>[x,top,z])(carW(v,e*.94,-.4))],.07,body_,5);limb([...(([x,z])=>[x,1.04,z])(carW(v,e,jeep?-1.75:-1.3))],[...(([x,z])=>[x,top,z])(carW(v,e*.94,jeep?-1.7:-.96))],.1,body_,5)}
+const rf=jeep?[-1.75,.76]:[-1,.56];q(0,RF,(rf[0]+rf[1])/2,W-.14,.07,rf[1]-rf[0],body_,5,1);if(!me)q(0,RF+.05,(rf[0]+rf[1])/2,W-.3,.04,rf[1]-rf[0]-.2,C(0xd5dce0),1,1);
+if(jeep){q(0,1.62,-1.76,W-.2,.5,.05,body_);q(0,.98,-T.len/2-.1,.7,.2,.7,dark,7,2,1.5708,0,1.5708);for(const s of[-1,1])q(s*(W/2-.09),1.6,-1.3,.04,.4,.62,glass,9);q(.5,RF+.1,-1.2,.4,.12,.7,C(0x3a4030))}
+/* салон */
+for(const s of[-.4,.4]){q(s,.72,-.34,.5,.14,.5,C(0x2b221b),7,1);q(s,1.0,-.66,.52,.6,.14,C(0x2b221b),7,1)}q(0,.9,-.95,W-.3,.4,.14,C(0x221b16),7);
+q(0,.99,.74,W-.16,.2,.3,C(0x1c1e20),7,1);q(0,1.1,.78,W-.2,.025,.24,C(0x2a2d30),5);
+for(let i=0;i<3;i++)q(-.54+i*.14,1.06,.585,.09,.09,.015,C(0x0b0c0d),5,2,1.5708);if(me&&v.hp>0&&v.fuel>0)for(let i=0;i<3;i++)q(-.54+i*.14,1.06,.575,.012,.065,.006,[1,.55,.15],0,0,0,1);q(.25,1.0,.585,.34,.09,.014,trim);q(.52,1.0,.585,.1,.1,.016,dark);
+/* руль */
+const turn_=v.steer*1.9;for(let i=0;i<14;i++){const a=i/14*6.283+turn_,x=-.4+Math.cos(a)*.19,y=1.07+Math.sin(a)*.16,f=.46+Math.sin(a)*.07,b=(i+1)/14*6.283+turn_,x2=-.4+Math.cos(b)*.19,y2=1.07+Math.sin(b)*.16,f2=.46+Math.sin(b)*.07,p0=carW(v,x,f),p1=carW(v,x2,f2);limb([p0[0],y,p0[1]],[p1[0],y2,p1[1]],.034,dark,7)}
+for(let i=0;i<3;i++){const a=i*2.094+turn_-1.571,p0=carW(v,-.4,.47),p1=carW(v,-.4+Math.cos(a)*.18,.46+Math.sin(a)*.065);limb([p0[0],1.07,p0[1]],[p1[0],1.07+Math.sin(a)*.152,p1[1]],.026,trim,7)}
+{const p0=carW(v,-.4,.47),p1=carW(v,-.4,.66);limb([p0[0],1.07,p0[1]],[p1[0],1.0,p1[1]],.05,trim,5)}q(0,.72,.3,.04,.34,.04,trim);q(0,.9,.3,.07,.07,.07,dark,7,3);
+if(!me){/* стёкла видны только снаружи */
+const top=RF-.05,gy=(1.07+top)/2,gh=top-1.07;for(const s of[-1,1]){q(s*(W/2-.095),gy,.02,.02,gh,.74,glass,9);q(s*(W/2-.095),gy,jeep?-1.02:-.72,.02,gh,jeep?1.1:.5,glass,9);q(s*(W/2-.06),1.07,jeep?-.45:-.25,.05,.05,jeep?2.5:1.9,body_)}
+if(!jeep)q(0,1.37,-1.13,W-.28,.74,.025,glass,9,0,.5);
+q(0,1.36,jeep?.82:.74,W-.3,.4,.025,glass,9,0,jeep?-.3:-.62)}
+if(v.hp<T.hp*.45){q(.3,jeep?1.09:1.035,1.3,.3,.012,.4,C(0x2a1a12),7,0,0,0,.4);if(v.hp<T.hp*.25&&!depthPass)for(let i=0;i<7;i++){const k=(performance.now()/1400+i/7)%1,p=carW(v,Math.sin(i*3)*.3,1.45);box(p[0]+Math.sin(i+k*5)*.2*k,1.1+k*1.5,p[1],.1+k*.28,.1+k*.28,.1+k*.28,[.2-k*.05,.2-k*.05,.21],i+k*2,0,0,3,7)}}}
+/* ---------- карта и компас ---------- */
+const MAPB={x0:-142,x1:142,z0:ZMIN-2,z1:142};
+const BNAME={shop:'Магазин',apteka:'Аптека',police:'Полиция',school:'Школа',medpunkt:'Медпункт',post:'Почта',canteen:'Столовая',garage:'Гараж',barn:'Амбар',warehouse:'Склад',club:'Клуб',church:'Церковь',kpp:'КПП',kazarma:'Казарма',shtab:'Штаб',arsenal:'Оружейная',hangar:'Ангар'};
+const BCOL={shop:'#d9903a',canteen:'#d9903a',apteka:'#d65a5a',medpunkt:'#d65a5a',police:'#5a86c8',arsenal:'#5a86c8',garage:'#9aa4ae',warehouse:'#9aa4ae',barn:'#9aa4ae',hangar:'#9aa4ae',kpp:'#7d8a58',kazarma:'#7d8a58',shtab:'#7d8a58'};
+let mapNear=false,mapView=null;
+function drawMapPanel(b){const wide=innerWidth>innerHeight*1.25&&innerHeight<560,wrap=el('div','mapwrap'+(wide?' wide':''),undefined,b),left=el('div','mapleft',undefined,wrap),side=el('div','mapside',undefined,wrap),head=el('div','tabs',undefined,wide?side:left);
+btn(head,'Весь мир',()=>{mapNear=false},true,mapNear?'':'on');btn(head,'Рядом со мной',()=>{mapNear=true},true,mapNear?'on':'');if(P.mark)btn(head,'Убрать метку',()=>{P.mark=null});
+const cv_=el('canvas','map',undefined,left),full=Math.max(280,wrap.clientWidth||600),maxW=wide?full-230:full,maxH=wide?innerHeight-48:Math.max(240,Math.min(640,innerHeight-215));let w,h;
+if(mapNear){w=maxW;h=Math.min(maxH,maxW*1.2)}else{const asp=(MAPB.x1-MAPB.x0)/(MAPB.z1-MAPB.z0);h=maxH;w=h*asp;if(w>maxW){w=maxW;h=w/asp}}
+const dpr=Math.min(2,devicePixelRatio||1);cv_.width=w*dpr;cv_.height=h*dpr;cv_.style.width=w+'px';cv_.style.height=h+'px';
+const k=mapNear?w/90:w/(MAPB.x1-MAPB.x0),cx=mapNear?P.x:(MAPB.x0+MAPB.x1)/2,cz=mapNear?P.z:(MAPB.z0+MAPB.z1)/2;mapView={k,cx,cz,w,h};
+paintMap(cv_.getContext('2d'),dpr);
+cv_.onclick=e=>{const r=cv_.getBoundingClientRect(),x=cx+(e.clientX-r.left-r.width/2)/k,z=cz+(e.clientY-r.top-r.height/2)/k;if(P.mark&&Math.hypot((P.mark[0]-x)*k,(P.mark[1]-z)*k)<18)P.mark=null;else P.mark=[Math.round(x),Math.round(z)];SFX.ui();redraw()};
+el('p','sub',(P.mark?`Метка: ${Math.round(Math.hypot(P.mark[0]-P.x,P.mark[1]-P.z))} м. Она видна на компасе.`:'Нажми на карту, чтобы поставить метку: она появится на компасе.'),side);
+el('p','sub legend','<span><i style="background:#d9903a"></i>еда</span> <span><i style="background:#d65a5a"></i>медицина</span> <span><i style="background:#5a86c8"></i>патроны</span> <span><i style="background:#9aa4ae"></i>инструменты</span> <span><i style="background:#8a6a50"></i>дома</span> <span><i style="background:#7d8a58"></i>военные</span> <span><i style="background:#40b8ff"></i>транспорт</span> <span><i style="background:#ffd040"></i>склад и верстак</span>',side);
+if(wide){const u=el('button','','Вернуться в игру',side);u.onclick=resume}}
+function paintMap(g,dpr){const{k,cx,cz,w,h}=mapView,X=x=>(x-cx)*k+w/2,Z=z=>(z-cz)*k+h/2,rect=(x0,z0,x1,z1,col)=>{g.fillStyle=col;g.fillRect(X(x0),Z(z0),(x1-x0)*k,(z1-z0)*k)};
+g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#232a30';g.fillRect(0,0,w,h);
+rect(-SIZE,-SIZE,SIZE,SIZE,'#c9d2d6');rect(-BASEW,ZMIN,BASEW,-SIZE,'#c9d2d6');
+for(const n of nodes)if(n.t==='tree'){g.fillStyle='#8fa08a';g.fillRect(X(n.x)-1,Z(n.z)-1,2,2)}
+for(const r of ROADS){rect(r-3.5,-SIZE,r+3.5,SIZE,'#787f85');rect(-SIZE,r-3,SIZE,r+3,'#787f85')}rect(-3.5,-186,3.5,-SIZE,'#787f85');
+rect(BASE.x0,BASE.z0,BASE.x1,BASE.z1,'#aab39a');rect(-4.5,-214,4.5,-158,'#7c8288');g.strokeStyle='#8a2a22';g.lineWidth=2;g.beginPath();g.moveTo(X(-4.6),Z(BASE.z1));for(const[x,z]of[[BASE.x0,BASE.z1],[BASE.x0,BASE.z0],[BASE.x1,BASE.z0],[BASE.x1,BASE.z1],[4.6,BASE.z1]])g.lineTo(X(x),Z(z));g.stroke();
+for(const o of houses){rect(o[0],o[1],o[2],o[3],BCOL[o.type]||'#8a6a50');g.strokeStyle='#30343a';g.lineWidth=1;g.strokeRect(X(o[0]),Z(o[1]),(o[2]-o[0])*k,(o[3]-o[1])*k)}
+const label=(t,x,z,size=11,col='#101316')=>{g.font=`600 ${size}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='#e8ecee';g.strokeText(t,X(x),Z(z));g.fillStyle=col;g.fillText(t,X(x),Z(z))};
+if(mapNear){for(const o of houses)if(BNAME[o.type])label(BNAME[o.type],(o[0]+o[2])/2,(o[1]+o[3])/2)}
+else{label('ПОСЁЛОК',0,128,13);const seen=[];for(const o of houses){if(!['police','apteka','school','church','warehouse','shop','medpunkt'].includes(o.type)||inBase(o[0],o[1],1))continue;const x=(o[0]+o[2])/2,z=(o[1]+o[3])/2;if(seen.some(q=>Math.abs(q[0]-x)*k<52&&Math.abs(q[1]-z)*k<14))continue;seen.push([x,z]);label(BNAME[o.type],x,z,9)}}
+label('ВОЕННАЯ БАЗА',0,BASE.z0+(mapNear?3:8),mapNear?13:11,'#8a1a12');
+for(const b of builds){g.fillStyle='#ffd040';g.strokeStyle='#101316';g.lineWidth=1.5;g.beginPath();g.rect(X(b.x)-4,Z(b.z)-4,8,8);g.fill();g.stroke()}
+for(const v of cars){g.save();g.translate(X(v.x),Z(v.z));g.rotate(-v.yaw);const a=Math.max(5,VT[v.t].wid*k),l=Math.max(10,VT[v.t].len*k);g.fillStyle='#40b8ff';g.strokeStyle='#06324a';g.lineWidth=1.5;g.fillRect(-a/2,-l/2,a,l);g.strokeRect(-a/2,-l/2,a,l);g.restore()}
+if(P.mark){const x=X(P.mark[0]),z=Z(P.mark[1]);g.fillStyle='#ffe040';g.strokeStyle='#201800';g.lineWidth=2;g.beginPath();g.moveTo(x,z);g.lineTo(x-7,z-13);g.arc(x,z-15,7.3,Math.PI*.9,Math.PI*.1);g.closePath();g.fill();g.stroke()}
+g.save();g.translate(X(P.x),Z(P.z));g.rotate(-P.yaw);g.fillStyle='#e8202a';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.stroke();g.fill();g.restore();
+g.fillStyle='#101316cc';g.fillRect(w-34,6,28,38);g.fillStyle='#ff6a5a';g.beginPath();g.moveTo(w-20,10);g.lineTo(w-15,24);g.lineTo(w-25,24);g.fill();g.fillStyle='#fff';g.font='700 12px system-ui';g.textAlign='center';g.fillText('С',w-20,34)}
+/* компас вверху экрана: север — это -z */
+const headingOf=yaw=>((-yaw*180/Math.PI)%360+360)%360,bearing=(x,z)=>((Math.atan2(x-P.x,-(z-P.z))*180/Math.PI)%360+360)%360;
+const SIDES=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'];
+let compassKey='';
+function drawCompass(){const c=$('compass');if(!run||!P){c.hidden=true;return}c.hidden=false;const cw=c.clientWidth,ch=c.clientHeight,dpr=Math.min(2,devicePixelRatio||1),hd=headingOf(P.yaw);
+const key=[cw,hd.toFixed(1),P.x.toFixed(0),P.z.toFixed(0),P.mark,P.car].join();if(key===compassKey)return;compassKey=key;
+if(c.width!==Math.round(cw*dpr)){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr)}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,ch);g.fillStyle='#101316b0';g.fillRect(0,0,cw,24);
+const span=140,pos=a=>{let d=((a-hd+540)%360)-180;return[cw/2+d/span*cw,d]};g.textAlign='center';g.textBaseline='middle';
+for(let a=0;a<360;a+=15){const[x,d]=pos(a);if(Math.abs(d)>span/2)continue;if(a%45){g.fillStyle='#ffffff80';g.fillRect(x-.5,15,1,6)}else{const t=SIDES[a/45];g.font=`700 ${a%90?10:14}px system-ui`;g.fillStyle=t==='С'?'#ff6a5a':'#f0ede4';g.fillText(t,x,12)}}
+g.fillStyle='#ffd9a0';g.beginPath();g.moveTo(cw/2,6);g.lineTo(cw/2-5,0);g.lineTo(cw/2+5,0);g.fill();
+const marks=[[BASE.cx,BASE.cz,'#ff5a48','база']];if(P.car==null){let best=null,bd=1e9;for(const v of cars){const d=Math.hypot(v.x-P.x,v.z-P.z);if(d<bd){bd=d;best=v}}if(best&&bd>4)marks.push([best.x,best.z,'#40b8ff','машина'])}if(P.mark)marks.push([P.mark[0],P.mark[1],'#ffe040','метка']);
+let row=0;for(const[x,z,col,name]of marks){const dist=Math.hypot(x-P.x,z-P.z);let[px,d]=pos(bearing(x,z));px=Math.max(5,Math.min(cw-5,px));g.fillStyle=col;g.beginPath();g.moveTo(px,22);g.lineTo(px-5,29);g.lineTo(px+5,29);g.fill();if(name==='метка'||Math.abs(d)<14){g.font='600 10px system-ui';const t=name+' '+Math.round(dist)+' м';g.fillStyle='#101316b0';const tw=g.measureText(t).width+6,tx=Math.max(tw/2,Math.min(cw-tw/2,px));g.fillRect(tx-tw/2,30+row*12,tw,12);g.fillStyle=col;g.fillText(t,tx,36+row*12);row++}}}
 /* ---------- управление ---------- */
 const keys={};let firing=false,drag=null,joy=[0,0];
-function jump(){if(P.stance){setStance(0);return}if(!P.y&&!paused){P.vy=4.6;SFX.jump()}}
+function jump(){if(P.car!=null){brakeT=.6;return}if(P.stance){setStance(0);return}if(!P.y&&!paused){P.vy=4.6;SFX.jump()}}
 addEventListener('keydown',e=>{if(!run)return;const c=e.code;if(['Space','Tab'].includes(c))e.preventDefault();
 if(c==='KeyC'||c==='KeyI'||c==='Tab'){const m=c==='KeyI'?'bag':'craft';mode===m?resume():open_(m);return}
+if(c==='KeyM'){mode==='map'?resume():open_('map');return}
 if(c==='KeyP'||c==='Escape'){paused?resume():open_('pause');return}
 keys[c]=1;if(c==='KeyE')use();if(c==='KeyZ'&&!e.repeat)setStance(1);if(c==='KeyX'&&!e.repeat)setStance(2);if(c==='KeyR'&&!paused)reload();if(c==='Space')jump();if(c==='KeyF')attack();
 const n=+c.replace('Digit','')-1,own=ORDER.filter(i=>P.own[i]);if(n>=0&&n<own.length)pick(own[n])});
@@ -1086,24 +1309,25 @@ const r=zone.getBoundingClientRect();jc=[e.clientX,e.clientY];pad.style.left=e.c
 zone.onpointermove=e=>{if(e.pointerId===jid)jm(e)};
 zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>{if(e.pointerId===jid)jend()};
 const sprintB=document.querySelector('[data-a=sprint]');
-function stopTouch(){jend();hitP=null;drag=null;firing=false}
+function stopTouch(){if(typeof brakeT!=='undefined'&&brakeT>1)brakeT=0;jend();hitP=null;drag=null;firing=false}
 for(const b of document.querySelectorAll('#tb button')){const a=b.dataset.a;
 b.onpointerdown=e=>{e.preventDefault();if(paused)return;if(navigator.vibrate&&a==='hit')navigator.vibrate(12);if(a==='use')use();if(a==='reload')reload();if(a==='jump')jump();if(a==='crouch')setStance(1);if(a==='prone')setStance(2);if(a==='sprint'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=!sprintOn;b.classList.toggle('on',sprintOn)}
 if(a==='hit'){hitP={id:e.pointerId,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){}firing=true;attack()}};
 if(a==='hit'){b.onpointermove=e=>{if(hitP&&e.pointerId===hitP.id&&!paused){turn(e.clientX-hitP.x,e.clientY-hitP.y,.0055);hitP.x=e.clientX;hitP.y=e.clientY;e.stopPropagation()}};
 b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(hitP&&e.pointerId===hitP.id){hitP=null;firing=false}}}}
+{const j=document.querySelector('[data-a=jump]');const off=()=>{if(brakeT>1)brakeT=.1};j.addEventListener('pointerdown',ev=>{if(P.car!=null&&!paused){brakeT=30;try{j.setPointerCapture(ev.pointerId)}catch(_){}}});for(const n of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(n,off)}
 for(const b of document.querySelectorAll('#top button'))b.onclick=()=>open_(b.dataset.m);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){saveGame();if(!paused)open_('pause')}});addEventListener('pagehide',()=>saveGame());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const MENU0={h:$('menu').querySelector('h1').textContent,p:$('menu').querySelector('p').textContent};let confirmNew=0;
 function menuSave(){const sv=readSave();$('cont').hidden=!sv;$('saveInfo').hidden=!sv;confirmNew=0;if(sv){$('saveInfo').textContent=`Сохранение: день ${sv.day}, здоровье ${Math.ceil(sv.P.hp)}, убито заражённых: ${sv.kills}.`;$('start').textContent='Новая игра'}$('start').classList.toggle('go',!sv)}
 function toMenu(){saveGame();run=false;paused=true;stopTouch();if(document.pointerLockElement)document.exitPointerLock();$('menu').querySelector('h1').textContent=MENU0.h;$('menu').querySelector('p').textContent=MENU0.p;$('menu').hidden=false;menuSave()}
-function begin(){sprintOn=false;sprintB.classList.remove('on');stopTouch();for(const k in keys)keys[k]=0;run=true;paused=false;saveT=8;$('menu').hidden=true;$('hurt').style.opacity=0;stanceButtons();slots();hud();if(!mob)lock()}
+function begin(){driveUI();sprintOn=false;sprintB.classList.remove('on');stopTouch();for(const k in keys)keys[k]=0;run=true;paused=false;saveT=8;$('menu').hidden=true;$('hurt').style.opacity=0;stanceButtons();slots();hud();if(!mob)lock()}
 $('start').onclick=()=>{if(readSave()&&!confirmNew){confirmNew=1;$('start').textContent='Стереть сохранение и начать заново?';return}
 initAudio();dropSave();gore=$('gore').checked;reset();begin();saveGame();say('У тебя ничего нет. Ищи вещи: они мерцают. Нож лежит рядом, чуть левее дороги.')};
 $('cont').onclick=()=>{const sv=readSave();if(!sv){menuSave();return}initAudio();try{loadGame(sv)}catch(e){$('saveInfo').textContent='Не удалось загрузить сохранение. Начни новую игру.';$('cont').hidden=true;reset();return}$('gore').checked=gore;begin();say('Прогресс загружен: день '+day)};
 menuSave();
-function over(){dropSave();run=false;paused=true;$('cont').hidden=true;$('saveInfo').hidden=true;confirmNew=0;$('start').classList.add('go');if(document.pointerLockElement)document.exitPointerLock();$('menu').hidden=false;
+function over(){document.body.classList.remove('driving');$('carHud').hidden=true;SFX.engine(0);dropSave();run=false;paused=true;$('cont').hidden=true;$('saveInfo').hidden=true;confirmNew=0;$('start').classList.add('go');if(document.pointerLockElement)document.exitPointerLock();$('menu').hidden=false;
 $('menu').querySelector('h1').textContent='Ты погиб';$('menu').querySelector('p').textContent=`Прожито дней: ${day}. Убито заражённых: ${kills}.`;$('start').textContent='Заново'}
 /* ---------- логика ---------- */
 const night=()=>Math.max(0,Math.min(1,.5+Math.cos(time*6.283)*1.6));
@@ -1112,10 +1336,10 @@ cd-=dt;rec=Math.max(0,rec-dt*(1.5+rec*7));equip=Math.max(0,equip-dt*3);flash-=dt
 for(const q of shells){q.t-=dt;q.vy-=5*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=dt*14}shells=shells.filter(q=>q.t>0);
 updateActions(dt);updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*3.2;if(pickAnim.t>=1)pickAnim=null}
 let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1],s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0];const l=Math.min(1,Math.hypot(f,s)),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
-if(P.stance&&(keys.ShiftLeft||sprintOn)&&l>.3){P.stance=0;stanceButtons()}P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
-const sprint=(keys.ShiftLeft||sprintOn)&&!P.stance&&l>.3&&f>-.2&&P.st>2&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15:13)*dt));
+if(P.stance&&(keys.ShiftLeft||sprintOn)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
+const sprint=P.car==null&&(keys.ShiftLeft||sprintOn)&&!P.stance&&l>.3&&f>-.2&&P.st>2&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15:13)*dt));
 const aim=sprint&&!act&&runBlock<=0&&!firing?1:0;runK+=(aim-runK)*Math.min(1,dt*7);
-const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
+const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;if(P.car==null)move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
 const inside=!!houseOf(P.x,P.z),surf=inside?'wood':isRoad(P.x,P.z)?'road':'snow';
 const prev=Math.floor(P.bob/3.14159);P.bob+=went*(sprint?1.75:P.stance===2?3.6:2.15);if(!P.y&&Math.floor(P.bob/3.14159)!==prev){if(P.stance===2)SFX.pick('cloth');else SFX.step(surf,sprint,NOISE[P.stance])}
 P.vy-=13*dt;const air=P.y>0;P.y+=P.vy*dt;if(P.y<=0){if(air){SFX.land(surf);landK=1}P.y=0;P.vy=0}landK=Math.max(0,landK-dt*4);
@@ -1123,29 +1347,31 @@ breathT-=dt;if(breathT<=0){const tired=P.st<35;if(sprint||tired){SFX.breath(tire
 if(P.hp<30){heartT-=dt;if(heartT<=0){SFX.heart();heartT=.55+P.hp/60}}
 if(firing&&P.w!==3)attack();
 P.food=Math.max(0,P.food-dt*(sprint?.4:.22));P.water=Math.max(0,P.water-dt*(sprint?.55:.3));
-const nf=nearFire();P.warm=Math.max(0,Math.min(100,P.warm+dt*(nf?9:inside?.8:-(.18+night()*.45)*(P.gear.coat?.5:1))));
+const nf=nearFire();P.warm=Math.max(0,Math.min(100,P.warm+dt*(nf?9:inside?.8:P.car!=null&&cars[P.car].hp>0&&cars[P.car].fuel>0?.7:-(.18+night()*.45)*(P.gear.coat?.5:1))));
 let fv=0;for(const q of fires)fv=Math.max(fv,spatial(q.x,q.z,12).vol);if(fv>0){crackT-=dt;if(crackT<=0){SFX.fire(fv);crackT=R(.03,.16)}}
 const bad=(P.food<=0)+(P.water<=0)*1.5+(P.warm<=0)*1.5;if(bad)P.hp-=bad*dt*1.4;else if(P.food>50&&P.water>50&&P.warm>40)P.hp=Math.min(100,P.hp+dt*.6);
 for(const n of nodes){if(n.taken>0)n.taken=Math.max(0,n.taken-dt);const to=n.taken>0?1:0;n.lid=(n.lid||0)+(to-(n.lid||0))*Math.min(1,dt*5);if(n.t==='tree'&&n.hp<3)n.hp+=dt*.015}
 for(const q of fires)q.t-=dt;fires=fires.filter(q=>q.t>0);
 /* новые вещи со временем появляются вдали */
-lootT-=dt;if(lootT<=0){lootT=18;if(drops.length<520){const p=freeSpot(24);if(p&&!houseOf(p[0],p[1]))addItem(rnd(COMMON.concat(['can','dirty','clean','bread'])),p[0],p[1])}}
+lootT-=dt;if(lootT<=0){lootT=40;restock()}
 /* заражённых мало, ночью их не больше, чем днём */
-spawnT-=dt;if(spawnT<=0){spawnT=17;for(let i=en.length-1;i>=0;i--)if(Math.hypot(en[i].x-P.x,en[i].z-P.z)>75)en.splice(i,1);if(en.length<Math.min(7,3+Math.floor(day/2)))spawn(30,48)}
+spawnT-=dt;if(spawnT<=0){spawnT=17;for(let i=en.length-1;i>=0;i--)if(Math.hypot(en[i].x-P.x,en[i].z-P.z)>75)en.splice(i,1);const onBase=inBase(P.x,P.z,18);if(en.length<Math.min(7,3+Math.floor(day/2))+(onBase?2:0))spawn(30,48,onBase&&Math.random()<.7?'soldier':undefined)}
+baseGuard(dt);
 for(const e of[...en]){const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz),n=legs(e);e.t+=dt;e.stun-=dt;e.atk-=dt;e.flinch=Math.max(0,e.flinch-dt*3.2);updateKnock(e,dt);
 if(e.bleed>0){const q=pose(e).chest;if(Math.random()<dt*25)bleed(q[0],q[1],q[2],2,1.2);if(Math.random()<dt*3)splat(e.x+R(-.3,.3),e.z+R(-.3,.3),R(.2,.5));e.hp-=e.bleed*dt*.8;if(e.hp<=0){die(e);continue}}
 const sr=STEALTH[P.stance],chase=e.alert||d<17*sr;if(chase&&d<15*sr)e.alert=1;if(d>34)e.alert=0;
 let want=null;const seen=chase&&d<30&&los(e.x,1.1,e.z,P.x,P.eh*.76+P.y,P.z,.9);if(chase){const to=seen?null:route(e);want=to?Math.atan2(to[0]-e.x,to[1]-e.z):Math.atan2(dx,dz)}else{if(Math.random()<dt*.25)e.wander=Math.random()<.4?null:R(0,6.28);if(e.wander!=null)want=e.wander}
 if(want!==null&&!(e.att>.42)){let a=want-e.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));e.yaw+=Math.max(-dt*4,Math.min(dt*4,a))}
 let gone=0;const reach=1.25*Math.max(1,e.m)+(isLow(e)?.15:0);
-if(e.stun<=0&&e.att<=0&&(d>reach||(chase&&!seen))&&(chase||e.wander!=null)){const low=isLow(e),sp=e.sp*(e.limp?.62:1)*(e.type==='crawler'?(n===2?1:.6):n===2?1:n===1?.5:.4)*(chase?1:.35)*dt,bx=e.x,bz=e.z;move(e,Math.sin(e.yaw)*sp,Math.cos(e.yaw)*sp,.3);
+if(e.stun<=0&&e.att<=0&&(P.car!=null?carDist(cars[P.car],e.x,e.z)>.42:(d>reach||(chase&&!seen)))&&(chase||e.wander!=null)){const low=isLow(e),sp=e.sp*(e.limp?.62:1)*(e.type==='crawler'?(n===2?1:.6):n===2?1:n===1?.5:.4)*(chase?1:.35)*dt,bx=e.x,bz=e.z;move(e,Math.sin(e.yaw)*sp,Math.cos(e.yaw)*sp,.3);
 if(chase&&Math.hypot(e.x-bx,e.z-bz)<sp*.5)move(e,Math.cos(e.yaw)*sp,-Math.sin(e.yaw)*sp,.3);gone=Math.hypot(e.x-bx,e.z-bz);
 const stride=(low?.55:e.type==='runner'?.95:e.type==='fat'?.5:.6)*e.m,pf=Math.floor(e.ph/3.14159);e.ph+=gone/stride*3.14159;if(Math.floor(e.ph/3.14159)!==pf&&d<13){const o=spatial(e.x,e.z,13);if(low)SFX.thud({vol:o.vol*.2,pan:o.pan});else nz({v:o.vol*(e.m>1.2?.35:.16),t:.08,f:e.m>1.2?500:1500,pan:o.pan})}}
 e.moving+=((gone>dt*.2?1:0)-e.moving)*Math.min(1,dt*6);
 /* атака: замах, потом удар */
 if(e.att<=0&&chase&&!seen&&e.atk<=0&&e.stun<=0){const dr=doorAhead(e);if(dr){e.att=.001;e.hitDone=0;e.door=dr;if(Math.random()<.4)SFX.zombie(e.type,spatial(e.x,e.z),'attack')}}
-if(e.att<=0&&seen&&d<reach+.15&&e.atk<=0&&e.stun<=0){e.att=.001;e.hitDone=0;e.door=null;SFX.zombie(e.type,spatial(e.x,e.z),'attack')}
-if(e.att>0){e.att+=dt/(e.type==='runner'?.7:e.type==='brute'||e.type==='fat'?1.25:.95);if(!e.hitDone&&e.att>=.55){e.hitDone=1;if(e.door)hitDoor(e.door,e);else if(seen&&d<reach+.45&&P.y<.7){const arms=e.parts[2].on+e.parts[3].on;P.hp-=(arms?3.5+arms*2.8:4.5)*e.T.dmg*(P.gear.vest?.67:1);shake=.35;$('hurt').style.opacity=.9;SFX.hurt();SFX.thud({vol:.6,pan:0});if(useAct&&Math.random()<.3){say('Тебя сбили!');useAct=null}}}if(e.att>=1){e.att=0;e.atk=.5}}
+const dh=P.car!=null?(carDist(cars[P.car],e.x,e.z)<.65?0:99):d;
+if(e.att<=0&&seen&&dh<reach+.15&&e.atk<=0&&e.stun<=0){e.att=.001;e.hitDone=0;e.door=null;SFX.zombie(e.type,spatial(e.x,e.z),'attack')}
+if(e.att>0){e.att+=dt/(e.type==='runner'?.7:e.type==='brute'||e.type==='fat'?1.25:.95);if(!e.hitDone&&e.att>=.55){e.hitDone=1;if(e.door)hitDoor(e.door,e);else if(seen&&dh<reach+.45&&P.car!=null){const cv_=cars[P.car],dmg=7*e.T.dmg;carDamage(cv_,dmg);if(cv_.hp<VT[cv_.t].hp*.3){P.hp-=dmg*.3;$('hurt').style.opacity=.6;SFX.hurt()}shake=.18;SFX.carHit()}else if(seen&&dh<reach+.45&&P.y<.7){const arms=e.parts[2].on+e.parts[3].on;P.hp-=(arms?3.5+arms*2.8:4.5)*e.T.dmg*(P.gear.vest?.67:1);shake=.35;$('hurt').style.opacity=.9;SFX.hurt();SFX.thud({vol:.6,pan:0});if(useAct&&Math.random()<.3){say('Тебя сбили!');useAct=null}}}if(e.att>=1){e.att=0;e.atk=.5}}
 e.call-=dt;if(e.call<=0){e.call=chase?R(2.5,6):R(5,13);const o=spatial(e.x,e.z,28);if(o.vol>.01)SFX.zombie(e.type,o)}}
 for(const b of blood){b.t-=dt;b.vy-=12*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<.03){b.t=0;if(Math.random()<.18)splat(b.x,b.z,R(.1,.35))}}blood=blood.filter(b=>b.t>0);
 for(const g of gibs){g.t-=dt;if(g.rest)continue;g.vy-=12*dt;moveGib(g,dt);g.a+=dt*7;g.b+=dt*9;if(Math.random()<dt*14)bleed(g.x,g.y,g.z,1,.5);
@@ -1238,7 +1464,7 @@ localTex=1;const R40=Math.min(range,45);
 for(const n of nodes){if(far(n.x,n.z,R40))continue;if(n.t==='crate'){const o=n.lid||0;box(n.x,.3,n.z,.8,.58,.7,C(0x8a6a3c),0,0,0,0,3);for(const s of[-.34,.34])box(n.x+s,.3,n.z,.07,.62,.74,C(0x3a2d20),0,0,0,0,5);if(o>.4)box(n.x,.56,n.z,.7,.06,.6,[.05,.035,.02],0,0,0,0,0);
 const a=-o*1.9;box(n.x,.63+Math.sin(-a)*.33,n.z-.35+Math.cos(a)*.35,.86,.08,.74,C(0x56642f),0,a,0,0,3);if(!n.taken){box(n.x,.68,n.z+.2,.16,.03,.1,C(0xc8a040),0,0,.35,0,10);box(n.x,.4,n.z+.36,.26,.2,.02,C(0xd8d0b0));box(n.x,.4,n.z+.373,.2,.035,.01,C(0x8a2018))}}
 else if(n.t==='metal'){const m=n.taken?0x333333:0x7b4a2c;box(n.x,.2,n.z,.9,.4,.6,C(m),.6,0,0,1,5);box(n.x+.2,.45,n.z,.2,.8,.2,C(n.taken?0x2c2c2c:0x8b9095),1.4,1.4,0,2,5);box(n.x-.3,.38,n.z+.25,.55,.18,.55,C(0x6a6e70),.2,.3,0,2,5)}}
-drawDoors(ex,ez,far,range);drawBuilds(far,range);
+drawDoors(ex,ez,far,range);drawBuilds(far,range);drawCars(far,range);
 {const foc=!depthPass&&!paused?focusItem():null;for(const d of drops){if(far(d.x,d.z,Math.min(range,d.t==='wpn'?34:26)))continue;drawItem(d,t,d===foc)}
 if(pickAnim&&pickAnim.d&&!depthPass){const k=pickAnim.t,a=pickAnim.d;drawItem(Object.assign({},a,{x:a.x+(P.x-Math.sin(P.yaw)*.5-a.x)*k,z:a.z+(P.z-Math.cos(P.yaw)*.5-a.z)*k,y:k*.9}),t,false)}}
 for(const f of fires){for(let i=0;i<3;i++)box(f.x,.1,f.z,.17,1,.17,C(0x3a2417),i*1.05,1.5708,0,2,3);for(let i=0;i<8;i++)box(f.x+Math.sin(i*.785)*.6,.08,f.z+Math.cos(i*.785)*.6,.26,.18,.22,C(0x66686a),i,0,0,3,4);
@@ -1403,7 +1629,7 @@ const prog=cl((p-.14)/.68),n=Math.floor(prog*9);const dir=[el[0]-wr[0],el[1]-wr[
 if(gore){const v=mid(wr,el,.28);wb(v[0],v[1]+.045,v[2]+.02,.06,.025,.05,n>4?C(0xa84038):COL.red,8,3)}
 const c_=mid(wr,el,.14+prog*.38),an=prog*9*6.283,roll=[c_[0]+Math.sin(an)*.05,c_[1]+Math.cos(an)*.1,c_[2]+Math.sin(an)*.075];if(p<.86){limb(c_,roll,.014,C(0xe2ddd0),7);wb(roll[0],roll[1],roll[2],.055,.05,.055,C(0xeae6dc),7,2,1.5708,.6);hand(roll[0]+.01,roll[1]-.01,roll[2]+.02,1,[.34,-.3,.02])}}
 TF=null}
-function drawViewmodel(t,asp){localTex=4;const ax=Math.max(.5,Math.min(1.25,asp*.72));
+function drawViewmodel(t,asp){if(driving())return;localTex=4;const ax=Math.max(.5,Math.min(1.25,asp*.72));
 if(useAct){drawUse();localTex=1;return}
 const W=P.w;let[x,y,z,yaw,pit,roll]=POSE[W];x*=ax;if(asp<1){z-=.06;y-=.01}
 const mv=moveK*(1-runK),bs=Math.sin(P.bob),bc=Math.abs(Math.cos(P.bob));
@@ -1458,11 +1684,11 @@ let hudT=0;function hud(){const bar=(n,v,c)=>`${n} ${Math.ceil(Math.max(0,v))}<d
 $('stats').innerHTML=bar('Здоровье',P.hp,'#c0262b')+bar('Сытость',P.food,'#c98a2e')+bar('Вода',P.water,'#3f8fc4')+bar('Тепло',P.warm,'#d9622b')+bar('Силы',P.st,'#8fa35a');
 const hr=((time*24+0)|0),W=P.w;
 $('info').innerHTML=`День ${day} · ${String(hr).padStart(2,'0')}:00${night()>.5?' · НОЧЬ':''}<br>Убито: ${kills}<br>${AMMO[W]?`<b>${P.mag[W]} / ${inv[AMMO[W]]}</b><br>`:''}Рюкзак ${usedSlots()} / ${capacity()}`;
-const t=target();let s=t.snow||t.item?'':(mob?'':'[E] ')+t.label;
-const ub=document.querySelector('[data-a=use]');ub.textContent=t.snow?'Снег':t.build?(t.build.t==='box'?'Склад':'Верстак'):t.door?(t.door.open?'Закрыть':'Открыть'):'Взять';ub.classList.toggle('ready',!t.snow);if(t.snow&&nodes.some(n=>n.t==='tree'&&n.hp>0&&front(n,2.4)))s='Ударь дерево, чтобы добыть дрова';$('hint').textContent=s}
+const t=target();let s=t.snow||t.item||t.car==='Выйти'?'':(mob?'':'[E] ')+t.label;carHud();
+const ub=document.querySelector('[data-a=use]');ub.textContent=t.car?t.car:t.snow?'Снег':t.build?(t.build.t==='box'?'Склад':'Верстак'):t.door?(t.door.open?'Закрыть':'Открыть'):'Взять';ub.classList.toggle('ready',!t.snow);if(t.snow&&nodes.some(n=>n.t==='tree'&&n.hp>0&&front(n,2.4)))s='Ударь дерево, чтобы добыть дрова';$('hint').textContent=s}
 reset();let last=0,frames=0,fpsT=0;
 function tagUpdate(){const el=$('tag'),d=run&&!paused&&!useAct?focusItem():null;if(!d||!VPm){el.hidden=true;return}const y=floorAt(d.x,d.z)+d.y+.42,m=VPm,cx=m[0]*d.x+m[4]*y+m[8]*d.z+m[12],cy_=m[1]*d.x+m[5]*y+m[9]*d.z+m[13],cw=m[3]*d.x+m[7]*y+m[11]*d.z+m[15];if(cw<.05){el.hidden=true;return}
 const W=cv.clientWidth,H=cv.clientHeight;el.hidden=false;el.style.left=Math.max(80,Math.min(W-80,(cx/cw*.5+.5)*W))+'px';el.style.top=Math.max(110,Math.min(H*.72,(.5-cy_/cw*.5)*H))+'px';const txt=itemName(d)+'|'+(mob?'кнопка «Взять»':'клавиша E');if(el.dataset.t!==txt){el.dataset.t=txt;el.innerHTML=itemName(d)+'<small>'+(mob?'кнопка «Взять»':'клавиша E')+'</small>'}}
-function loop(ms){frames++;if(ms-fpsT>500){$('fps').textContent=G.fps?Math.round(frames*1000/(ms-fpsT))+' FPS':'';frames=0;fpsT=ms}const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(run&&!paused){update(dt);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}render(ms/1000);$('slots').classList.toggle('busy',!!(useAct||reloadT>0));tagUpdate();requestAnimationFrame(loop)}
+function loop(ms){frames++;if(ms-fpsT>500){$('fps').textContent=G.fps?Math.round(frames*1000/(ms-fpsT))+' FPS':'';frames=0;fpsT=ms}const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(run&&!paused){update(dt);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}render(ms/1000);$('slots').classList.toggle('busy',!!(useAct||reloadT>0));tagUpdate();drawCompass();if(!run||paused)SFX.engine(0);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
