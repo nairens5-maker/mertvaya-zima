@@ -82,6 +82,18 @@ body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.dr
 .mapwrap.wide{display:flex;gap:14px;align-items:flex-start}.mapwrap.wide .mapside{flex:1;min-width:0}.mapwrap.wide .mapleft canvas{margin:0!important}
 #panel[data-mode=map]{padding-top:12px;padding-bottom:12px}
 @media (orientation:portrait){#carHud{top:138px}}
+.mob #tb{left:0;top:0;right:0;bottom:0;width:auto;height:auto;pointer-events:none}#tb button{pointer-events:auto}
+#knob.run{background:#ffb040cc}
+.editing #tb,.editing #pad,.editing #top{visibility:hidden}
+@media (orientation:landscape){.mob.lefty #slots{left:calc(50% + 58px)}}
+@media (orientation:landscape) and (max-width:760px){.mob.lefty #slots{left:calc(50% + 25px)}}
+#layoutEdit{position:absolute;inset:0;z-index:7;background:#0c0f12a8;touch-action:none;overflow:hidden}#layoutEdit.solid{background:#12161af5}
+#layoutEdit .pb{position:absolute;border-radius:50%;border:2px solid #fff9;background:#2a3036e0;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center;touch-action:none;cursor:grab}
+#layoutEdit .pb.joy{background:#2a3036a0;border-style:dashed}#layoutEdit .pb.on{border:3px solid #ffd9a0;background:#7a3418ee;z-index:2}
+#layoutEdit .guide{position:absolute;border:1px dashed #fff5;color:#fff8;font-size:11px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#layoutEdit .edbar{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:#101316f0;border:1px solid var(--line);padding:6px 10px;text-align:center;z-index:3}
+#layoutEdit .edbar .acts{justify-content:center}#layoutEdit .edbar button{padding:8px 10px;font-size:13px}#layoutEdit .edbar .done{background:#7a3418;border-color:#ffd9a0}#layoutEdit .edbar .sub{margin:0;font-size:11px}
+@media (orientation:portrait){#layoutEdit .edbar{top:150px}}
 </style>
 <script>addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#8e0f12;color:#fff;padding:8px;font:13px sans-serif';d.textContent='Ошибка: '+e.message+' (строка '+e.lineno+')';document.body.appendChild(d)});</script>
 <div id="app">
@@ -98,7 +110,7 @@ body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.dr
 <h1>Мёртвая зима</h1>
 <p>Россия, после катастрофы. Посёлок занесло снегом, а по улицам бродят заражённые. Ешь, пей, грейся, мастери оружие и переживи как можно больше ночей.</p>
 <p id="saveInfo" hidden></p>
-<button class="go" id="cont" hidden>Продолжить</button> <button class="go" id="start">Начать выживать</button> <button id="gfxBtn">Настройки графики</button>
+<button class="go" id="cont" hidden>Продолжить</button> <button class="go" id="start">Начать выживать</button> <button id="gfxBtn">Настройки графики</button> <button id="ctrlBtn">Управление</button>
 <p class="touchtext"><b>Управление:</b> веди пальцем в левой нижней части экрана, чтобы идти. Веди по остальному экрану, чтобы смотреть. «УДАР» можно держать и одновременно тянуть пальцем для прицеливания. «Бег», «Присесть» и «Лечь» включаются и выключаются касанием. Двери открываются и закрываются кнопкой действия. Удобнее играть, повернув телефон горизонтально.</p>
 <p class="desk"><b>Компьютер:</b> WASD — ходьба, Shift — бег, пробел — прыжок, Z — присесть, X — лечь, мышь — обзор (если курсор не захватился, веди с зажатой кнопкой), клик — удар или выстрел, E — взять, открыть дверь или сесть в машину, M — карта (если она найдена), R — зарядить, 1–6 — оружие, C — крафт, I — рюкзак, Esc или P — пауза.</p>
 <p><b>Карта:</b> её нужно найти в домах, как любую вещь. После этого появится кнопка «Карта».</p>
@@ -1096,12 +1108,12 @@ el('h3','',`В рюкзаке: ${bag.filter(Boolean).length} из ${capacity()}`
 const a2=el('div','acts',undefined,b);btn(a2,'Сложить всё из рюкзака',()=>{for(let i=0;i<P.bag.length;i++)if(P.bag[i])toStore(i)});
 const have=ORDER.filter(w=>w!==6&&P.own[w]);if(have.length){el('h3','','Оружие при себе: нажми, чтобы убрать на склад',b);const g3=el('div','grid',undefined,b);for(const w of have)slotButton(g3,{w},false,()=>{SFX.pick('metal');weaponToStore(w);slots()})}}
 let mode='';
-function open_(m){if(!run&&m!=='gfx')return;if(m==='map'&&!P.hasMap){say('У тебя нет карты: поищи её в домах');return}if(run)saveGame();stopTouch();mode=m;paused=true;$('panel').hidden=false;$('panel').scrollTop=0;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=0;firing=false;draw_()}
+function open_(m){if(!run&&m!=='gfx'&&m!=='ctrl')return;closeEditor(false);waitKey=null;if(m==='map'&&!P.hasMap){say('У тебя нет карты: поищи её в домах');return}if(run)saveGame();stopTouch();mode=m;paused=true;$('panel').hidden=false;$('panel').scrollTop=0;if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=0;firing=false;draw_()}
 function draw_(){const b=$('body');b.innerHTML='';$('panel').dataset.mode=mode;$('close').parentNode.hidden=mode==='map'&&innerWidth>innerHeight*1.25&&innerHeight<560;const row=(t,s,l,ok,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${t}<small>${s}</small></span>`;if(l){const u=document.createElement('button');u.textContent=l;u.disabled=!ok;u.onclick=()=>{SFX.ui();f();if(!run)return;slots();draw_()};d.append(u)}b.append(d)};
 const h=t=>{const e=document.createElement('h2');e.textContent=t;b.append(e)};
 if(mode==='pause'){h('Пауза');
 row('Сохранить игру','Игра и сама сохраняется каждые несколько секунд','Сохранить',true,()=>{say(saveGame()?'Игра сохранена':'Не удалось сохранить: браузер запрещает хранение')});
-row('Главное меню','Прогресс сохранится','Выйти',true,()=>{if(!saveGame()){say('Не удалось сохранить, выход отменён');return}resume();toMenu()});row('Графика и управление','','Настройки',true,()=>{mode='gfx'});return}
+row('Главное меню','Прогресс сохранится','Выйти',true,()=>{if(!saveGame()){say('Не удалось сохранить, выход отменён');return}resume();toMenu()});row('Управление','Кнопки, джойстик, камера','Настроить',true,()=>{mode='ctrl';$('panel').scrollTop=0});row('Графика и звук','','Настройки',true,()=>{mode='gfx'});return}
 if(mode==='gfx'){h('Настройки графики');const opt=(title,sub,key,list,fn)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${title}<small>${sub}</small></span>`;const o=document.createElement('div');o.className='opts';
 for(const[v,n]of list){const u=document.createElement('button');u.textContent=n;if(G[key]===v)u.className='on';u.onclick=()=>{G[key]=v;if(fn)fn(v);else if(key in PRESETS.mid)G.preset='';saveG();const sc=$('panel').scrollTop;draw_();$('panel').scrollTop=sc};o.append(u)}d.append(o);b.append(d)};
 opt('Качество','Готовые наборы','preset',[['low','Низкое'],['mid','Среднее'],['high','Высокое'],['ultra','Ультра']],v=>Object.assign(G,PRESETS[v]));
@@ -1112,12 +1124,12 @@ opt('Дальность видимости','','dist',[[35,'Близко'],[50,'
 opt('Снегопад','','snow',[[0,'Нет'],[80,'Слабый'],[220,'Средний'],[400,'Сильный'],[600,'Метель']]);
 opt('Яркость','','bright',[[.8,'Темнее'],[1,'Обычная'],[1.3,'Светлее'],[1.65,'Яркая']]);
 opt('Затемнение краёв','Киношный эффект','film',[[0,'Выкл'],[1,'Вкл']]);
-opt('Чувствительность камеры','','sens',[[.6,'Низкая'],[1,'Обычная'],[1.5,'Высокая'],[2.1,'Очень высокая']]);
 opt('Громкость','','vol',[[0,'Выкл'],[.5,'Тихо'],[1,'Обычная'],[1.6,'Громко']],v=>{if(mix)mix.gain.value=v});
 opt('Счётчик FPS','Кадры в секунду','fps',[[0,'Выкл'],[1,'Вкл']]);return}
+if(mode==='ctrl'){drawControls(b);return}
 if(mode==='map'){if(!(innerWidth>innerHeight*1.25&&innerHeight<560))h('Карта');drawMapPanel(b)}else if(mode==='craft')drawCraft(b);else if(mode==='store')drawStore(b);else drawBag(b)}
-function resume(){cancelCraft();sel=null;moving=false;if(run)saveGame();$('panel').hidden=true;paused=!run;mode='';$('close').textContent='Вернуться в игру'}
-$('close').onclick=resume;$('gfxBtn').onclick=()=>{$('close').textContent='Назад в меню';open_('gfx')};
+function resume(){closeEditor(false);waitKey=null;cancelCraft();sel=null;moving=false;if(run)saveGame();$('panel').hidden=true;paused=!run;mode='';$('close').textContent='Вернуться в игру'}
+$('close').onclick=resume;$('ctrlBtn').onclick=()=>{$('close').textContent='Назад в меню';open_('ctrl')};$('gfxBtn').onclick=()=>{$('close').textContent='Назад в меню';open_('gfx')};
 function slots(){const s=$('slots');s.innerHTML='';ORDER.filter(i=>P.own[i]).forEach((i,k)=>{const b=document.createElement('button');b.textContent=(mob?'':k+1+' ')+WN[i];if(P.w===i)b.className='on';b.onclick=()=>pick(i);s.append(b)})}
 function pick(i){if(P.w===i||useAct||P.car!=null)return;P.w=i;cd=.35;reloadT=0;rec=0;act=null;combo=0;SFX.pick(i===6?'cloth':'wpn');slots()}
 /* ---------- стойки: стоя, присев, лёжа ---------- */
@@ -1280,17 +1292,98 @@ if(P.mark){const x=X(P.mark[0]),z=Z(P.mark[1]);g.fillStyle='#ffe040';g.strokeSty
 g.save();g.translate(X(P.x),Z(P.z));g.rotate(-P.yaw);g.fillStyle='#e8202a';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.stroke();g.fill();g.restore();
 g.fillStyle='#101316cc';g.fillRect(w-34,6,28,38);g.fillStyle='#ff6a5a';g.beginPath();g.moveTo(w-20,10);g.lineTo(w-15,24);g.lineTo(w-25,24);g.fill();g.fillStyle='#fff';g.font='700 12px system-ui';g.textAlign='center';g.fillText('С',w-20,34)}
 function mapButton(){document.querySelector('#top [data-m=map]').hidden=!(P&&P.hasMap)}
+/* ---------- настройка управления ---------- */
+const CT_KEY='mz-ctrl';
+const CT0=()=>({size:1,alpha:1,joy:'float',joySize:1,sprint:'toggle',autoRun:0,sensY:1,invY:0,mirror:0,pos:{l:{},p:{}},keys:{}});
+let CT=CT0(),joyRun=false;
+try{const q=JSON.parse(localStorage.getItem(CT_KEY)||'null');if(q&&typeof q==='object'){Object.assign(CT,q);CT.pos=Object.assign({l:{},p:{}},q.pos);CT.keys=Object.assign({},q.keys)}}catch(e){}
+function saveCT(){try{localStorage.setItem(CT_KEY,JSON.stringify(CT))}catch(e){}}
+/* кнопки: отступ справа, снизу, диаметр, название, шрифт */
+const BTNS={hit:[6,20,96,'Удар',19],jump:[116,6,62,'Прыжок',13],use:[112,78,62,'Взять',13],reload:[56,130,62,'Заряд.',13],sprint:[126,150,48,'Бег',13],crouch:[186,6,54,'Присесть',11],prone:[186,68,54,'Лечь',11]};
+const appSize=()=>[$('app').clientWidth||innerWidth,$('app').clientHeight||innerHeight];
+const orient=()=>{const[W,H]=appSize();return W>H?'l':'p'};
+/* где стоит кнопка или джойстик: центр и диаметр в пикселях */
+function ctlLayout(id){const[W,H]=appSize(),c=CT.pos[orient()][id],joyId=id==='joy',d=joyId?130:BTNS[id][2];
+let size,x,y;
+if(c&&c.x!==undefined){size=d*CT.size*(joyId?CT.joySize:1)*(c.s||1);x=c.x*W;y=c.y*H}else{
+/* на узком экране стандартная расстановка ужимается, чтобы кнопки не наезжали на джойстик */
+const k=Math.min(CT.size,W/402),kj=Math.min(k*CT.joySize,(W-26-240*k)/130);
+size=d*(joyId?kj:k)*(c&&c.s||1);
+if(joyId){x=18+65*kj;y=H-18-65*kj}else{const[r,b]=BTNS[id];x=W-8-(r+d/2)*k;y=H-8-(b+d/2)*k}
+if(CT.mirror)x=W-x}
+x=Math.max(size/2+2,Math.min(W-size/2-2,x));y=Math.max(size/2+2,Math.min(H-size/2-2,y));return{x,y,size}}
+let zoneAt=[0,0],padSize=130;
+function placePad(x,y){const p=$('pad');p.style.left=x-zoneAt[0]-65+'px';p.style.top=y-zoneAt[1]-65+'px';p.style.bottom='auto';p.style.transform=`scale(${padSize/130})`}
+function homePad(){const j=ctlLayout('joy');padSize=j.size;placePad(j.x,j.y)}
+function applyControls(){const[W,H]=appSize();
+for(const id in BTNS){const b=document.querySelector(`#tb [data-a=${id}]`),q=ctlLayout(id),s=b.style;s.left=q.x-q.size/2+'px';s.top=q.y-q.size/2+'px';s.right=s.bottom='auto';s.width=s.height=q.size+'px';s.fontSize=Math.max(9,BTNS[id][4]*q.size/BTNS[id][2])+'px'}
+$('tb').style.opacity=$('pad').style.opacity=CT.alpha;
+const j=ctlLayout('joy'),leftSide=j.x<W/2,z=$('zone').style;let zl,zt,zw,zh;
+if(CT.joy==='fixed'){zw=zh=j.size*1.7;zl=j.x-zw/2;zt=j.y-zh/2}else{zw=Math.min(W,Math.max(W*.42,(leftSide?j.x:W-j.x)+j.size/2+14));zt=Math.max(0,Math.min(H*.38,j.y-j.size/2-14));zh=H-zt;zl=leftSide?0:W-zw}
+z.left=zl+'px';z.top=zt+'px';z.width=zw+'px';z.height=zh+'px';z.bottom=z.right='auto';zoneAt=[zl,zt];homePad();$('app').classList.toggle('lefty',!leftSide)}
+addEventListener('resize',()=>{applyControls();if($('layoutEdit'))drawEditor()});
+addEventListener('orientationchange',()=>setTimeout(()=>{applyControls();if($('layoutEdit'))drawEditor()},350));
+/* ---------- редактор расположения ---------- */
+let edSel=null;
+function openEditor(){$('panel').hidden=true;edSel=null;el('div','',undefined,$('app')).id='layoutEdit';$('app').classList.add('editing');drawEditor()}
+function closeEditor(back=true){const o=$('layoutEdit');if(!o)return;o.remove();$('app').classList.remove('editing');saveCT();applyControls();if(back){$('panel').hidden=false;draw_()}}
+function drawEditor(){const o=$('layoutEdit'),[W,H]=appSize(),side=orient();o.innerHTML='';o.className=run?'':'solid';
+el('div','guide','Меню',o).style.cssText='right:8px;top:8px;width:196px;height:40px';
+const bar=el('div','edbar',undefined,o),name=el('div','edname',undefined,bar),acts=el('div','acts',undefined,bar);
+const label=id=>id==='joy'?'Джойстик':BTNS[id][3];
+const say_=()=>{name.textContent=edSel?`${label(edSel)}: ${Math.round(ctlLayout(edSel).size)} px`:'Перетаскивай кнопки пальцем';minus.disabled=plus.disabled=!edSel};
+const grow=k=>{if(!edSel)return;const q=ctlLayout(edSel),c=CT.pos[side][edSel]||(CT.pos[side][edSel]={});c.s=Math.max(.7,Math.min(1.8,Math.round(((c.s||1)+k)*10)/10));place_(edSel);say_();saveCT()};
+const mk=(t,f)=>{const u=el('button','',t,acts);u.onclick=()=>{SFX.ui();f()};return u};
+const minus=mk('Меньше',()=>grow(-.1)),plus=mk('Больше',()=>grow(.1));mk('Сбросить',()=>{CT.pos[side]={};edSel=null;saveCT();drawEditor()});mk('Готово',()=>closeEditor()).classList.add('done');
+el('div','sub',side==='l'?'Это расположение для горизонтального экрана':'Это расположение для вертикального экрана',bar);
+const nodes_={};
+const place_=id=>{const q=ctlLayout(id),n=nodes_[id];n.style.left=q.x-q.size/2+'px';n.style.top=q.y-q.size/2+'px';n.style.width=n.style.height=q.size+'px'};
+for(const id of['joy',...Object.keys(BTNS)]){const n=el('div','pb'+(id==='joy'?' joy':'')+(edSel===id?' on':''),label(id),o);n.dataset.id=id;nodes_[id]=n;place_(id);let drag_=null;
+n.onpointerdown=e=>{e.preventDefault();edSel=id;for(const k in nodes_)nodes_[k].classList.toggle('on',k===id);say_();const q=ctlLayout(id);drag_={id:e.pointerId,dx:q.x-e.clientX,dy:q.y-e.clientY,sx:e.clientX,sy:e.clientY,moved:false};try{n.setPointerCapture(e.pointerId)}catch(_){}};
+n.onpointermove=e=>{if(!drag_||e.pointerId!==drag_.id)return;if(!drag_.moved&&Math.hypot(e.clientX-drag_.sx,e.clientY-drag_.sy)<5)return;drag_.moved=true;const s=ctlLayout(id).size/2,c=CT.pos[side][id]||(CT.pos[side][id]={});c.x=Math.max(s+2,Math.min(W-s-2,e.clientX+drag_.dx))/W;c.y=Math.max(s+2,Math.min(H-s-2,e.clientY+drag_.dy))/H;place_(id)};
+n.onpointerup=n.onpointercancel=()=>{drag_=null;saveCT()}}
+say_()}
+/* ---------- клавиши (компьютер) ---------- */
+const ACTIONS=[['fwd','Вперёд','KeyW'],['back','Назад','KeyS'],['left','Влево','KeyA'],['right','Вправо','KeyD'],['sprint','Бег','ShiftLeft'],['jump','Прыжок и тормоз','Space'],['crouch','Присесть','KeyZ'],['prone','Лечь','KeyX'],['use','Взять и действие','KeyE'],['reload','Перезарядить','KeyR'],['hit','Удар и выстрел','KeyF'],['craft','Крафт','KeyC'],['bag','Рюкзак','KeyI'],['map','Карта','KeyM'],['pause','Пауза','KeyP']];
+const keyOf=id=>CT.keys[id]||ACTIONS.find(a=>a[0]===id)[2];
+const keyName=c=>({Space:'Пробел',ShiftLeft:'Shift',ShiftRight:'Правый Shift',ControlLeft:'Ctrl',ControlRight:'Правый Ctrl',AltLeft:'Alt',Tab:'Tab',Enter:'Enter',CapsLock:'Caps Lock',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num '));
+/* переводит нажатую клавишу в стандартный код, который понимает игра */
+function canon(code){const a=ACTIONS.find(a=>keyOf(a[0])===code);if(a)return a[2];return ACTIONS.some(a=>a[2]===code)?'':code}
+let waitKey=null;
+function bindKey(id,code){const old=keyOf(id),other=ACTIONS.find(a=>a[0]!==id&&keyOf(a[0])===code);CT.keys[id]=code;if(other)CT.keys[other[0]]=old;saveCT()}
+addEventListener('keydown',e=>{if(!waitKey)return;e.preventDefault();e.stopImmediatePropagation();const id=waitKey;waitKey=null;if(e.code!=='Escape'){bindKey(id,e.code);for(const k in keys)keys[k]=0}if(mode==='ctrl')redraw()},true);
+/* ---------- окно настроек ---------- */
+function drawControls(b){el('h2','','Управление',b);
+const row=(title,sub)=>{const d=el('div','row',`<span>${title}<small>${sub||''}</small></span>`,b);return el('div','opts',undefined,d)};
+const act=(o,text,f,cls='')=>{const u=el('button',cls,text,o);u.onclick=()=>{SFX.ui();f()};return u};
+const opt=(title,sub,obj,key,list,after)=>{const o=row(title,sub);for(const[v,n]of list)act(o,n,()=>{obj[key]=v;if(after)after(v);saveCT();saveG();applyControls();redraw()},obj[key]===v?'on':'')};
+if(mob){el('h3','','Сенсорное управление',b);
+act(row('Расположение кнопок','Перетащи кнопки и джойстик куда удобно, измени размер каждой'),'Настроить',openEditor);
+opt('Размер всех кнопок','На узком вертикальном экране крупные кнопки чуть уменьшаются, чтобы не наезжать друг на друга',CT,'size',[[.85,'Мелкие'],[1,'Обычные'],[1.15,'Крупные'],[1.3,'Огромные']]);
+opt('Видимость кнопок','Прозрачные кнопки меньше закрывают обзор',CT,'alpha',[[1,'100%'],[.75,'75%'],[.55,'55%'],[.35,'35%']]);
+opt('Под какую руку','«Для левши»: кнопки слева, джойстик справа',CT,'mirror',[[0,'Обычное'],[1,'Для левши']],()=>{for(const s in CT.pos)for(const k in CT.pos[s]){const c=CT.pos[s][k];if(c.x!==undefined)c.x=1-c.x}});
+opt('Джойстик','Плавающий появляется там, где коснулся палец',CT,'joy',[['float','Плавающий'],['fixed','На месте']]);
+opt('Размер джойстика','',CT,'joySize',[[.8,'Маленький'],[1,'Обычный'],[1.25,'Большой']]);
+opt('Кнопка «Бег»','',CT,'sprint',[['toggle','Нажать'],['hold','Удерживать']],()=>{sprintOn=false;sprintB.classList.remove('on')});
+opt('Бег джойстиком','Потяни палец далеко вверх, за край джойстика',CT,'autoRun',[[0,'Выкл'],[1,'Вкл']])}
+el('h3','','Камера',b);
+opt('Чувствительность по горизонтали','',G,'sens',[[.6,'Низкая'],[1,'Обычная'],[1.5,'Высокая'],[2.1,'Очень высокая']]);
+opt('Чувствительность по вертикали','Относительно горизонтальной',CT,'sensY',[[.6,'Ниже'],[1,'Такая же'],[1.4,'Выше']]);
+opt('Инверсия по вертикали','Палец вверх — взгляд вниз',CT,'invY',[[0,'Выкл'],[1,'Вкл']]);
+if(!mob){el('h3','','Клавиши',b);el('p','sub','Нажми на кнопку справа, потом новую клавишу. Esc отменяет. Занятые клавиши меняются местами. Мышь: обзор и удар.',b);
+for(const[id,title]of ACTIONS)act(row(title),waitKey===id?'Нажми клавишу…':keyName(keyOf(id)),()=>{waitKey=id;redraw()},waitKey===id?'on':'')}
+act(row('Вернуть всё как было','Расположение, размеры, чувствительность и клавиши'),'Сбросить',()=>{CT=CT0();G.sens=1;saveCT();saveG();sprintOn=false;sprintB.classList.remove('on');applyControls();redraw()})}
 /* ---------- управление ---------- */
 const keys={};let firing=false,drag=null,joy=[0,0];
 function jump(){if(P.car!=null){brakeT=.6;return}if(P.stance){setStance(0);return}if(!P.y&&!paused){P.vy=4.6;SFX.jump()}}
-addEventListener('keydown',e=>{if(!run)return;const c=e.code;if(['Space','Tab'].includes(c))e.preventDefault();
+addEventListener('keydown',e=>{if(!run)return;if(['Space','Tab'].includes(e.code))e.preventDefault();const c=canon(e.code);if(!c)return;
 if(c==='KeyC'||c==='KeyI'||c==='Tab'){const m=c==='KeyI'?'bag':'craft';mode===m?resume():open_(m);return}
 if(c==='KeyM'){mode==='map'?resume():open_('map');return}
 if(c==='KeyP'||c==='Escape'){paused?resume():open_('pause');return}
 keys[c]=1;if(c==='KeyE')use();if(c==='KeyZ'&&!e.repeat)setStance(1);if(c==='KeyX'&&!e.repeat)setStance(2);if(c==='KeyR'&&!paused)reload();if(c==='Space')jump();if(c==='KeyF')attack();
 const n=+c.replace('Digit','')-1,own=ORDER.filter(i=>P.own[i]);if(n>=0&&n<own.length)pick(own[n])});
-addEventListener('keyup',e=>keys[e.code]=0);
-const turn=(x,y,k)=>{k*=G.sens;P.yaw-=x*k;P.pit=Math.max(-1.4,Math.min(1.4,P.pit-y*k))};
+addEventListener('keyup',e=>{const c=canon(e.code);if(c)keys[c]=0});
+const turn=(x,y,k)=>{k*=G.sens;P.yaw-=x*k;P.pit=Math.max(-1.4,Math.min(1.4,P.pit-y*k*CT.sensY*(CT.invY?-1:1)))};
 function lock(){try{const r=cv.requestPointerLock&&cv.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(e){}}
 cv.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType==='mouse'){if(e.button)return;const was=document.pointerLockElement;if(!was)lock();firing=true;attack()}if(!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{if(!document.pointerLockElement)cv.setPointerCapture(e.pointerId)}catch(_){}});
 addEventListener('pointermove',e=>{if(paused)return;if(document.pointerLockElement){turn(e.movementX,e.movementY,.0023)}else if(drag&&e.pointerId===drag.id){turn(e.clientX-drag.x,e.clientY-drag.y,.0055);drag.x=e.clientX;drag.y=e.clientY}});
@@ -1299,27 +1392,28 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 cv.oncontextmenu=e=>e.preventDefault();
 const pad=$('pad'),zone=$('zone');let jid=null,jc=[0,0],hitP=null;
 function knob(){$('knob').style.transform=`translate(${joy[0]*42}px,${joy[1]*42}px)`}
-function jm(e){let x=(e.clientX-jc[0])/48,y=(e.clientY-jc[1])/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy=l<.15?[0,0]:[x,y];knob()}
-function jend(){jid=null;joy=[0,0];knob();pad.style.left=pad.style.top=pad.style.bottom=''}
+function jm(e){const rad=48*padSize/130;let x=(e.clientX-jc[0])/rad,y=(e.clientY-jc[1])/rad;const l=Math.hypot(x,y);joyRun=!!CT.autoRun&&l>1.55&&y/l<-.7;$('knob').classList.toggle('run',joyRun);if(l>1){x/=l;y/=l}joy=l<.15?[0,0]:[x,y];knob()}
+function jend(){jid=null;joy=[0,0];joyRun=false;$('knob').classList.remove('run');knob();homePad()}
 zone.onpointerdown=e=>{if(paused||jid!==null)return;e.preventDefault();jid=e.pointerId;try{zone.setPointerCapture(jid)}catch(_){}
-const r=zone.getBoundingClientRect();jc=[e.clientX,e.clientY];pad.style.left=e.clientX-r.left-67+'px';pad.style.top=e.clientY-r.top-67+'px';pad.style.bottom='auto'};
+const a=$('app').getBoundingClientRect();if(CT.joy==='fixed'){const h=ctlLayout('joy');jc=[a.left+h.x,a.top+h.y];jm(e)}else{jc=[e.clientX,e.clientY];placePad(e.clientX-a.left,e.clientY-a.top)}};
 zone.onpointermove=e=>{if(e.pointerId===jid)jm(e)};
 zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>{if(e.pointerId===jid)jend()};
 const sprintB=document.querySelector('[data-a=sprint]');
-function stopTouch(){if(typeof brakeT!=='undefined'&&brakeT>1)brakeT=0;jend();hitP=null;drag=null;firing=false}
+function stopTouch(){if(CT.sprint==='hold'){sprintOn=false;const b=document.querySelector('[data-a=sprint]');if(b)b.classList.remove('on')}if(typeof brakeT!=='undefined'&&brakeT>1)brakeT=0;jend();hitP=null;drag=null;firing=false}
 for(const b of document.querySelectorAll('#tb button')){const a=b.dataset.a;
-b.onpointerdown=e=>{e.preventDefault();if(paused)return;if(navigator.vibrate&&a==='hit')navigator.vibrate(12);if(a==='use')use();if(a==='reload')reload();if(a==='jump')jump();if(a==='crouch')setStance(1);if(a==='prone')setStance(2);if(a==='sprint'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=!sprintOn;b.classList.toggle('on',sprintOn)}
+b.onpointerdown=e=>{e.preventDefault();if(paused)return;if(navigator.vibrate&&a==='hit')navigator.vibrate(12);if(a==='use')use();if(a==='reload')reload();if(a==='jump')jump();if(a==='crouch')setStance(1);if(a==='prone')setStance(2);if(a==='sprint'&&CT.sprint==='hold'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}}else if(a==='sprint'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=!sprintOn;b.classList.toggle('on',sprintOn)}
 if(a==='hit'){hitP={id:e.pointerId,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){}firing=true;attack()}};
 if(a==='hit'){b.onpointermove=e=>{if(hitP&&e.pointerId===hitP.id&&!paused){turn(e.clientX-hitP.x,e.clientY-hitP.y,.0055);hitP.x=e.clientX;hitP.y=e.clientY;e.stopPropagation()}};
 b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(hitP&&e.pointerId===hitP.id){hitP=null;firing=false}}}}
 {const j=document.querySelector('[data-a=jump]');const off=()=>{if(brakeT>1)brakeT=.1};j.addEventListener('pointerdown',ev=>{if(P.car!=null&&!paused){brakeT=30;try{j.setPointerCapture(ev.pointerId)}catch(_){}}});for(const n of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(n,off)}
+for(const n of['pointerup','pointercancel','lostpointercapture'])sprintB.addEventListener(n,()=>{if(CT.sprint==='hold'){sprintOn=false;sprintB.classList.remove('on')}});
 for(const b of document.querySelectorAll('#top button'))b.onclick=()=>open_(b.dataset.m);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){saveGame();if(!paused)open_('pause')}});addEventListener('pagehide',()=>saveGame());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const MENU0={h:$('menu').querySelector('h1').textContent,p:$('menu').querySelector('p').textContent};let confirmNew=0;
 function menuSave(){const sv=readSave();$('cont').hidden=!sv;$('saveInfo').hidden=!sv;confirmNew=0;if(sv){$('saveInfo').textContent=`Сохранение: день ${sv.day}, здоровье ${Math.ceil(sv.P.hp)}, убито заражённых: ${sv.kills}.`;$('start').textContent='Новая игра'}$('start').classList.toggle('go',!sv)}
 function toMenu(){saveGame();run=false;paused=true;stopTouch();if(document.pointerLockElement)document.exitPointerLock();$('menu').querySelector('h1').textContent=MENU0.h;$('menu').querySelector('p').textContent=MENU0.p;$('menu').hidden=false;menuSave()}
-function begin(){driveUI();mapButton();sprintOn=false;sprintB.classList.remove('on');stopTouch();for(const k in keys)keys[k]=0;run=true;paused=false;saveT=8;$('menu').hidden=true;$('hurt').style.opacity=0;stanceButtons();slots();hud();if(!mob)lock()}
+function begin(){driveUI();setTimeout(applyControls,0);mapButton();sprintOn=false;sprintB.classList.remove('on');stopTouch();for(const k in keys)keys[k]=0;run=true;paused=false;saveT=8;$('menu').hidden=true;$('hurt').style.opacity=0;stanceButtons();slots();hud();if(!mob)lock()}
 $('start').onclick=()=>{if(readSave()&&!confirmNew){confirmNew=1;$('start').textContent='Стереть сохранение и начать заново?';return}
 initAudio();dropSave();gore=$('gore').checked;reset();begin();saveGame();say('У тебя ничего нет. Ищи вещи: они мерцают. Нож лежит рядом, чуть левее дороги.')};
 $('cont').onclick=()=>{const sv=readSave();if(!sv){menuSave();return}initAudio();try{loadGame(sv)}catch(e){$('saveInfo').textContent='Не удалось загрузить сохранение. Начни новую игру.';$('cont').hidden=true;reset();return}$('gore').checked=gore;begin();say('Прогресс загружен: день '+day)};
@@ -1333,8 +1427,8 @@ cd-=dt;rec=Math.max(0,rec-dt*(1.5+rec*7));equip=Math.max(0,equip-dt*3);flash-=dt
 for(const q of shells){q.t-=dt;q.vy-=5*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=dt*14}shells=shells.filter(q=>q.t>0);
 updateActions(dt);updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*3.2;if(pickAnim.t>=1)pickAnim=null}
 let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1],s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0];const l=Math.min(1,Math.hypot(f,s)),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
-if(P.stance&&(keys.ShiftLeft||sprintOn)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
-const sprint=P.car==null&&(keys.ShiftLeft||sprintOn)&&!P.stance&&l>.3&&f>-.2&&P.st>2&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15:13)*dt));
+if(P.stance&&(keys.ShiftLeft||sprintOn||joyRun)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
+const sprint=P.car==null&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&P.st>2&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15:13)*dt));
 const aim=sprint&&!act&&runBlock<=0&&!firing?1:0;runK+=(aim-runK)*Math.min(1,dt*7);
 const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;if(P.car==null)move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
 const inside=!!houseOf(P.x,P.z),surf=inside?'wood':isRoad(P.x,P.z)?'road':'snow';
@@ -1681,11 +1775,11 @@ let hudT=0;function hud(){const bar=(n,v,c)=>`${n} ${Math.ceil(Math.max(0,v))}<d
 $('stats').innerHTML=bar('Здоровье',P.hp,'#c0262b')+bar('Сытость',P.food,'#c98a2e')+bar('Вода',P.water,'#3f8fc4')+bar('Тепло',P.warm,'#d9622b')+bar('Силы',P.st,'#8fa35a');
 const hr=((time*24+0)|0),W=P.w;
 $('info').innerHTML=`День ${day} · ${String(hr).padStart(2,'0')}:00${night()>.5?' · НОЧЬ':''}<br>Убито: ${kills}<br>${AMMO[W]?`<b>${P.mag[W]} / ${inv[AMMO[W]]}</b><br>`:''}Рюкзак ${usedSlots()} / ${capacity()}`;
-const t=target();let s=t.snow||t.item||t.car==='Выйти'?'':(mob?'':'[E] ')+t.label;carHud();
+const t=target();let s=t.snow||t.item||t.car==='Выйти'?'':(mob?'':'['+keyName(keyOf('use'))+'] ')+t.label;carHud();
 const ub=document.querySelector('[data-a=use]');ub.textContent=t.car?t.car:t.snow?'Снег':t.build?(t.build.t==='box'?'Склад':'Верстак'):t.door?(t.door.open?'Закрыть':'Открыть'):'Взять';ub.classList.toggle('ready',!t.snow);if(t.snow&&nodes.some(n=>n.t==='tree'&&n.hp>0&&front(n,2.4)))s='Ударь дерево, чтобы добыть дрова';$('hint').textContent=s}
-reset();let last=0,frames=0,fpsT=0;
+reset();applyControls();let last=0,frames=0,fpsT=0;
 function tagUpdate(){const el=$('tag'),d=run&&!paused&&!useAct?focusItem():null;if(!d||!VPm){el.hidden=true;return}const y=floorAt(d.x,d.z)+d.y+.42,m=VPm,cx=m[0]*d.x+m[4]*y+m[8]*d.z+m[12],cy_=m[1]*d.x+m[5]*y+m[9]*d.z+m[13],cw=m[3]*d.x+m[7]*y+m[11]*d.z+m[15];if(cw<.05){el.hidden=true;return}
-const W=cv.clientWidth,H=cv.clientHeight;el.hidden=false;el.style.left=Math.max(80,Math.min(W-80,(cx/cw*.5+.5)*W))+'px';el.style.top=Math.max(110,Math.min(H*.72,(.5-cy_/cw*.5)*H))+'px';const txt=itemName(d)+'|'+(mob?'кнопка «Взять»':'клавиша E');if(el.dataset.t!==txt){el.dataset.t=txt;el.innerHTML=itemName(d)+'<small>'+(mob?'кнопка «Взять»':'клавиша E')+'</small>'}}
+const W=cv.clientWidth,H=cv.clientHeight;el.hidden=false;el.style.left=Math.max(80,Math.min(W-80,(cx/cw*.5+.5)*W))+'px';el.style.top=Math.max(110,Math.min(H*.72,(.5-cy_/cw*.5)*H))+'px';const txt=itemName(d)+'|'+(mob?'кнопка «Взять»':'клавиша '+keyName(keyOf('use')));if(el.dataset.t!==txt){el.dataset.t=txt;el.innerHTML=itemName(d)+'<small>'+(mob?'кнопка «Взять»':'клавиша '+keyName(keyOf('use')))+'</small>'}}
 function loop(ms){frames++;if(ms-fpsT>500){$('fps').textContent=G.fps?Math.round(frames*1000/(ms-fpsT))+' FPS':'';frames=0;fpsT=ms}const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(run&&!paused){update(dt);hudT-=dt;if(hudT<=0){hudT=.1;hud()}}render(ms/1000);$('slots').classList.toggle('busy',!!(useAct||reloadT>0));tagUpdate();if(!run||paused)SFX.engine(0);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
