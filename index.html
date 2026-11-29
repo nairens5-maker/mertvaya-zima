@@ -74,7 +74,7 @@ h2{margin:0 0 8px}p{line-height:1.45}
 .progress{height:8px;background:#000;border:1px solid var(--line)}.progress i{display:block;height:100%;background:#d8a040}
 #panel button:disabled{opacity:.4}#panel .slot.empty:disabled{opacity:.6}
 #carHud{left:50%;top:10px;transform:translateX(-50%);font-size:13px;white-space:nowrap;background:#101316b0;padding:3px 10px}#carHud b{font-size:17px}
-body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.driving #tb [data-a=reload],body.driving #tb [data-a=crouch],body.driving #tb [data-a=prone]{display:none}
+body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.driving #tb [data-a=reload],body.driving #tb [data-a=aim],body.driving #tb [data-a=crouch],body.driving #tb [data-a=prone]{display:none}
 #fps{top:auto;bottom:2px}
 .mob #top button{min-width:42px;padding:0 7px}
 #panel canvas.map{display:block;margin:6px auto;touch-action:manipulation;border:1px solid var(--line)}
@@ -106,7 +106,7 @@ body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.dr
 <div class="o" id="hint"></div><div class="o" id="tag" hidden></div><div class="o" id="msg"></div><div class="o" id="carHud" hidden></div>
 <div id="slots"></div>
 <div id="zone"><div id="pad"><div id="knob"></div></div></div>
-<div id="tb"><button data-a="sprint">Бег</button><button data-a="reload">Заряд.</button><button data-a="use">Взять</button><button data-a="jump">Прыжок</button><button data-a="crouch">Присесть</button><button data-a="prone">Лечь</button><button data-a="light">Свет</button><button data-a="hit">УДАР</button></div>
+<div id="tb"><button data-a="sprint">Бег</button><button data-a="reload">Заряд.</button><button data-a="use">Взять</button><button data-a="jump">Прыжок</button><button data-a="crouch">Присесть</button><button data-a="prone">Лечь</button><button data-a="light">Свет</button><button data-a="aim">Прицел</button><button data-a="hit">УДАР</button></div>
 <div id="top"><button data-m="craft">Крафт</button><button data-m="bag">Рюкзак</button><button data-m="map">Карта</button><button data-m="pause" aria-label="Пауза">II</button></div>
 <div class="screen" id="menu"><div class="in">
 <h1>Мёртвая зима</h1>
@@ -115,6 +115,7 @@ body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.dr
 <button class="go" id="cont" hidden>Продолжить</button> <button class="go" id="start">Начать выживать</button> <button id="gfxBtn">Настройки графики</button> <button id="ctrlBtn">Управление</button>
 <p class="touchtext"><b>Управление:</b> веди пальцем в левой нижней части экрана, чтобы идти. Веди по остальному экрану, чтобы смотреть. «УДАР» можно держать и одновременно тянуть пальцем для прицеливания. «Бег», «Присесть» и «Лечь» включаются и выключаются касанием. Двери открываются и закрываются кнопкой действия. Удобнее играть, повернув телефон горизонтально.</p>
 <p class="desk"><b>Компьютер:</b> WASD — ходьба, Shift — бег, пробел — прыжок, Z — присесть, X — лечь, мышь — обзор (если курсор не захватился, веди с зажатой кнопкой), клик — удар или выстрел, E — взять, открыть дверь или сесть в машину, M — карта (если она найдена), R — зарядить, 1–6 — оружие, C — крафт, I — рюкзак, Esc или P — пауза.</p>
+<p><b>Прицел:</b> с ПМ, обрезом или АК-74 появляется кнопка «Прицел» (на компьютере правая кнопка мыши или клавиша V). В прицеле пули летят заметно точнее, а ходишь ты медленнее.</p>
 <p><b>Свет и шум:</b> найди фонарик и батарейки: появится кнопка «Свет» (на компьютере клавиша L). Выстрелы слышно далеко, и заражённые идут на звук. С глушителем их приходит гораздо меньше.</p>
 <p><b>Карта:</b> её нужно найти в домах, как любую вещь. После этого появится кнопка «Карта».</p>
 <p><b>Транспорт:</b> подойди к машине и нажми кнопку действия. Джойстик (или WASD) — газ, задний ход и руль, «Тормоз» (пробел) — тормоз. Бензин в канистрах ищи в гаражах и на военной базе. Военная база на севере, за концом центральной дороги.</p>
@@ -652,7 +653,7 @@ const WN=['Нож','Топор','ПМ','Обрез','Мачете','АК-74','К
 let corpses=[],shells=[],rec=0,equip=0,lastW=0,reloadT=0,reloadDur=1.4,act=null,useAct=null,pickAnim=null,combo=0,comboT=0,runK=0,moveK=0,runBlock=0,landK=0,breathT=0,heartT=0,crackT=0,lootT=18,HL=0,NOHAND=false;
 function reset(seed){worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,stance:0,eh:1.65,car:null,mark:null,hasMap:false,pack:null,sil:{},charge:60,light:false,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
 inv={wood:0,metal:0,cloth:0,can:0,bread:0,dirty:0,clean:0,bandage:0,a9:0,shot:0,a545:0,nails:0,tape:0,powder:0,alcohol:0,medkit:0,soup:0,fuel:0};
-corpses=[];shells=[];rec=0;reloadT=0;equip=0;lastW=6;act=null;useAct=null;pickAnim=null;runK=0;moveK=0;lootT=18;
+corpses=[];shells=[];rec=0;reloadT=0;equip=0;lastW=6;act=null;useAct=null;pickAnim=null;runK=0;moveK=0;lootT=18;aimWant=false;aimK=0;
 en=[];gibs=[];blood=[];decals=[];fires=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
 time=.3;day=1;kills=0;spawnT=20;spawnItems();for(let i=0;i<3;i++)spawn(32,50,i?undefined:'walker')}
 function say(t){$('msg').textContent=t;msgT=3.5}
@@ -922,8 +923,8 @@ function attack(){if(P.car!=null&&!paused){honk();return}if(cd>0||paused||useAct
 if(melee(w)){if(act)return;const m=MELEE[w];if(P.st<m.st+1)return;P.st-=m.st;const name=m.list[combo++%m.list.length],a=ANIM[name];comboT=1.6;act={w,name,a,t:0,done:false,sw:false};cd=a.dur*.95}
 else{const g=GUN[w];if(!P.mag[w]){if(inv[AMMO[w]])reload();else{SFX.dry();say('Нет патронов');cd=.4}return}
 P.mag[w]--;cd=g.cd;flash=P.sil[w]?0:.055;shake=g.sh*(P.sil[w]?.7:1);rec=Math.min(1.4,rec+(w===5?.55:1));(P.sil[w]?SFX.shotSil:SFX.shot)(w);if(w!==3){shells.push({x:.04,y:.02,z:0,vx:R(.7,1.2),vy:R(.7,1.3),vz:R(-.2,.3),a:R(0,6),t:.55});SFX.casing()}
-const eye=P.eh+P.y;fireShot(g,w);
-P.pit=Math.min(1.4,P.pit+g.kick);runBlock=.6;shotNoise(w)}}
+const eye=P.eh+P.y;fireShot(Object.assign({},g,{sp:spreadNow(w)}),w);
+P.pit=Math.min(1.4,P.pit+g.kick*(1-.4*aimK));runBlock=.6;shotNoise(w)}}
 function strike(){const m=MELEE[act.w],eye=P.eh+P.y;let h=null;for(const o of[0,-.12,.12,-.24,.24]){for(const v of(P.eh<1.3?[0,-.2,.2,-.45,.42,-.68,.62]:[0,-.2,-.45,-.68])){h=ray(look(o,v),P.x,eye,P.z,m.reach);if(h)break}if(h)break}
 if(h){damage(h,m.d,m.cut,false);shake=act.w===1?.22:.1}else if(!pushBodies(look(),P.x,eye,P.z,m.reach+.2,act.w===1?3.4:act.w===6?1.6:2.4))chop(act.w)}
 function updateActions(dt){comboT-=dt;if(comboT<=0)combo=0;runBlock-=dt;
@@ -1408,14 +1409,33 @@ put(village('school'),'bp_school');put(village('izba'),'bp_school');put(village(
 put(village('warehouse'),'bp_tour');put(village('barn'),'bp_tour');put(village('warehouse'),'bp_big');
 put(village('police'),'bp_tac');put(of('kazarma'),'bp_tac');put(of('arsenal','hangar'),'bp_raid');
 put(of('police'),'sil');put(of('arsenal'),'sil');put(of('shtab'),'sil');put(of('kazarma'),'sil')}
+/* ---------- прицеливание ---------- */
+/* y: высота линии прицеливания на оружии, z: насколько вынести вперёд, fov: приближение, hip и ads: разброс от бедра и в прицеле, sy: чем оставить от разброса */
+const AIM={2:{y:.0715,z:-.43,fov:.5,hip:.02,ads:.004},3:{y:.068,z:-.52,fov:.52,hip:.075,ads:.052},5:{y:.0915,z:-.35,fov:.43,hip:.028,ads:.006}};
+let aimWant=false,aimK=0,aimShown=null;
+const canAim=()=>!!(P&&AIM[P.w]&&!useAct&&P.car==null);
+function setAim(on){if(on&&(!run||paused||!canAim()))return;if(on===aimWant)return;aimWant=on;if(on){sprintOn=false;sprintB.classList.remove('on');SFX.pick('cloth')}aimButton()}
+function aimButton(){const has=canAim(),key=has+':'+aimWant;if(key===aimShown)return;aimShown=key;const b=document.querySelector('#tb [data-a=aim]');b.style.display=has?'':'none';b.classList.toggle('on',aimWant)}
+function aimTick(dt){if(aimWant&&!canAim())aimWant=false;const to=aimWant&&reloadT<=0?1:0;if(aimK!==to)aimK+=Math.sign(to-aimK)*Math.min(Math.abs(to-aimK),dt*6);aimButton();$('cross').style.opacity=1-aimK}
+const aimEase=()=>aimK*aimK*(3-2*aimK);
+const spreadNow=w=>AIM[w].hip+(AIM[w].ads-AIM[w].hip)*aimEase();
+const aimFov=base=>AIM[P.w]?base+(AIM[P.w].fov-base)*aimEase():base;
+/* при приближении камера поворачивается медленнее */
+const aimTurn=()=>aimK&&AIM[P.w]?1+(Math.tan(AIM[P.w].fov)/Math.tan(.62)*CT.aimSens-1)*aimEase():1;
+/* оружие встаёт так, чтобы мушка была ровно в центре экрана */
+function aimPose(W,q,t){const a=AIM[W];if(!a||!aimK)return q;const k=aimEase(),kick=rec*(W===3?1:W===5?.4:.65);
+const to=[0,-a.y+Math.sin(t*1.7)*.0007+kick*.004+Math.abs(Math.cos(P.bob))*.0016*moveK,a.z+kick*(W===3?.05:.028),0,kick*(W===3?.1:.035),0];return q.map((v,i)=>v+(to[i]-v)*k)}
+/* браузер не шлёт pointerdown для второй кнопки мыши, поэтому выстрел из прицела ловим здесь */
+addEventListener('mousedown',e=>{if(!run||paused||mob)return;if(e.button===2){e.preventDefault();setAim(true)}else if(e.button===0&&e.buttons&2){firing=true;attack()}});
+addEventListener('mouseup',e=>{if(mob)return;if(e.button===2)setAim(false);else if(e.button===0)firing=false});
 /* ---------- настройка управления ---------- */
 const CT_KEY='mz-ctrl';
-const CT0=()=>({size:1,alpha:1,joy:'float',joySize:1,sprint:'toggle',autoRun:0,sensY:1,invY:0,mirror:0,pos:{l:{},p:{}},keys:{}});
+const CT0=()=>({size:1,alpha:1,aim:'toggle',aimSens:1,joy:'float',joySize:1,sprint:'toggle',autoRun:0,sensY:1,invY:0,mirror:0,pos:{l:{},p:{}},keys:{}});
 let CT=CT0(),joyRun=false;
 try{const q=JSON.parse(localStorage.getItem(CT_KEY)||'null');if(q&&typeof q==='object'){Object.assign(CT,q);CT.pos=Object.assign({l:{},p:{}},q.pos);CT.keys=Object.assign({},q.keys)}}catch(e){}
 function saveCT(){try{localStorage.setItem(CT_KEY,JSON.stringify(CT))}catch(e){}}
 /* кнопки: отступ справа, снизу, диаметр, название, шрифт */
-const BTNS={hit:[6,20,96,'Удар',19],jump:[116,6,62,'Прыжок',13],use:[112,78,62,'Взять',13],reload:[56,130,62,'Заряд.',13],sprint:[126,150,48,'Бег',13],crouch:[186,6,54,'Присесть',11],prone:[186,68,54,'Лечь',11],light:[188,130,48,'Свет',12]};
+const BTNS={hit:[6,20,96,'Удар',19],jump:[116,6,62,'Прыжок',13],use:[112,78,62,'Взять',13],reload:[56,130,62,'Заряд.',13],sprint:[126,150,48,'Бег',13],crouch:[186,6,54,'Присесть',11],prone:[186,68,54,'Лечь',11],light:[188,130,48,'Свет',12],aim:[4,196,58,'Прицел',12]};
 const appSize=()=>[$('app').clientWidth||innerWidth,$('app').clientHeight||innerHeight];
 const orient=()=>{const[W,H]=appSize();return W>H?'l':'p'};
 /* где стоит кнопка или джойстик: центр и диаметр в пикселях */
@@ -1426,6 +1446,7 @@ if(c&&c.x!==undefined){size=d*CT.size*(joyId?CT.joySize:1)*(c.s||1);x=c.x*W;y=c.
 const k=Math.min(CT.size,W/402),kj=Math.min(k*CT.joySize,(W-26-240*k)/130);
 size=d*(joyId?kj:k)*(c&&c.s||1);
 if(joyId){x=18+65*kj;y=H-18-65*kj}else{const[r,b]=BTNS[id];x=W-8-(r+d/2)*k;y=H-8-(b+d/2)*k}
+if(id==='aim')y=H>W?H-284-size/2:Math.max(y,52+size/2);
 if(CT.mirror)x=W-x}
 x=Math.max(size/2+2,Math.min(W-size/2-2,x));y=Math.max(size/2+2,Math.min(H-size/2-2,y));return{x,y,size}}
 let zoneAt=[0,0],padSize=130;
@@ -1460,7 +1481,7 @@ n.onpointermove=e=>{if(!drag_||e.pointerId!==drag_.id)return;if(!drag_.moved&&Ma
 n.onpointerup=n.onpointercancel=()=>{drag_=null;saveCT()}}
 say_()}
 /* ---------- клавиши (компьютер) ---------- */
-const ACTIONS=[['fwd','Вперёд','KeyW'],['back','Назад','KeyS'],['left','Влево','KeyA'],['right','Вправо','KeyD'],['sprint','Бег','ShiftLeft'],['jump','Прыжок и тормоз','Space'],['crouch','Присесть','KeyZ'],['prone','Лечь','KeyX'],['use','Взять и действие','KeyE'],['reload','Перезарядить','KeyR'],['hit','Удар и выстрел','KeyF'],['light','Фонарик','KeyL'],['craft','Крафт','KeyC'],['bag','Рюкзак','KeyI'],['map','Карта','KeyM'],['pause','Пауза','KeyP']];
+const ACTIONS=[['fwd','Вперёд','KeyW'],['back','Назад','KeyS'],['left','Влево','KeyA'],['right','Вправо','KeyD'],['sprint','Бег','ShiftLeft'],['jump','Прыжок и тормоз','Space'],['crouch','Присесть','KeyZ'],['prone','Лечь','KeyX'],['use','Взять и действие','KeyE'],['reload','Перезарядить','KeyR'],['hit','Удар и выстрел','KeyF'],['light','Фонарик','KeyL'],['aim','Прицелиться','KeyV'],['craft','Крафт','KeyC'],['bag','Рюкзак','KeyI'],['map','Карта','KeyM'],['pause','Пауза','KeyP']];
 const keyOf=id=>CT.keys[id]||ACTIONS.find(a=>a[0]===id)[2];
 const keyName=c=>({Space:'Пробел',ShiftLeft:'Shift',ShiftRight:'Правый Shift',ControlLeft:'Ctrl',ControlRight:'Правый Ctrl',AltLeft:'Alt',Tab:'Tab',Enter:'Enter',CapsLock:'Caps Lock',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num '));
 /* переводит нажатую клавишу в стандартный код, который понимает игра */
@@ -1481,12 +1502,14 @@ opt('Под какую руку','«Для левши»: кнопки слева
 opt('Джойстик','Плавающий появляется там, где коснулся палец',CT,'joy',[['float','Плавающий'],['fixed','На месте']]);
 opt('Размер джойстика','',CT,'joySize',[[.8,'Маленький'],[1,'Обычный'],[1.25,'Большой']]);
 opt('Кнопка «Бег»','',CT,'sprint',[['toggle','Нажать'],['hold','Удерживать']],()=>{sprintOn=false;sprintB.classList.remove('on')});
+opt('Кнопка «Прицел»','',CT,'aim',[['toggle','Нажать'],['hold','Удерживать']],()=>setAim(false));
 opt('Бег джойстиком','Потяни палец далеко вверх, за край джойстика',CT,'autoRun',[[0,'Выкл'],[1,'Вкл']])}
 el('h3','','Камера',b);
 opt('Чувствительность по горизонтали','',G,'sens',[[.6,'Низкая'],[1,'Обычная'],[1.5,'Высокая'],[2.1,'Очень высокая']]);
 opt('Чувствительность по вертикали','Относительно горизонтальной',CT,'sensY',[[.6,'Ниже'],[1,'Такая же'],[1.4,'Выше']]);
+opt('Чувствительность в прицеле','Когда целишься, камера поворачивается медленнее',CT,'aimSens',[[.65,'Ниже'],[1,'Обычная'],[1.4,'Выше']]);
 opt('Инверсия по вертикали','Палец вверх — взгляд вниз',CT,'invY',[[0,'Выкл'],[1,'Вкл']]);
-if(!mob){el('h3','','Клавиши',b);el('p','sub','Нажми на кнопку справа, потом новую клавишу. Esc отменяет. Занятые клавиши меняются местами. Мышь: обзор и удар.',b);
+if(!mob){el('h3','','Клавиши',b);el('p','sub','Нажми на кнопку справа, потом новую клавишу. Esc отменяет. Занятые клавиши меняются местами. Мышь: обзор и удар, правую кнопку держать для прицеливания.',b);
 for(const[id,title]of ACTIONS)act(row(title),waitKey===id?'Нажми клавишу…':keyName(keyOf(id)),()=>{waitKey=id;redraw()},waitKey===id?'on':'')}
 act(row('Вернуть всё как было','Расположение, размеры, чувствительность и клавиши'),'Сбросить',()=>{CT=CT0();G.sens=1;saveCT();saveG();sprintOn=false;sprintB.classList.remove('on');applyControls();redraw()})}
 /* ---------- управление ---------- */
@@ -1496,10 +1519,10 @@ addEventListener('keydown',e=>{if(!run)return;if(['Space','Tab'].includes(e.code
 if(c==='KeyC'||c==='KeyI'||c==='Tab'){const m=c==='KeyI'?'bag':'craft';mode===m?resume():open_(m);return}
 if(c==='KeyM'){mode==='map'?resume():open_('map');return}
 if(c==='KeyP'||c==='Escape'){paused?resume():open_('pause');return}
-keys[c]=1;if(c==='KeyE')use();if(c==='KeyZ'&&!e.repeat)setStance(1);if(c==='KeyX'&&!e.repeat)setStance(2);if(c==='KeyR'&&!paused)reload();if(c==='Space')jump();if(c==='KeyF')attack();if(c==='KeyL'&&!e.repeat&&!paused)toggleLight();
+keys[c]=1;if(c==='KeyE')use();if(c==='KeyZ'&&!e.repeat)setStance(1);if(c==='KeyX'&&!e.repeat)setStance(2);if(c==='KeyR'&&!paused)reload();if(c==='Space')jump();if(c==='KeyF')attack();if(c==='KeyL'&&!e.repeat&&!paused)toggleLight();if(c==='KeyV'&&!e.repeat&&!paused)setAim(!aimWant);
 const n=+c.replace('Digit','')-1,own=ORDER.filter(i=>P.own[i]);if(n>=0&&n<own.length)pick(own[n])});
 addEventListener('keyup',e=>{const c=canon(e.code);if(c)keys[c]=0});
-const turn=(x,y,k)=>{k*=G.sens;P.yaw-=x*k;P.pit=Math.max(-1.4,Math.min(1.4,P.pit-y*k*CT.sensY*(CT.invY?-1:1)))};
+const turn=(x,y,k)=>{k*=G.sens*aimTurn();P.yaw-=x*k;P.pit=Math.max(-1.4,Math.min(1.4,P.pit-y*k*CT.sensY*(CT.invY?-1:1)))};
 function lock(){try{const r=cv.requestPointerLock&&cv.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(e){}}
 cv.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType==='mouse'){if(e.button)return;const was=document.pointerLockElement;if(!was)lock();firing=true;attack()}if(!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{if(!document.pointerLockElement)cv.setPointerCapture(e.pointerId)}catch(_){}});
 addEventListener('pointermove',e=>{if(paused)return;if(document.pointerLockElement){turn(e.movementX,e.movementY,.0023)}else if(drag&&e.pointerId===drag.id){turn(e.clientX-drag.x,e.clientY-drag.y,.0055);drag.x=e.clientX;drag.y=e.clientY}});
@@ -1515,14 +1538,15 @@ const a=$('app').getBoundingClientRect();if(CT.joy==='fixed'){const h=ctlLayout(
 zone.onpointermove=e=>{if(e.pointerId===jid)jm(e)};
 zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>{if(e.pointerId===jid)jend()};
 const sprintB=document.querySelector('[data-a=sprint]');
-function stopTouch(){if(CT.sprint==='hold'){sprintOn=false;const b=document.querySelector('[data-a=sprint]');if(b)b.classList.remove('on')}if(typeof brakeT!=='undefined'&&brakeT>1)brakeT=0;jend();hitP=null;drag=null;firing=false}
+function stopTouch(){aimWant=false;if(CT.sprint==='hold'){sprintOn=false;const b=document.querySelector('[data-a=sprint]');if(b)b.classList.remove('on')}if(typeof brakeT!=='undefined'&&brakeT>1)brakeT=0;jend();hitP=null;drag=null;firing=false}
 for(const b of document.querySelectorAll('#tb button')){const a=b.dataset.a;
-b.onpointerdown=e=>{e.preventDefault();if(paused)return;if(navigator.vibrate&&a==='hit')navigator.vibrate(12);if(a==='use')use();if(a==='reload')reload();if(a==='jump')jump();if(a==='crouch')setStance(1);if(a==='prone')setStance(2);if(a==='light')toggleLight();if(a==='sprint'&&CT.sprint==='hold'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}}else if(a==='sprint'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=!sprintOn;b.classList.toggle('on',sprintOn)}
+b.onpointerdown=e=>{e.preventDefault();if(paused)return;if(navigator.vibrate&&a==='hit')navigator.vibrate(12);if(a==='use')use();if(a==='reload')reload();if(a==='jump')jump();if(a==='crouch')setStance(1);if(a==='prone')setStance(2);if(a==='light')toggleLight();if(a==='aim'){if(CT.aim==='hold'){setAim(true);try{b.setPointerCapture(e.pointerId)}catch(_){}}else setAim(!aimWant)}if(a==='sprint')setAim(false);if(a==='sprint'&&CT.sprint==='hold'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}}else if(a==='sprint'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=!sprintOn;b.classList.toggle('on',sprintOn)}
 if(a==='hit'){hitP={id:e.pointerId,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){}firing=true;attack()}};
 if(a==='hit'){b.onpointermove=e=>{if(hitP&&e.pointerId===hitP.id&&!paused){turn(e.clientX-hitP.x,e.clientY-hitP.y,.0055);hitP.x=e.clientX;hitP.y=e.clientY;e.stopPropagation()}};
 b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(hitP&&e.pointerId===hitP.id){hitP=null;firing=false}}}}
 {const j=document.querySelector('[data-a=jump]');const off=()=>{if(brakeT>1)brakeT=.1};j.addEventListener('pointerdown',ev=>{if(P.car!=null&&!paused){brakeT=30;try{j.setPointerCapture(ev.pointerId)}catch(_){}}});for(const n of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(n,off)}
 for(const n of['pointerup','pointercancel','lostpointercapture'])sprintB.addEventListener(n,()=>{if(CT.sprint==='hold'){sprintOn=false;sprintB.classList.remove('on')}});
+{const q=document.querySelector('[data-a=aim]');for(const n of['pointerup','pointercancel','lostpointercapture'])q.addEventListener(n,()=>{if(CT.aim==='hold')setAim(false)})}
 for(const b of document.querySelectorAll('#top button'))b.onclick=()=>open_(b.dataset.m);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){saveGame();if(!paused)open_('pause')}});addEventListener('pagehide',()=>saveGame());
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1541,10 +1565,10 @@ const night=()=>Math.max(0,Math.min(1,.5+Math.cos(time*6.283)*1.6));
 function update(dt){time+=dt/300;if(time>=1){time-=1;day++;say('Наступил день '+day)}
 cd-=dt;rec=Math.max(0,rec-dt*(1.5+rec*7));equip=Math.max(0,equip-dt*3);flash-=dt;shake=Math.max(0,shake-dt);if(P.w!==lastW){lastW=P.w;equip=1;reloadT=0;act=null}
 for(const q of shells){q.t-=dt;q.vy-=5*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=dt*14}shells=shells.filter(q=>q.t>0);
-updateActions(dt);lightTick(dt);lureT-=dt;heardT-=dt;updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*3.2;if(pickAnim.t>=1)pickAnim=null}
+updateActions(dt);lightTick(dt);aimTick(dt);lureT-=dt;heardT-=dt;updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*3.2;if(pickAnim.t>=1)pickAnim=null}
 let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1],s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0];const l=Math.min(1,Math.hypot(f,s)),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
-if(P.stance&&(keys.ShiftLeft||sprintOn||joyRun)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
-const sprint=P.car==null&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&P.st>2&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15*packStat('stam'):13)*dt));
+if(P.stance&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
+const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&P.st>2&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*(1-.42*aimK)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15*packStat('stam'):13)*dt));
 const aim=sprint&&!act&&runBlock<=0&&!firing?1:0;runK+=(aim-runK)*Math.min(1,dt*7);
 const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;if(P.car==null)move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
 const inside=!!houseOf(P.x,P.z),surf=inside?'wood':isRoad(P.x,P.z)?'road':'snow';
@@ -1693,7 +1717,7 @@ const az=time*6.283+.9,el=.36+.26*Math.max(0,-Math.cos(time*6.283));let sun=[Mat
 const sunCol=mix3([.07,.10,.19],mix3([1.65,1.45,1.18],[1.6,.75,.35],dusk),Math.min(1,day_*1.15));
 const ambSky=mix3([.035,.05,.095],[.36,.46,.62],day_),ambGnd=mix3([.015,.017,.025],[.26,.25,.24],day_);
 let uPit=0,uRoll=0,uY=0;if(useAct){const p=useAct.t/useAct.dur,k=useAct.k;if(k==='clean'||k==='dirty')uPit=.3*ease(cl((p-.16)/.14))*(1-ease(cl((p-.7)/.12)));else if(k==='bandage'||k==='medkit')uPit=-.16*Math.sin(cl(p)*3.14159);else uY=-Math.abs(Math.sin(u_chew(p)))*.012}
-const bobA=.032*moveK+.05*runK;
+const bobA=(.032*moveK+.05*runK)*(1-.75*aimK);
 const ex=P.x,ey=P.eh+P.y+(Math.abs(Math.sin(P.bob))-.5)*bobA*1.5-Math.sin(landK*3.14159)*.09+uY,ez=P.z,yaw=P.yaw+(Math.random()-.5)*shake*.06+Math.cos(P.bob)*.007*runK,pit=P.pit+uPit+(Math.random()-.5)*shake*.06-Math.abs(Math.sin(P.bob))*.016*runK-.025*runK,roll_=Math.cos(P.bob)*.017*runK+Math.cos(P.bob)*.003*moveK+uRoll;
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
 const r0=[cy,0,-sy],u0=[sy*sp,cp,cy*sp],cr_=Math.cos(roll_),sr_=Math.sin(roll_),rx=r0.map((v,i)=>v*cr_+u0[i]*sr_),u=u0.map((v,i)=>v*cr_-r0[i]*sr_),bk=[sy*cp,-sp,cy*cp],dot=a=>-(a[0]*ex+a[1]*ey+a[2]*ez);
@@ -1707,7 +1731,7 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,SFB);gl.viewport(0,0,G.shadows,G.shadows);gl.c
 U=DEPTH;depthPass=true;gl.useProgram(DEPTH.prg);gl.uniformMatrix4fv(U.VP,false,LVP);drawWorld(t,c[0],c[2],sy,cy,H*1.45);depthPass=false;gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 /* небо */
-fovK=.62+.07*runK;const pm=persp(w/h);
+fovK=aimFov(.62+.07*runK);const pm=persp(w/h);
 gl.disable(gl.DEPTH_TEST);gl.useProgram(SKY.prg);bind(SKYM);gl.uniform3fv(SKY.rx,rx);gl.uniform3fv(SKY.ry,u);gl.uniform3f(SKY.rz,-bk[0],-bk[1],-bk[2]);gl.uniform2f(SKY.tan_,1/pm[0],1/pm[5]);gl.uniform3fv(SKY.fog,fog);gl.uniform3fv(SKY.zen,zen);gl.uniform3fv(SKY.sun,sun);gl.uniform3fv(SKY.sunCol,sunCol);gl.uniform1f(SKY.night,k);gl.uniform1f(SKY.time,t%2000);gl.uniform1f(SKY.bright,G.bright);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
 /* мир */
 U=MAIN;gl.useProgram(MAIN.prg);VPm=mul(pm,view);gl.uniformMatrix4fv(U.VP,false,VPm);gl.uniform3f(U.eye,ex,ey,ez);gl.uniform3fv(U.fog,fog);gl.uniform3fv(U.sun,sun);gl.uniform3fv(U.sunCol,sunCol);gl.uniform3fv(U.ambSky,ambSky);gl.uniform3fv(U.ambGnd,ambGnd);
@@ -1797,7 +1821,7 @@ for(const z of[-.135,-.295])wb(0,.012,z,.062,.078,.014,COL.dark,12,1);
 rod(0,.047,-.32,.026,.06,COL.steel);wb(0,.03,-.348,.03,.058,.024,COL.dark,12,1);rod(0,.012,-.39,.021,.2,COL.steel);rod(0,-.014,-.38,.007,.17,COL.dark);
 wb(0,.04,-.442,.018,.05,.022,COL.dark,12,1);wb(0,.078,-.442,.005,.032,.006,COL.black);for(const x of[-.012,.012])wb(x,.074,-.442,.004,.03,.012,COL.dark);
 rod(0,.012,-.512,.034,.065,COL.dark);for(let i=0;i<3;i++)rod(0,.012,-.49-i*.017,.037,.005,COL.black);rod(0,.012,-.547,.016,.006,COL.black,0);
-wb(0,.055,-.092,.028,.024,.07,COL.dark,12,1);wb(0,.072,-.078,.02,.012,.012,COL.black);
+wb(0,.055,-.092,.028,.024,.07,COL.dark,12,1);wb(0,.072,-.078,.02,.012,.012,COL.black);for(const s_ of[-.0072,.0072])wb(s_,.083,-.078,.0054,.012,.012,COL.black);
 if(hasMag)[[ -.056,-.058,.1],[-.103,-.075,.28],[-.146,-.101,.47],[-.183,-.136,.66]].forEach(([y,z,a],i)=>{wb(mm[0],y+mm[1],z+mm[2],.034,.06,.064,COL.bake,13,1,a);for(const x of[-.0175,.0175])wb(x+mm[0],y+mm[1],z+mm[2],.003,.052,.014,COL.black,0,0,a)});
 wb(0,-.086,.09,.034,.108,.05,COL.bake,13,1,-.38);wb(0,-.068,.025,.01,.006,.085,COL.dark);wb(0,-.05,-.017,.01,.04,.006,COL.dark,12,0,.2);wb(0,-.047,.032,.007,.032,.009,COL.black,12,1,.35);
 sm(0,-.002,.148,SH.stock,COL.wood,13);wb(0,-.05,.45,.042,.12,.016,COL.dark,12,1,.1)}};
@@ -1857,6 +1881,7 @@ if(pickAnim){const q=Math.sin(cl(pickAnim.t)*3.14159);y-=q*.1;roll+=q*.25;x+=q*.
 if(landK>0)y-=Math.sin(landK*3.14159)*.035;
 y-=ease(equip)*.3;pit-=ease(equip)*.6;
 {const pr=cl((1.05-P.eh)/.6),sw=Math.sin(P.bob)*moveK;y-=pr*.018;x+=pr*sw*.028;roll+=pr*sw*.09;z-=pr*Math.abs(sw)*.03}
+[x,y,z,yaw,pit,roll]=aimPose(W,[x,y,z,yaw,pit,roll],t);
 TF={m:rot(yaw,pit,roll),px:0,py:0,pz:0,ox:x,oy:y,oz:z};
 MODELS[W]({rec:Math.max(rec,rig?(W===5?rig.bolt:rig.slide):0),rig,two:asp>1.2,punch,pump:runK*Math.sin(P.bob),spread:Math.min(.2,.2*ax),open:rig?rig.open:0});
 if(P.sil[W])drawSil(W);
