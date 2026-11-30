@@ -1989,16 +1989,37 @@ for(let j=0;j<3;j++)bx(off(.03-j*.006,.058+j*.038),.074,.012,.014,LACE,7,0,a)}
 const H=q.hip,pr=q.pr,cr=q.cr*(1-pr);
 bx([H[0],H[1]+.005,H[2]-.005],.27,lerpN(.14,.12,pr),.17,PANTS);
 const spine=v=>[H[0],H[1]+lerpN(lerpN(v,v*.9,cr),0,pr),H[2]+lerpN(lerpN(-v*.05,v*.16,cr),v*1.25,pr)];
-const tilt=lerpN(lerpN(.05,-.2,cr),1.5708,pr),th=lerpN(1,.72,pr),flat=pr>.5?tilt:0;
+const flat=pr>.5?-1.5708:0;
 bx(spine(.08),.29,.048,lerpN(.185,.14,pr),BELT,7,1,flat);
 if(pr<.5){const m=spine(.08);m[2]+=.097;bx(m,.055,.04,.014,BUCKLE,14,0)}
 for(const x of[-.135,.15]){const m=spine(.045);m[0]+=x;bx(m,.065,.1,.08,POUCH,7,1,flat)}
-bx(spine(.155),.29,.13,.155*th,COL.sleeve,7,1,tilt);
-if(pr>.5){bx([H[0],H[1]-.005,H[2]+.31],.33,.2,.11,COL.sleeve,7,1,1.5708);bx([H[0],H[1]+.052,H[2]+.31],.018,.2,.012,COL.cuff,7,1,1.5708)}
-/* остальное тело нужно только для тени, иначе мешало бы смотреть */
-if(depthPass){const sh=pr>.4?[H[0],.16,H[2]+.5]:spine(.52),hd=pr>.4?[0,Math.max(.2,P.eh-.12),-.06]:[H[0],P.eh-.02,sh[2]+.02];
-bone(spine(.2),sh,.3,COL.sleeve);bx(sh,.44,.18,.22,COL.sleeve);ball(hd,.25,COL.cuff);
-for(const sg of[-1,1]){const a0=[sh[0]+sg*.24,sh[1],sh[2]],a1=[sh[0]+sg*.27,sh[1]-.26*(1-pr),sh[2]+.08+pr*.15],a2=[sg*.12,Math.max(.1,sh[1]-.32*(1-pr)),sh[2]+.36+pr*.2];bone(a0,a1,.12,COL.sleeve);bone(a1,a2,.1,COL.sleeve)}}
+/* куртка цельная: от ремня до ворота, прямо под глазами, чтобы тело не обрывалось */
+const land=landK>0?Math.sin(landK*3.14159):0;
+const B=spine(.07),N=[H[0]*.3,lerpN(P.eh-.2-q.bend*.22-land*.08,.22,pr),lerpN(lerpN(-.18,-.16,cr),-.1,pr)];
+const du=N[1]-B[1],dfw=N[2]-B[2],len=Math.hypot(du,dfw)||1,ang=Math.atan2(-dfw,du);
+/* перед куртки (стоя) или спина (лёжа) */
+const side=pr>.5?-1:1,nu=-dfw/len*side,nf=du/len*side;
+const at=(k,off=0,x=0)=>[lerpN(B[0],N[0],k)+x,B[1]+du*k+nu*off,B[2]+dfw*k+nf*off];
+const dep=v=>v*lerpN(1,.78,pr);
+for(const[k,l,w,d]of[[.12,.34,.29,.162],[.34,.34,.31,.172],[.57,.36,.355,.19],[.8,.32,.39,.18]])bx(at(k),w,len*l*1.12,dep(d),COL.sleeve,7,1,ang);
+/* молния, нагрудные карманы или шов на спине */
+for(const[k,d]of[[.2,.162],[.42,.178],[.63,.19],[.83,.178]])bx(at(k,dep(d)*.5),.016,len*.24,.012,COL.cuff,7,0,ang);
+for(const x of[-.098,.098])bx(at(.66,dep(.184)*.5-.003,x),.086,len*.022,.014,COL.cuff,7,0,ang);
+/* плечи, ворот, шея */
+const sh=[-1,1].map(g=>{const v=at(.86);v[0]+=g*.2;return v});
+bone(sh[0],sh[1],dep(.15),COL.sleeve);
+bx(at(.96),.27,.1,dep(.16),COL.sleeve,7,3,ang);
+bx(at(.99,-dep(.025)),.19,.085,dep(.13),COL.cuff,7,3,ang);
+/* руки от плеч: стоя вдоль боков, лёжа опираются на локти */
+const ahead=pr>.5&&Math.cos(P.yaw-BODY.yaw)>.35&&!depthPass;
+for(const i of[0,1]){const g=i?1:-1,S=sh[i],sw=Math.sin(P.bob+i*3.14159)*moveK*(1-pr);
+const el=mixV([g*(.275+cr*.015),S[1]-lerpN(.29,.22,cr),S[2]-.07+sw*.05],[g*.31,.065,S[2]+.03],pr),
+wr=mixV([g*.285,el[1]-lerpN(.2,.12,cr),el[2]+.01+sw*.07],[g*.2,.06,el[2]+.4],pr);
+ball(S,.15,COL.sleeve);if(ahead)continue;
+bone(S,el,.122,COL.sleeve);ball(el,.118,COL.sleeve);
+if(depthPass||pr>.5){bone(el,wr,.098,COL.sleeve);bone(mixV(el,wr,.84),wr,.108,COL.cuff);ball(wr,.095,COL.glove)}}
+/* голова нужна только для тени */
+if(depthPass)ball([N[0],lerpN(P.eh-.01-q.bend*.22,Math.max(.22,P.eh-.1),pr),lerpN(-.08,.02,pr)],.25,COL.cuff);
 }
 
 /* ---------- подбор: рука тянется, хватает и убирает в рюкзак ---------- */
