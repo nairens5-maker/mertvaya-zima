@@ -1907,8 +1907,10 @@ if(BODY.px===null||Math.hypot(P.x-BODY.px,P.z-BODY.pz)>1.5){BODY.px=P.x;BODY.pz=
 const dx=P.x-BODY.px,dz=P.z-BODY.pz,went=Math.hypot(dx,dz);BODY.px=P.x;BODY.pz=P.z;
 const prone=cl((1.05-P.eh)/.63),moving=went>dt*.4;
 const d=wrapA(P.yaw-BODY.yaw);
-if(moving)BODY.yaw+=d*Math.min(1,dt*(prone>.5?5:11));
-else{const free=prone>.5?2.95:.5;if(Math.abs(d)>free)BODY.yaw+=d-Math.sign(d)*free;else if(prone<.5)BODY.yaw+=d*Math.min(1,dt*1.2)}
+/* лёжа тело всегда повёрнуто туда же, куда взгляд: шея назад не выворачивается */
+if(prone>.35)BODY.yaw=P.yaw;
+else if(moving)BODY.yaw+=d*Math.min(1,dt*11);
+else{if(Math.abs(d)>.5)BODY.yaw+=d-Math.sign(d)*.5;else BODY.yaw+=d*Math.min(1,dt*1.2)}
 BODY.yaw=wrapA(BODY.yaw);
 if(moving){const s=Math.sin(BODY.yaw),c=Math.cos(BODY.yaw),f=(-s*dx-c*dz)/went,r=(c*dx-s*dz)/went,k=Math.min(1,dt*10);BODY.df+=(f-BODY.df)*k;BODY.dr+=(r-BODY.dr)*k}
 BODY.air+=((P.y>.03?1:0)-BODY.air)*Math.min(1,dt*11);
@@ -1962,7 +1964,10 @@ return{hip,hips,knees,ends,pitch,cr,pr,bend,run,mv}}
 
 function drawPlayer(t){
 if(P.car!=null||P.hp<=0)return;
-const q=bodyPose(t),yw=BODY.yaw,s=Math.sin(yw),c=Math.cos(yw),base=floorAt(P.x,P.z)+P.h+P.y-.02;
+const q=bodyPose(t);
+/* лёжа всё тело позади глаз: от него видна только тень */
+if(!depthPass&&q.pr>.35)return;
+const yw=BODY.yaw,s=Math.sin(yw),c=Math.cos(yw),base=floorAt(P.x,P.z)+P.h+P.y-.02;
 const W=v=>[P.x+c*v[0]-s*v[2],base+v[1],P.z-s*v[0]-c*v[2]];
 const bx=(v,sx,sy,sz,col,mt=7,me=1,pit=0,yy=0)=>{const p=W(v);box(p[0],p[1],p[2],sx,sy,sz,col,yw+yy,pit,0,me,mt)};
 const bone=(a,b,th,col,mt=7)=>limb(W(a),W(b),th,col,mt);
@@ -2011,11 +2016,10 @@ bone(sh[0],sh[1],dep(.15),COL.sleeve);
 bx(at(.96),.27,.1,dep(.16),COL.sleeve,7,3,ang);
 bx(at(.99,-dep(.025)),.19,.085,dep(.13),COL.cuff,7,3,ang);
 /* руки от плеч: стоя вдоль боков, лёжа опираются на локти */
-const ahead=pr>.5&&Math.cos(P.yaw-BODY.yaw)>.35&&!depthPass;
 for(const i of[0,1]){const g=i?1:-1,S=sh[i],sw=Math.sin(P.bob+i*3.14159)*moveK*(1-pr);
 const el=mixV([g*(.275+cr*.015),S[1]-lerpN(.29,.22,cr),S[2]-.07+sw*.05],[g*.31,.065,S[2]+.03],pr),
 wr=mixV([g*.285,el[1]-lerpN(.2,.12,cr),el[2]+.01+sw*.07],[g*.2,.06,el[2]+.4],pr);
-ball(S,.15,COL.sleeve);if(ahead)continue;
+ball(S,.15,COL.sleeve);
 bone(S,el,.122,COL.sleeve);ball(el,.118,COL.sleeve);
 if(depthPass||pr>.5){bone(el,wr,.098,COL.sleeve);bone(mixV(el,wr,.84),wr,.108,COL.cuff);ball(wr,.095,COL.glove)}}
 /* голова нужна только для тени */
