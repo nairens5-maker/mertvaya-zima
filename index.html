@@ -1709,7 +1709,7 @@ for(const q of shells){q.t-=dt;q.vy-=5*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt
 updateActions(dt);lightTick(dt);aimTick(dt);lureT-=dt;heardT-=dt;updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*1.3;if(pickAnim.t>=1)pickAnim=null}
 let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1],s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0];const l=Math.min(1,Math.hypot(f,s)),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
 if(P.stance&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
-const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&P.st>2&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*(1-.42*aimK)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15*packStat('stam'):13)*dt));
+const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&!windedNow()&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*(1-.42*aimK)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15*packStat('stam'):13)*dt));
 const aim=sprint&&!act&&runBlock<=0&&!firing?1:0;runK+=(aim-runK)*Math.min(1,dt*7);
 const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;if(P.car==null)move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);{const was=P.lv||0;towerStep(P);if(P.lv!==was)say((P.lv+1)+'-й этаж')}bodyTick(dt);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
 const inside=!!houseOf(P.x,P.z),surf=inside?'wood':isRoad(P.x,P.z)?'road':'snow';
@@ -2059,6 +2059,9 @@ else if(pickAnim.snow){wb(io[0],io[1]+.035,io[2],.085,.07,.08,C(0xdfe8f0),7,3);w
 else{wb(io[0],io[1]+.04,io[2],.11,.062,.085,C(0x6a5236),7,1,.2,.4);wb(io[0],io[1]+.04,io[2],.114,.014,.089,C(0x2e2a22),7,1,.2,.4)}}
 localTex=LT;TF=null}
 
+let winded=false;
+/* выдохся: бег недоступен, пока силы не восстановятся хотя бы до 30 */
+function windedNow(){if(P.st<=2){if(!winded&&(keys.ShiftLeft||sprintOn||joyRun))say('Одышка: переведи дух');winded=true}else if(P.st>=30)winded=false;return winded}
 function rot(yaw,pit,roll){const a=Math.cos(yaw),b=Math.sin(yaw),e=Math.cos(pit),f=Math.sin(pit),c=Math.cos(roll),d=Math.sin(roll),A=[a,0,-b,b*f,e,a*f,b*e,-f,a*e];
 return[A[0]*c+A[3]*d,A[1]*c+A[4]*d,A[2]*c+A[5]*d,-A[0]*d+A[3]*c,-A[1]*d+A[4]*c,-A[2]*d+A[5]*c,A[6],A[7],A[8]]}
 const COL={steel:C(0x34373b),dark:C(0x1c1e21),black:C(0x0b0c0d),blade:C(0xaab0b6),edge:C(0xe2e6ea),wood:C(0x7a4220),wood2:C(0x59301a),bake:C(0x4a2014),skin:C(0xb58a70),glove:C(0x24251f),sleeve:C(0x424a32),cuff:C(0x2b3022),tape:C(0x26231e),brass:C(0xc59a3c),red:C(0x6a0507)};
