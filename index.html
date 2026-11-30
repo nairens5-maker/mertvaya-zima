@@ -1896,7 +1896,7 @@ gl.uniform4f(U.torch,0,0,-1,0);gl.uniform3fv(U.lamp,flash>0?[5,3,1]:P.light?[.32
 drawViewmodel(t,w/h);$('film').style.opacity=G.film?1:0}
 /* ---------- тело персонажа: ноги, которые видно, и подбор вещей ---------- */
 const BODY={yaw:0,px:null,pz:0,df:1,dr:0,air:0};
-let VS=null,NOLEFT=false,CAM=null;
+let VS=null,NOLEFT=false,CAM=null,handDown=0;
 const sm01=v=>ease(cl(v));
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const lerpN=(a,b,k)=>a+(b-a)*k, mixV=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
@@ -1977,9 +1977,6 @@ for(const i of[0,1]){const H=q.hips[i],K=q.knees[i],F=q.ends[i],a=q.pitch[i],sg=
 ball(H,.17,PANTS);
 bone(H,mixV(H,K,.55),.168,PANTS);bone(mixV(H,K,.45),K,.14,PANTS);
 ball(K,.134,PANTS);
-/* накладка на колене и набедренный карман */
-{const o=mixV(K,mixV(H,F,.5),-.18);ball(o,.092,PANTS2)}
-{const m=mixV(H,K,.58);m[0]+=sg*.07;ball(m,.085,PANTS2)}
 const mid=mixV(K,F,.5),an=mixV(K,F,.86);
 bone(K,mid,.132,PANTS);bone(mid,an,.108,PANTS);
 bone(mixV(K,F,.72),mixV(K,F,.8),.128,PANTS2);
@@ -2012,16 +2009,17 @@ for(const[k,d]of[[.2,.162],[.42,.178],[.63,.19],[.83,.178]])bx(at(k,dep(d)*.5),.
 for(const x of[-.098,.098])bx(at(.66,dep(.184)*.5-.003,x),.086,len*.022,.014,COL.cuff,7,0,ang);
 /* плечи, ворот, шея */
 const sh=[-1,1].map(g=>{const v=at(.86);v[0]+=g*.2;return v});
-bone(sh[0],sh[1],dep(.15),COL.sleeve);
+if(depthPass)bone(sh[0],sh[1],dep(.15),COL.sleeve);
 bx(at(.96),.27,.1,dep(.16),COL.sleeve,7,3,ang);
 bx(at(.99,-dep(.025)),.19,.085,dep(.13),COL.cuff,7,3,ang);
-/* руки от плеч: стоя вдоль боков, лёжа опираются на локти */
+/* руки модели рисуются только в тень, чтобы не было второй пары рук */
+if(depthPass)
 for(const i of[0,1]){const g=i?1:-1,S=sh[i],sw=Math.sin(P.bob+i*3.14159)*moveK*(1-pr);
 const el=mixV([g*(.275+cr*.015),S[1]-lerpN(.29,.22,cr),S[2]-.07+sw*.05],[g*.31,.065,S[2]+.03],pr),
 wr=mixV([g*.285,el[1]-lerpN(.2,.12,cr),el[2]+.01+sw*.07],[g*.2,.06,el[2]+.4],pr);
 ball(S,.15,COL.sleeve);
 bone(S,el,.122,COL.sleeve);ball(el,.118,COL.sleeve);
-if(depthPass||pr>.5){bone(el,wr,.098,COL.sleeve);bone(mixV(el,wr,.84),wr,.108,COL.cuff);ball(wr,.095,COL.glove)}}
+bone(el,wr,.098,COL.sleeve);ball(wr,.095,COL.glove)}
 /* голова нужна только для тени */
 if(depthPass)ball([N[0],lerpN(P.eh-.01-q.bend*.22,Math.max(.22,P.eh-.1),pr),lerpN(-.08,.02,pr)],.25,COL.cuff);
 }
@@ -2191,7 +2189,7 @@ const kick=rec*(W===3?1:W===5?.45:.7);z+=kick*(W===3?.1:.05);y+=kick*.012;pit+=k
 NOLEFT=false;if(pickAnim){const k=pickAnim.t,q=sm01(k/.22)*(1-sm01((k-.78)/.22));y-=q*.14;x+=q*.09*ax;roll+=q*.2;pit-=q*.18;NOLEFT=k<.9;if(pickAnim.d&&pickAnim.d.t==='wpn'&&pickAnim.d.w===W)y-=.4*(1-sm01((k-.74)/.26))}
 if(landK>0)y-=Math.sin(landK*3.14159)*.035;
 y-=ease(equip)*.3;pit-=ease(equip)*.6;
-if(!act&&!rig&&!pickAnim){const lk=sm01((-P.pit-.65)/.5)*(1-aimK)*(1-Math.min(1,rec));y-=lk*(W===6?.17:.07);x+=lk*.025*ax}
+{const want=!act&&!rig&&!pickAnim?sm01((-P.pit-.65)/.4)*(1-aimK)*(1-Math.min(1,rec)):0;handDown+=(want-handDown)*.25;const lk=handDown;y-=lk*(W===6?.4:.07);x+=lk*.025*ax}
 {const pr=cl((1.05-P.eh)/.6),sw=Math.sin(P.bob)*moveK;y-=pr*.018;x+=pr*sw*.028;roll+=pr*sw*.09;z-=pr*Math.abs(sw)*.03}
 [x,y,z,yaw,pit,roll]=aimPose(W,[x,y,z,yaw,pit,roll],t);
 TF={m:rot(yaw,pit,roll),px:0,py:0,pz:0,ox:x,oy:y,oz:z};
