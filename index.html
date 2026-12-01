@@ -826,13 +826,13 @@ for(const d of h.doors){const v=Math.hypot(d.out[0]-(a?T.x:e.x),d.out[1]-(a?T.z:
 const from=a?best.in:best.out,to=a?best.out:best.in,ax=to[0]-from[0],az=to[1]-from[1],l=Math.hypot(ax,az),side=Math.abs((e.x-from[0])*az-(e.z-from[1])*ax)/l,along=((e.x-from[0])*ax+(e.z-from[1])*az)/l;
 return side<.45&&along>-.5?to:from}
 /* ---------- состояние ---------- */
-let P,inv,en,gibs,drops,blood,decals,wallDecals,fires,flakes,time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
+let P,inv,en,gibs,drops,blood,decals,wallDecals,fires,flakes,footprints,time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
 const WN=['Нож','Топор','ПМ','Обрез','Мачете','АК-74','Кулаки'],ORDER=[6,0,4,1,2,3,5],AMMO={2:'a9',3:'shot',5:'a545'},MAGMAX={2:8,3:2,5:30},melee=w=>!AMMO[w];
 let corpses=[],shells=[],rec=0,equip=0,lastW=0,reloadT=0,reloadDur=1.4,act=null,useAct=null,pickAnim=null,combo=0,comboT=0,runK=0,moveK=0,runBlock=0,landK=0,breathT=0,heartT=0,crackT=0,lootT=18,HL=0,NOHAND=false;
 function reset(seed){biteReset();worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,fl:0,lv:0,h:0,stance:0,eh:1.65,car:null,mark:null,hasMap:false,pack:null,sil:{},charge:60,light:false,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
 inv={wood:0,metal:0,cloth:0,can:0,bread:0,dirty:0,clean:0,bandage:0,a9:0,shot:0,a545:0,nails:0,tape:0,powder:0,alcohol:0,medkit:0,soup:0,fuel:0,bottle:1};
 corpses=[];shells=[];rec=0;reloadT=0;equip=0;lastW=6;act=null;useAct=null;pickAnim=null;runK=0;moveK=0;lootT=18;aimWant=false;aimK=0;
-en=[];gibs=[];blood=[];decals=[];wallDecals=[];fires=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
+en=[];gibs=[];blood=[];decals=[];wallDecals=[];fires=[];footprints=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
 time=.3;day=1;kills=0;spawnT=20;spawnItems();for(let i=0;i<3;i++)spawn(32,50,i?undefined:'walker')}
 function say(t){$('msg').textContent=t;msgT=3.5}
 /* ---------- заражённые: виды ---------- */
@@ -1791,7 +1791,7 @@ const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stanc
 const aim=sprint&&!act&&runBlock<=0&&!firing?1:0;runK+=(aim-runK)*Math.min(1,dt*7);
 const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;if(P.car==null)move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);{const was=P.lv||0;towerStep(P);if(P.lv!==was)say((P.lv+1)+'-й этаж')}bodyTick(dt);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
 const inside=!!houseOf(P.x,P.z),surf=inside?'wood':isRoad(P.x,P.z)?'road':'snow';
-const prev=Math.floor(P.bob/3.14159);P.bob+=went*(sprint?1.75:P.stance===2?3.6:2.15);if(!P.y&&Math.floor(P.bob/3.14159)!==prev){if(P.stance===2)SFX.pick('cloth');else SFX.step(surf,sprint,NOISE[P.stance])}
+const prev=Math.floor(P.bob/3.14159);P.bob+=went*(sprint?1.75:P.stance===2?3.6:2.15);if(!P.y&&Math.floor(P.bob/3.14159)!==prev){if(P.stance===2)SFX.pick('cloth');else SFX.step(surf,sprint,NOISE[P.stance]);if(surf==='snow'&&went>.015&&P.stance!==2){const side=(prev%2?-.13:.13),fx=P.x+Math.cos(P.yaw)*side,fz=P.z-Math.sin(P.yaw)*side;footprints.push([fx,fz,P.yaw,1]);if(footprints.length>260)footprints.shift()}}
 P.vy-=13*dt;const air=P.y>0;P.y+=P.vy*dt;if(P.y>.55&&towerAt(P.x,P.z)){P.y=.55;P.vy=Math.min(0,P.vy)}if(P.y<=0){if(air){SFX.land(surf);landK=1}P.y=0;P.vy=0}landK=Math.max(0,landK-dt*4);
 breathT-=dt;if(breathT<=0){const tired=P.st<35;if(sprint||tired){SFX.breath(tired?1:.6);breathT=tired?.75:.95}else breathT=.3}
 if(P.hp<30){heartT-=dt;if(heartT<=0){SFX.heart();heartT=.55+P.hp/60}}
@@ -1801,7 +1801,7 @@ const nf=nearFire();P.warm=Math.max(0,Math.min(100,P.warm+dt*(nf?9:inside?.8:P.c
 let fv=0;for(const q of fires)fv=Math.max(fv,spatial(q.x,q.z,12).vol);if(fv>0){crackT-=dt;if(crackT<=0){SFX.fire(fv);crackT=R(.03,.16)}}
 const bad=(P.food<=0)+(P.water<=0)*1.5+(P.warm<=0)*1.5;if(bad)P.hp-=bad*dt*1.4;else if(P.food>50&&P.water>50&&P.warm>40)P.hp=Math.min(100,P.hp+dt*.6);
 for(const n of nodes){if(n.taken>0)n.taken=Math.max(0,n.taken-dt);const to=n.taken>0?1:0;n.lid=(n.lid||0)+(to-(n.lid||0))*Math.min(1,dt*5);if(n.t==='tree'&&n.hp<3)n.hp+=dt*.015}
-for(const q of fires)q.t-=dt;fires=fires.filter(q=>q.t>0);
+for(const q of fires)q.t-=dt;fires=fires.filter(q=>q.t>0);for(const q of footprints)q[3]-=dt/210;footprints=footprints.filter(q=>q[3]>0);
 /* новые вещи со временем появляются вдали */
 lootT-=dt;if(lootT<=0){lootT=40;restock()}
 /* заражённых мало, ночью их не больше, чем днём */
@@ -1912,7 +1912,7 @@ function drawZombie(e){const J=pose(e);drawTorso(e,J);for(let i=0;i<2;i++){drawA
 function drawWorld(t,ex,ez,sy,cy,range){
 const far=(x,z,r)=>{const dx=x-ex,dz=z-ez,d=dx*dx+dz*dz;return d>r*r||(!depthPass&&d>100&&(-sy*dx-cy*dz)<-6)};
 drawChunks(ex,ez,sy,cy,range);localTex=0;
-if(!depthPass){for(const d of decals)if(!far(d[0],d[2],40))box(d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],0,0,2,7);for(const d of wallDecals)if(!far(d[0],d[2],40))box(d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],0,0,2,7)}
+if(!depthPass){for(const d of decals)if(!far(d[0],d[2],40))box(d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],0,0,2,7);for(const d of wallDecals)if(!far(d[0],d[2],40))box(d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],0,0,2,7);for(const q of footprints)if(!far(q[0],q[1],32)){const shade=.72+.22*(1-q[3]);box(q[0],.012,q[1],.105,.009,.22,[shade,shade+.015,shade+.025],q[2],0,0,0,0)}}
 localTex=1;const R40=Math.min(range,45);
 for(const n of nodes){if(far(n.x,n.z,R40))continue;if(n.t==='crate'){const o=n.lid||0;box(n.x,.3,n.z,.8,.58,.7,C(0x8a6a3c),0,0,0,0,3);for(const s of[-.34,.34])box(n.x+s,.3,n.z,.07,.62,.74,C(0x3a2d20),0,0,0,0,5);if(o>.4)box(n.x,.56,n.z,.7,.06,.6,[.05,.035,.02],0,0,0,0,0);
 const a=-o*1.9;box(n.x,.63+Math.sin(-a)*.33,n.z-.35+Math.cos(a)*.35,.86,.08,.74,C(0x56642f),0,a,0,0,3);if(!n.taken){box(n.x,.68,n.z+.2,.16,.03,.1,C(0xc8a040),0,0,.35,0,10);box(n.x,.4,n.z+.36,.26,.2,.02,C(0xd8d0b0));box(n.x,.4,n.z+.373,.2,.035,.01,C(0x8a2018))}}
@@ -1933,7 +1933,7 @@ let VPm=null;const u_chew=p=>p*38;
 function render(t){const dpr=Math.min(devicePixelRatio||1,2)*G.res,w=Math.max(1,cv.clientWidth*dpr|0),h=Math.max(1,cv.clientHeight*dpr|0);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
 const k=night(),day_=1-k;
 const dusk=Math.max(0,1-Math.abs(k-.5)*2.2);
-let fog=mix3([.025,.035,.06],[.60,.65,.70],day_);fog=mix3(fog,[.55,.40,.36],dusk*.6);
+const storm=.5+.5*Math.sin(time*12.566+.8);let fog=mix3([.025,.035,.06],[.60,.65,.70],day_);fog=mix3(fog,[.55,.40,.36],dusk*.6);fog=mix3(fog,[.69,.75,.81],storm*.24);
 const zen=mix3([.008,.012,.032],[.27,.37,.52],day_);
 const az=time*6.283+.9,el=.36+.26*Math.max(0,-Math.cos(time*6.283));let sun=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];
 const sunCol=mix3([.07,.10,.19],mix3([1.65,1.45,1.18],[1.6,.75,.35],dusk),Math.min(1,day_*1.15));
@@ -1968,8 +1968,8 @@ gl.uniform4f(U.fire,nf?nf.x:0,.7,nf?nf.z:0,nf?.9+Math.sin(t*17)*.09+Math.sin(t*7
 {const tp=lightPower(t),tk=TORCH[torchKind()]||TORCH.torch;gl.uniform4f(U.torch,-sy*cp,sp-.02,-cy*cp,tp);gl.uniform3f(U.beam,tk.range,tk.outer,tk.inner)}
 drawWorld(t,ex,ez,sy,cy,G.dist);
 for(const b of blood)box(b.x,b.y,b.z,b.s,b.s*(1+Math.min(1.5,Math.abs(b.vy)*.25)),b.s,[.45,.015,.02],0,0,.12,3,8);
-const wind=Math.sin(t*.3)*.006+.006;
-const nearH=houses.filter(h=>inRect(h,ex,ez,24));for(let i=0;i<G.snow;i++){const q=flakes[i];if(!paused){q[1]-=.011+(i%5)*.002;q[0]+=wind+Math.sin(t+i)*.003}if(q[1]<0){q[0]=R(-15,15);q[1]=9;q[2]=R(-15,15)}const x=ex+((q[0]-ex%30+45)%30)-15,z=ez+((q[2]-ez%30+45)%30)-15;const s=.016+(i%4)*.005;if(nearH.some(h=>inRect(h,x,z,.2)))continue;box(x,q[1],z,s,s,s,[.85,.89,.95],i,.7,day_*.55+.05,3)}
+const wind=Math.sin(t*.3)*(.006+storm*.012)+.006+storm*.012;
+const nearH=houses.filter(h=>inRect(h,ex,ez,24));for(let i=0;i<G.snow;i++){const q=flakes[i];if(!paused){q[1]-=.011+(i%5)*.002+storm*.006;q[0]+=wind+Math.sin(t+i)*(.003+storm*.006)}if(q[1]<0){q[0]=R(-15,15);q[1]=9;q[2]=R(-15,15)}const x=ex+((q[0]-ex%30+45)%30)-15,z=ez+((q[2]-ez%30+45)%30)-15;const s=.016+(i%4)*.005;if(nearH.some(h=>inRect(h,x,z,.2)))continue;box(x,q[1],z,s,s,s,[.85,.89,.95],i,.7,day_*.55+.05,3)}
 /* оружие в руках: в координатах камеры */
 gl.clear(gl.DEPTH_BUFFER_BIT);fovK=.62;gl.uniformMatrix4fv(U.VP,false,new Float32Array(persp(w/h)));gl.uniform3f(U.eye,0,0,0);gl.uniform4f(U.fire,0,99,0,0);gl.uniform1f(U.shOn,0);gl.uniform3f(U.sun,.45,.75,.48);
 {const near_=nf&&nd<5?.7:0;gl.uniform3f(U.sunCol,sunCol[0]*.8+near_,sunCol[1]*.8+near_*.4,sunCol[2]*.8)}
