@@ -119,6 +119,7 @@ body.eating #tb,body.eating #zone,body.eating #slots,body.eating #stats,body.eat
 #layoutEdit .pb .bi{width:56%;height:56%}
 #iconHelp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px 10px;text-align:left;font-size:13px;margin:0 0 10px}
 .mob #iconHelp{display:grid}#iconHelp span{display:flex;align-items:center;gap:7px;line-height:1.2}#iconHelp .bi{width:22px;height:22px}
+#top button.on{background:#7a3418cc;border-color:#ffd9a0}#tb [data-a=hit].lit{background:#a87a14cc;border-color:#ffe9a0}
 </style>
 <script>addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#8e0f12;color:#fff;padding:8px;font:13px sans-serif';d.textContent='Ошибка: '+e.message+' (строка '+e.lineno+')';document.body.appendChild(d)});</script>
 <div id="app">
@@ -142,8 +143,8 @@ body.eating #tb,body.eating #zone,body.eating #slots,body.eating #stats,body.eat
 <p><b>Укусы:</b> заражённые кусают в шею, руку и ногу, прыгают и наваливаются на лежачего. Если один вцепился и грызёт, быстро жми красную кнопку удара (на компьютере кнопку мыши), чтобы вырваться.</p>
 <p><b>Быстрые ячейки:</b> четыре ячейки на экране (на компьютере клавиши 1–4). Нажми на оружие, чтобы взять его, нажми ещё раз, чтобы убрать и остаться с кулаками. Еду, воду, бинты и топливо клади в ячейки из рюкзака. Пустая ячейка открывает рюкзак.
 <p><b>Прицел:</b> с ПМ, обрезом или АК-74 появляется кнопка «Прицел» (на компьютере правая кнопка мыши или клавиша V). В прицеле пули летят заметно точнее, а ходишь ты медленнее.</p>
-<p><b>Свет и шум:</b> найди фонарик и батарейки: появится кнопка «Свет» (на компьютере клавиша L). Выстрелы слышно далеко, и заражённые идут на звук. С глушителем их приходит гораздо меньше.</p>
-<p><b>Карта:</b> её нужно найти в домах, как любую вещь. После этого появится кнопка «Карта».</p>
+<p><b>Свет и шум:</b> найди фонарик и батарейки. Фонарик берут в руку кнопкой с фонариком, из быстрой ячейки или из рюкзака (на компьютере клавиша L), а свет включают и выключают большой кнопкой. Убрал фонарик — свет погас: стрелять и бить с ним в руке нельзя. Выстрелы слышно далеко, и заражённые идут на звук. С глушителем их приходит гораздо меньше.</p>
+<p><b>Карта:</b> её нужно найти в домах, как любую вещь. После этого вверху появится кнопка с картой: она берёт карту в руки (на компьютере клавиша M). Большая кнопка раскрывает карту на весь экран, чтобы поставить метку.</p>
 <p><b>Транспорт:</b> подойди к машине и нажми кнопку действия. Джойстик (или WASD) — газ, задний ход и руль, «Тормоз» (пробел) — тормоз. Бензин в канистрах ищи в гаражах и на военной базе. Военная база на севере, за концом центральной дороги.</p>
 <p>В начале у тебя ничего нет: оружие, еду и припасы ищи по миру, находки мерцают. Включи звук и убери беззвучный режим.</p>
 <p>Стреляй и руби по конечностям: без ног враг ползёт, без рук бьёт слабее, без головы падает. Костёр согревает и кипятит воду. Игра содержит много крови и расчленёнку (18+).</p>
@@ -1041,7 +1042,7 @@ over:{dur:.76,hit:.48,k:[[0,Z6],[.34,[-.07,.17,.08,-.1,.75,-.15]],[.5,[-.16,.02,
 chop:{dur:1.02,hit:.52,k:[[0,Z6],[.34,[.01,.17,.1,-.05,.85,-.3]],[.43,[.01,.19,.11,-.05,.95,-.32]],[.54,[-.2,-.02,-.15,.15,-.8,.35]],[.64,[-.23,-.1,-.12,.2,-1.2,.4]],[.74,[-.23,-.09,-.11,.2,-1.15,.4]],[1,Z6]]},
 side:{dur:1.05,hit:.52,k:[[0,Z6],[.38,[.1,.1,.07,-.75,.35,-1.2]],[.53,[-.17,.04,-.14,.35,-.1,.3]],[.68,[-.42,-.04,-.02,1.25,-.35,1.4]],[1,Z6]]}};
 const GUN={2:{d:36,n:1,sp:.008,range:45,cd:.28,kick:.025,sh:.12},3:{d:17,n:9,sp:.07,range:18,cd:.9,kick:.07,sh:.3},5:{d:29,n:1,sp:.016,range:55,cd:.11,kick:.012,sh:.1}};
-function attack(){if(eating)return;if(grab){grabStruggle();return}if(P.car!=null&&!paused){honk();return}if(cd>0||paused||useAct||reloadT>0)return;pickAnim=null;const w=P.w;
+function attack(){if(eating)return;if(grab){grabStruggle();return}if(P.car!=null&&!paused){honk();return}if(P.w>=7){useHeld();return}if(cd>0||paused||useAct||reloadT>0)return;pickAnim=null;const w=P.w;
 if(melee(w)){if(act)return;const m=MELEE[w];if(P.st<m.st+1)return;P.st-=m.st;const name=m.list[combo++%m.list.length],a=ANIM[name];comboT=1.6;act={w,name,a,t:0,done:false,sw:false};cd=a.dur*.95}
 else{const g=GUN[w];if(!P.mag[w]){if(inv[AMMO[w]])reload();else{SFX.dry();say('Нет патронов');cd=.4}return}
 P.mag[w]--;cd=g.cd;flash=P.sil[w]?0:.055;shake=g.sh*(P.sil[w]?.7:1);rec=Math.min(1.4,rec+(w===5?.55:1));(P.sil[w]?SFX.shotSil:SFX.shot)(w);if(w!==3){shells.push({x:.04,y:.02,z:0,vx:R(.7,1.2),vy:R(.7,1.3),vz:R(-.2,.3),a:R(0,6),t:.55});SFX.casing()}
@@ -1068,7 +1069,7 @@ function chop(w){const n=nodes.find(n=>n.t==='tree'&&front(n,2.4));if(!n||n.hp<=
 if(w===6){SFX.flesh(6);if(Math.random()<.5)return say('Голыми руками дрова не нарубить')}else SFX.chop();
 const g=w===1?3:1;n.hp-=w===1?1:w===6?1:.5;const a=Math.atan2(P.x-n.x,P.z-n.z)+R(-.5,.5);addItem('wood',n.x+Math.sin(a)*.5,n.z+Math.cos(a)*.5,{n:g,y:1,air:true,vy:1,vx:Math.sin(a)*1.3,vz:Math.cos(a)*1.3});say(n.hp<=0?'Дерево обобрано':'Полетели щепки: подбери дрова')}
 const NAMES={wood:'Дрова',metal:'Металл',cloth:'Тряпки',can:'Тушёнка',bread:'Сухари',dirty:'Грязная вода',clean:'Чистая вода',bandage:'Бинт',a9:'Патроны 9 мм',shot:'Дробь',a545:'Патроны 5,45'};
-function take(d){const i=drops.indexOf(d);if(i<0)return;if(PACKS[d.t]){takePack(d);return}if(d.t==='map'){if(P.hasMap){say('Такая карта у тебя уже есть');return}drops.splice(i,1);P.hasMap=true;pickAnim={d:Object.assign({},d),t:0};SFX.pick('cloth');mapButton();say(mob?'Карта найдена! Кнопка «Карта» вверху экрана':'Карта найдена! Нажми M, чтобы открыть');return}const grab=()=>{SFX.pick(d.t);pickAnim={d:Object.assign({},d),t:0}},full=()=>{if(msgT<2.5)SFX.dry();say('Рюкзак полон: освободи место или убери вещи на склад')};
+function take(d){const i=drops.indexOf(d);if(i<0)return;if(PACKS[d.t]){takePack(d);return}if(d.t==='map'){if(P.hasMap){say('Такая карта у тебя уже есть');return}drops.splice(i,1);P.hasMap=true;pickAnim={d:Object.assign({},d),t:0};SFX.pick('cloth');mapButton();say(mob?'Карта найдена! Кнопка с картой вверху берёт её в руки':'Карта найдена! Нажми M, чтобы взять в руки');return}const grab=()=>{SFX.pick(d.t);pickAnim={d:Object.assign({},d),t:0}},full=()=>{if(msgT<2.5)SFX.dry();say('Рюкзак полон: освободи место или убери вещи на склад')};
 if(d.t==='wpn'){if(P.own[d.w]){const k=AMMO[d.w];if(k){const n=Math.max(d.mag,d.w===3?2:d.w===5?10:4);if(room(k)<n){full();return}grab();drops.splice(i,1);inv[k]+=n;if(d.sil&&room('sil')>0){syncBag();inv.sil++}say(`${WN[d.w]} уже есть. Забраны патроны: +${n}`)}else{if(room('metal')<2){full();return}grab();drops.splice(i,1);inv.metal+=2;say(`${WN[d.w]} уже есть. Разобран на металл: +2`)}}else{grab();drops.splice(i,1);P.own[d.w]=1;P.mag[d.w]=d.mag;P.sil[d.w]=d.sil||0;pick(d.w);say('Подобрано: '+WN[d.w])}slots()}
 else{const n=Math.min(d.n,room(d.t));if(n<=0){full();return}grab();inv[d.t]+=n;d.n-=n;if(d.n<=0)drops.splice(i,1);say(`${NAMES[d.t]} +${n}`+(d.n>0?' (остальное не поместилось)':''))}syncBag()}
 function target(){const dv=driving();if(dv){if(dv.fuel<30&&inv.fuel>0&&Math.abs(dv.speed)<1)return{label:'Заправить машину',car:'Заправить',go(){refuel(dv)}};return{label:'Выйти из машины',car:'Выйти',go(){exitCar()}}}const d=focusItem();if(d)return{label:'Взять: '+itemName(d),item:d,go(){take(d)}};
@@ -1225,6 +1226,7 @@ kitActions(a,q.k);if(quickOk(q.k))quickButtons(card,{k:q.k});if(SCRAP[q.k])btn(a
 const tools=el('div','acts',undefined,b);btn(tools,'Сложить по порядку',()=>{sortBag();sel=null;moving=false});
 el('h2','','Оружие',b);const have=ORDER.filter(w=>w!==6&&P.own[w]);if(!have.length)el('p','sub','Пока только кулаки.',b);
 for(const w of have){const d=el('div','row',`<span class="ri">${icon('w'+w)}<span>${WN[w]}<small>${AMMO[w]?`В магазине ${P.mag[w]}, в запасе ${inv[AMMO[w]]}`:'Ближний бой'}${P.sil[w]?' · с глушителем':''}${P.w===w?' · в руках':''}</small></span></span>`,b),a=el('div','acts',undefined,d);btn(a,'В руки',()=>{pick(w);resume()},P.w!==w&&!useAct);btn(a,'Выбросить',()=>dropWeapon(w));quickButtons(d,{w});btn(a,'Разобрать',()=>scrapWeapon(w));if(P.sil[w])btn(a,'Снять глушитель',()=>detachSil(w));else if((w===2||w===5)&&inv.sil)btn(a,'Поставить глушитель',()=>attachSil(w),true,'go2')}
+const things=[7,8].filter(hasW);if(things.length){el('h2','','Вещи в руки',b);for(const w of things){const d=el('div','row',`<span class="ri">${icon('w'+w)}<span>${WN[w]}<small>${w===7?'Заряд '+Math.ceil(P.charge)+'%':'Покажет, где ты находишься'}${P.w===w?' · в руках':''}</small></span></span>`,b),a=el('div','acts',undefined,d);btn(a,P.w===w?'Убрать':'В руки',()=>{holdItem(w);resume()},!useAct&&P.car==null);quickButtons(d,{w})}}
 el('h2','','Снаряжение',b);const g=Object.keys(GEAR).filter(k=>P.gear[k]);if(!g.length)el('p','sub','Ничего не надето. Ватник и бронежилет можно сделать в крафте.',b);for(const k of g)el('div','row',`<span class="ri">${icon(k)}<span>${GEAR[k][0]}<small>${GEAR[k][1]}</small></span></span><small>Надето</small>`,b)}
 function drawCraft(b){tabs(b);const f=nearFire(),w=nearBench();el('p','sub',`<span class="${f?'ok':'no'}">Костёр: ${f?'рядом':'нет'}</span> · <span class="${w?'ok':'no'}">Верстак: ${w?'рядом':'нет'}</span> · Ячеек занято: ${usedSlots()} из ${capacity()}`,b);
 const t=el('div','tabs cats',undefined,b);for(const[c,n]of CATS)btn(t,n,()=>{craftCat=c},true,craftCat===c?'on':'');btn(t,(onlyReady?'✓ ':'')+'Только доступные',()=>{onlyReady=!onlyReady},true,onlyReady?'on':'');
@@ -1310,7 +1312,7 @@ s.doors.forEach((q,i)=>{const d=doors[i];if(!d)return;const[st,hp]=q.split(':').
 fires=s.fires.map(([x,z,t])=>({x,z,t}));P.gear=Object.assign({},s.gear);P.sil=Object.assign({},s.sil);P.charge=s.charge===undefined?60:s.charge;P.light=!!s.light;
 /* в старом сохранении рюкзак был без отдельного слота: надеваем того же размера */
 P.pack=s.ex?(PACKS[s.pack]?s.pack:null):P.gear.pack?'bp_big':'bp_school';delete P.gear.pack;if(!s.ex&&fresh)drops.push(...freshKit);if(s.fl===undefined&&fresh)drops.push(...freshUp);
-P.bag=Array.isArray(s.bag)?s.bag.map(q=>q&&{k:q.k,n:q.n}):[];for(const b of s.builds||[])addBuild(b.t,b.x,b.z,b.yaw,b.store&&b.store.map(q=>q&&{...q}));syncBag();P.quick=Array.isArray(s.quick)?[0,1,2,3].map(i=>{const q=s.quick[i];return q&&(q.w!==undefined?P.own[q.w]&&{w:q.w}:quickOk(q.k)&&{k:q.k})||null}):null;P.qseen=s.quick?Object.assign({},s.qseen):{};syncQuick();if(Array.isArray(s.cars))cars=s.cars.map(c=>newCar(...c));P.mark=s.mark||null;P.car=null;P.hasMap=!!s.hasMap;
+P.bag=Array.isArray(s.bag)?s.bag.map(q=>q&&{k:q.k,n:q.n}):[];for(const b of s.builds||[])addBuild(b.t,b.x,b.z,b.yaw,b.store&&b.store.map(q=>q&&{...q}));syncBag();P.hasMap=!!s.hasMap;P.quick=Array.isArray(s.quick)?[0,1,2,3].map(i=>{const q=s.quick[i];return q&&(q.w!==undefined?hasW(q.w)&&{w:q.w}:quickOk(q.k)&&{k:q.k})||null}):null;P.qseen=s.quick?Object.assign({},s.qseen):{};syncQuick();if(Array.isArray(s.cars))cars=s.cars.map(c=>newCar(...c));P.mark=s.mark||null;P.car=null;P.hasMap=!!s.hasMap;
 /* в сохранении без карт раскладываем их заново */
 if(fresh&&s.hasMap===undefined)drops.push(...freshMaps);
 if(fresh&&s.car!=null&&cars[s.car]){P.car=s.car;P.y=0;seat(cars[s.car])}else{P.fl=s.fl||0;towerStep(P);if(blocked(P.x,P.z,.3,P.lv)){const t=towerAt(P.x,P.z);if(t){/* в старом сохранении здесь не было лестницы */const q=t.K.P(.75,.9);P.x=q[0];P.z=q[1];P.fl=P.lv=P.h=0}else{P.x=0;P.z=4}}}
@@ -1439,7 +1441,7 @@ const KITNAMES={torch:'Фонарик',torch2:'Мощный фонарь',batter
 for(const k in PACKS)KITNAMES[k]=PACKS[k].name;
 Object.assign(NAMES,KITNAMES);
 Object.assign(STACKMAX,{battery:8,sil:2,torch:1,torch2:1});for(const k in PACKS)STACKMAX[k]=1;
-Object.assign(ITEMINFO,{torch:'Светит около 4 минут на одной батарейке. Включается кнопкой «Свет».',torch2:'Армейский: светит дальше и ярче, но батарейка садится быстрее.',battery:'Для фонарика. Когда батарейка садится, новая вставляется сама.',sil:'Ставится на ПМ или АК-74. Выстрел слышно гораздо ближе. На обрез не встаёт.'});
+Object.assign(ITEMINFO,{torch:'Светит около 4 минут на одной батарейке. Возьми в руку и включи большой кнопкой.',torch2:'Армейский: светит дальше и ярче, но батарейка садится быстрее.',battery:'Для фонарика. Когда батарейка садится, новая вставляется сама.',sil:'Ставится на ПМ или АК-74. Выстрел слышно гораздо ближе. На обрез не встаёт.'});
 for(const k in PACKS)ITEMINFO[k]=PACKS[k].desc;
 Object.assign(SCRAP,{torch:[1,{metal:1}],torch2:[1,{metal:2}],sil:[1,{metal:2}],bp_bag:[1,{cloth:2}],bp_school:[1,{cloth:3}],bp_tour:[1,{cloth:5}],bp_tac:[1,{cloth:5,tape:1}],bp_big:[1,{cloth:6}],bp_raid:[1,{cloth:7,tape:1}]});
 const packSvg=(a,b,x='')=>`<rect x="5" y="6" width="14" height="16" rx="4" fill="${a}"/><path d="M9 6V3h6v3" stroke="${b}" fill="none" stroke-width="2"/><rect x="8" y="13" width="8" height="6" rx="1.5" fill="${b}"/>${x}`;
@@ -1474,7 +1476,7 @@ const pickedPack=()=>sel!==null&&P.bag[sel]&&PACKS[P.bag[sel].k]?P.bag[sel].k:nu
 u.onclick=()=>{const p=pickedPack();if(p){equipPack(p);sel=null;moving=false;redraw()}};
 if(k){btn(a,'Снять',()=>{unequipPack();sel=null;moving=false});btn(a,'Выбросить',()=>{dropPack();sel=null;moving=false})}}
 function kitActions(a,k){if(PACKS[k])btn(a,'Надеть',()=>{if(equipPack(k)){sel=null;moving=false}},true,'go2');
-if(k==='torch'||k==='torch2')btn(a,P.light?'Выключить':'Включить',()=>toggleLight(),true,'go2');
+if(k==='torch'||k==='torch2'){btn(a,P.w===7?'Убрать из рук':'Взять в руки',()=>{holdItem(7);resume()},!useAct,'go2');quickButtons(a,{w:7})}
 if(k==='battery')btn(a,'Вставить в фонарик',()=>{inv.battery--;P.charge=100;syncBag();SFX.pick('metal');say('Новая батарейка вставлена')},P.charge<95&&!!torchKind(),'go2');
 if(k==='sil')for(const w of[2,5])btn(a,'Поставить: '+WN[w],()=>{if(attachSil(w)&&!inv.sil){sel=null;moving=false}},!!P.own[w]&&!P.sil[w],'go2')}
 function attachSil(w){if(!inv.sil||!P.own[w]||P.sil[w]||useAct||reloadT>0)return false;inv.sil--;P.sil[w]=1;syncBag();SFX.pick('metal');say('Глушитель на '+WN[w]);return true}
@@ -1483,14 +1485,15 @@ function detachSil(w){if(!P.sil[w]||useAct||reloadT>0)return false;if(room('sil'
 const TORCH={torch:{range:24,outer:.855,inner:.965,power:1,life:240},torch2:{range:38,outer:.875,inner:.968,power:1.6,life:180}};
 const torchKind=()=>inv.torch2>0?'torch2':inv.torch>0?'torch':null;
 let lightShown=null;
-function lightButton(){const has=!!torchKind(),key=has+':'+!!(P&&P.light);if(key===lightShown)return;lightShown=key;const b=document.querySelector('#tb [data-a=light]');b.style.display=has?'':'none';b.classList.toggle('on',!!P.light)}
+function lightButton(){const has=!!torchKind(),key=has+':'+!!(P&&P.w===7);if(key===lightShown)return;lightShown=key;const b=document.querySelector('#tb [data-a=light]');b.style.display=has?'':'none';b.classList.toggle('on',P.w===7)}
 function toggleLight(){if(!run)return;if(!torchKind()){say('У тебя нет фонарика');return}
+if(P.w!==7){holdItem(7);return}
 if(!P.light&&P.charge<=0){if(!inv.battery){say('Батарейка села. Найди новые');SFX.dry();return}inv.battery--;P.charge=100;syncBag()}
 P.light=!P.light;SFX.ui();lightButton()}
-function lightTick(dt){const k=torchKind();if(P.light){if(!k)P.light=false;else{const was=P.charge;P.charge-=dt*100/TORCH[k].life;if(was>=15&&P.charge<15&&!inv.battery)say('Фонарик тускнеет: батарейки кончаются');
+function lightTick(dt){heldTick();const k=torchKind();if(P.light){if(!k)P.light=false;else{const was=P.charge;P.charge-=dt*100/TORCH[k].life;if(was>=15&&P.charge<15&&!inv.battery)say('Фонарик тускнеет: батарейки кончаются');
 if(P.charge<=0){if(inv.battery>0){inv.battery--;P.charge=100;syncBag();SFX.pick('metal');say('Вставил новую батарейку')}else{P.charge=0;P.light=false;SFX.dry();say('Батарейка села')}}}}lightButton()}
 /* сила света сейчас: на исходе заряда мигает */
-function lightPower(t){const k=torchKind();if(!P.light||!k)return 0;let p=TORCH[k].power;if(P.charge<12&&!inv.battery){p*=.45+P.charge/24;if(Math.sin(t*23)+Math.sin(t*7.1)>1.25)p*=.15}return p}
+function lightPower(t){const k=torchKind();if(!P.light||!k||P.w!==7)return 0;let p=TORCH[k].power;if(P.charge<12&&!inv.battery){p*=.45+P.charge/24;if(Math.sin(t*23)+Math.sin(t*7.1)>1.25)p*=.15}return p}
 const lightInfo=()=>torchKind()?`Фонарик ${Math.ceil(P.charge)}% · батареек ${inv.battery||0}<br>`:'';
 /* ---------- шум выстрелов ---------- */
 const LOUD={2:45,3:58,5:65},QUIET={2:10,5:17};
@@ -1554,8 +1557,8 @@ const QN=4;
 const quickOk=k=>!!EAT[k]||k==='fuel';
 /* новое оружие само встаёт в свободную ячейку; пропавшее из рук — освобождает её */
 function syncQuick(){if(!Array.isArray(P.quick))P.quick=[null,null,null,null];if(!P.qseen)P.qseen={};
-for(let i=0;i<QN;i++){const q=P.quick[i];if(q&&q.w!==undefined&&!P.own[q.w])P.quick[i]=null}
-for(const w of ORDER){if(w===6)continue;if(!P.own[w])delete P.qseen[w];else if(!P.qseen[w]){P.qseen[w]=1;if(!P.quick.some(q=>q&&q.w===w)){const i=P.quick.findIndex(q=>!q);if(i>=0)P.quick[i]={w}}}}
+for(let i=0;i<QN;i++){const q=P.quick[i];if(q&&q.w!==undefined&&!hasW(q.w))P.quick[i]=null}
+for(const w of[...ORDER,7,8]){if(w===6)continue;if(!hasW(w))delete P.qseen[w];else if(!P.qseen[w]){P.qseen[w]=1;if(!P.quick.some(q=>q&&q.w===w)){const i=P.quick.findIndex(q=>!q);if(i>=0)P.quick[i]={w}}}}
 return P.quick}
 const sameQ=(a,b)=>!!a&&a.w===b.w&&a.k===b.k;
 /* положить в ячейку i; если это уже лежит в другой — ячейки меняются местами */
@@ -1563,11 +1566,11 @@ function setQuick(i,v){syncQuick();const j=P.quick.findIndex(q=>sameQ(q,v));if(j
 const qName=q=>q.w!==undefined?WN[q.w]:NAMES[q.k];
 function useQuick(i){if(!run||paused)return;const q=syncQuick()[i];
 if(!q){open_('bag');return}
-if(q.w!==undefined){if(P.car!=null||useAct)return;const w=P.w===q.w?6:q.w;pick(w);say(WN[w]);return}
+if(q.w!==undefined){if(P.car!=null||useAct)return;if(q.w>=7){holdItem(q.w);return}const w=P.w===q.w?6:q.w;pick(w);say(WN[w]);return}
 if(!inv[q.k]){say(NAMES[q.k]+': закончилось');return}
 if(q.k==='fuel'){if(driving()||nearCar(2.2))refuel();else say('Подойди к машине, чтобы залить топливо');slots();return}
 if(!useAct){consume(q.k);slots()}}
-const quickCount=q=>q.w===undefined?String(inv[q.k]||0):AMMO[q.w]?String(P.mag[q.w]):'';
+const quickCount=q=>q.w===undefined?String(inv[q.k]||0):q.w===7?Math.ceil(P.charge)+'%':AMMO[q.w]?String(P.mag[q.w]):'';
 const quickSig=()=>syncQuick().map(q=>q?(q.w!==undefined?'w'+q.w:q.k)+':'+quickCount(q)+':'+(q.w!==undefined?+(P.w===q.w):+!!(useAct&&useAct.k===q.k)):'-').join()+(mob?'m':'d');
 let qsig='';
 function slots(){const s=$('slots');qsig=quickSig();s.innerHTML='';P.quick.forEach((q,i)=>{const b=document.createElement('button'),on=q&&(q.w!==undefined?P.w===q.w:!!(useAct&&useAct.k===q.k));
@@ -1589,7 +1592,7 @@ let CT=CT0(),joyRun=false;
 try{const q=JSON.parse(localStorage.getItem(CT_KEY)||'null');if(q&&typeof q==='object'){Object.assign(CT,q);CT.pos=Object.assign({l:{},p:{}},q.pos);CT.keys=Object.assign({},q.keys)}}catch(e){}
 function saveCT(){try{localStorage.setItem(CT_KEY,JSON.stringify(CT))}catch(e){}}
 /* кнопки: отступ справа, снизу, диаметр, название, шрифт */
-const BTNS={hit:[6,20,96,'Удар',19],jump:[116,6,62,'Прыжок',13],use:[112,78,62,'Взять',13],reload:[56,130,62,'Заряд.',13],sprint:[126,150,48,'Бег',13],crouch:[186,6,54,'Присесть',11],prone:[186,68,54,'Лечь',11],light:[188,130,48,'Свет',12],aim:[4,196,58,'Прицел',12]};
+const BTNS={hit:[6,20,96,'Удар',19],jump:[116,6,62,'Прыжок',13],use:[112,78,62,'Взять',13],reload:[56,130,62,'Заряд.',13],sprint:[126,150,48,'Бег',13],crouch:[186,6,54,'Присесть',11],prone:[186,68,54,'Лечь',11],light:[188,130,48,'Фонарик',12],aim:[4,196,58,'Прицел',12]};
 const appSize=()=>[$('app').clientWidth||innerWidth,$('app').clientHeight||innerHeight];
 const orient=()=>{const[W,H]=appSize();return W>H?'l':'p'};
 /* где стоит кнопка или джойстик: центр и диаметр в пикселях */
@@ -1635,7 +1638,7 @@ n.onpointermove=e=>{if(!drag_||e.pointerId!==drag_.id)return;if(!drag_.moved&&Ma
 n.onpointerup=n.onpointercancel=()=>{drag_=null;saveCT()}}
 say_()}
 /* ---------- клавиши (компьютер) ---------- */
-const ACTIONS=[['fwd','Вперёд','KeyW'],['back','Назад','KeyS'],['left','Влево','KeyA'],['right','Вправо','KeyD'],['sprint','Бег','ShiftLeft'],['jump','Прыжок и тормоз','Space'],['crouch','Присесть','KeyZ'],['prone','Лечь','KeyX'],['use','Взять и действие','KeyE'],['reload','Перезарядить','KeyR'],['hit','Удар и выстрел','KeyF'],['light','Фонарик','KeyL'],['aim','Прицелиться','KeyV'],['craft','Крафт','KeyC'],['bag','Рюкзак','KeyI'],['map','Карта','KeyM'],['pause','Пауза','KeyP']];
+const ACTIONS=[['fwd','Вперёд','KeyW'],['back','Назад','KeyS'],['left','Влево','KeyA'],['right','Вправо','KeyD'],['sprint','Бег','ShiftLeft'],['jump','Прыжок и тормоз','Space'],['crouch','Присесть','KeyZ'],['prone','Лечь','KeyX'],['use','Взять и действие','KeyE'],['reload','Перезарядить','KeyR'],['hit','Удар и выстрел','KeyF'],['light','Фонарик в руки','KeyL'],['aim','Прицелиться','KeyV'],['craft','Крафт','KeyC'],['bag','Рюкзак','KeyI'],['map','Карта в руки','KeyM'],['pause','Пауза','KeyP']];
 const keyOf=id=>CT.keys[id]||ACTIONS.find(a=>a[0]===id)[2];
 const keyName=c=>({Space:'Пробел',ShiftLeft:'Shift',ShiftRight:'Правый Shift',ControlLeft:'Ctrl',ControlRight:'Правый Ctrl',AltLeft:'Alt',Tab:'Tab',Enter:'Enter',CapsLock:'Caps Lock',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num '));
 /* переводит нажатую клавишу в стандартный код, который понимает игра */
@@ -1671,9 +1674,9 @@ const keys={};let firing=false,drag=null,joy=[0,0];
 function jump(){if(grab||eating)return;if(P.car!=null){brakeT=.6;return}if(P.stance){setStance(0);return}if(!P.y&&!paused){P.vy=4.6;SFX.jump()}}
 addEventListener('keydown',e=>{if(!run)return;if(['Space','Tab'].includes(e.code))e.preventDefault();const c=canon(e.code);if(!c)return;
 if(c==='KeyC'||c==='KeyI'||c==='Tab'){const m=c==='KeyI'?'bag':'craft';mode===m?resume():open_(m);return}
-if(c==='KeyM'){mode==='map'?resume():open_('map');return}
+if(c==='KeyM'){if(!e.repeat)mode==='map'?resume():mapKey();return}
 if(c==='KeyP'||c==='Escape'){paused?resume():open_('pause');return}
-keys[c]=1;if(c==='KeyE')use();if(c==='KeyZ'&&!e.repeat)setStance(1);if(c==='KeyX'&&!e.repeat)setStance(2);if(c==='KeyR'&&!paused)reload();if(c==='Space')jump();if(c==='KeyF')attack();if(c==='KeyL'&&!e.repeat&&!paused)toggleLight();if(c==='KeyV'&&!e.repeat&&!paused)setAim(!aimWant);
+keys[c]=1;if(c==='KeyE')use();if(c==='KeyZ'&&!e.repeat)setStance(1);if(c==='KeyX'&&!e.repeat)setStance(2);if(c==='KeyR'&&!paused)reload();if(c==='Space')jump();if(c==='KeyF')attack();if(c==='KeyL'&&!e.repeat&&!paused)lightKey();if(c==='KeyV'&&!e.repeat&&!paused)setAim(!aimWant);
 const n=+c.replace('Digit','')-1,q_=+c.startsWith('Digit');if(q_&&n>=0&&n<QN&&!e.repeat)useQuick(n)});
 addEventListener('keyup',e=>{const c=canon(e.code);if(c)keys[c]=0});
 const turn=(x,y,k)=>{k*=G.sens*aimTurn();P.yaw-=x*k;P.pit=Math.max(-1.4,Math.min(1.4,P.pit-y*k*CT.sensY*(CT.invY?-1:1)))};
@@ -1694,14 +1697,14 @@ zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=e=>{if(e.pointer
 const sprintB=document.querySelector('[data-a=sprint]');
 function stopTouch(){aimWant=false;if(CT.sprint==='hold'){sprintOn=false;const b=document.querySelector('[data-a=sprint]');if(b)b.classList.remove('on')}if(typeof brakeT!=='undefined'&&brakeT>1)brakeT=0;jend();hitP=null;drag=null;firing=false}
 for(const b of document.querySelectorAll('#tb button')){const a=b.dataset.a;
-b.onpointerdown=e=>{e.preventDefault();if(paused)return;if(navigator.vibrate&&a==='hit')navigator.vibrate(12);if(a==='use')use();if(a==='reload')reload();if(a==='jump')jump();if(a==='crouch')setStance(1);if(a==='prone')setStance(2);if(a==='light')toggleLight();if(a==='aim'){if(CT.aim==='hold'){setAim(true);try{b.setPointerCapture(e.pointerId)}catch(_){}}else setAim(!aimWant)}if(a==='sprint')setAim(false);if(a==='sprint'&&CT.sprint==='hold'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}}else if(a==='sprint'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=!sprintOn;b.classList.toggle('on',sprintOn)}
+b.onpointerdown=e=>{e.preventDefault();if(paused)return;if(navigator.vibrate&&a==='hit')navigator.vibrate(12);if(a==='use')use();if(a==='reload')reload();if(a==='jump')jump();if(a==='crouch')setStance(1);if(a==='prone')setStance(2);if(a==='light')lightKey();if(a==='aim'){if(CT.aim==='hold'){setAim(true);try{b.setPointerCapture(e.pointerId)}catch(_){}}else setAim(!aimWant)}if(a==='sprint')setAim(false);if(a==='sprint'&&CT.sprint==='hold'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}}else if(a==='sprint'){if(P.stance){P.stance=0;stanceButtons()}sprintOn=!sprintOn;b.classList.toggle('on',sprintOn)}
 if(a==='hit'){hitP={id:e.pointerId,x:e.clientX,y:e.clientY};try{b.setPointerCapture(e.pointerId)}catch(_){}firing=true;attack()}};
 if(a==='hit'){b.onpointermove=e=>{if(hitP&&e.pointerId===hitP.id&&!paused){turn(e.clientX-hitP.x,e.clientY-hitP.y,.0055);hitP.x=e.clientX;hitP.y=e.clientY;e.stopPropagation()}};
 b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(hitP&&e.pointerId===hitP.id){hitP=null;firing=false}}}}
 {const j=document.querySelector('[data-a=jump]');const off=()=>{if(brakeT>1)brakeT=.1};j.addEventListener('pointerdown',ev=>{if(P.car!=null&&!paused){brakeT=30;try{j.setPointerCapture(ev.pointerId)}catch(_){}}});for(const n of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(n,off)}
 for(const n of['pointerup','pointercancel','lostpointercapture'])sprintB.addEventListener(n,()=>{if(CT.sprint==='hold'){sprintOn=false;sprintB.classList.remove('on')}});
 {const q=document.querySelector('[data-a=aim]');for(const n of['pointerup','pointercancel','lostpointercapture'])q.addEventListener(n,()=>{if(CT.aim==='hold')setAim(false)})}
-for(const b of document.querySelectorAll('#top button'))b.onclick=()=>open_(b.dataset.m);
+for(const b of document.querySelectorAll('#top button'))b.onclick=()=>b.dataset.m==='map'?mapKey():open_(b.dataset.m);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){saveGame();if(!paused)open_('pause')}});addEventListener('pagehide',()=>saveGame());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const MENU0={h:$('menu').querySelector('h1').textContent,p:$('menu').querySelector('p').textContent};let confirmNew=0;
@@ -1731,7 +1734,7 @@ const prev=Math.floor(P.bob/3.14159);P.bob+=went*(sprint?1.75:P.stance===2?3.6:2
 P.vy-=13*dt;const air=P.y>0;P.y+=P.vy*dt;if(P.y>.55&&towerAt(P.x,P.z)){P.y=.55;P.vy=Math.min(0,P.vy)}if(P.y<=0){if(air){SFX.land(surf);landK=1}P.y=0;P.vy=0}landK=Math.max(0,landK-dt*4);
 breathT-=dt;if(breathT<=0){const tired=P.st<35;if(sprint||tired){SFX.breath(tired?1:.6);breathT=tired?.75:.95}else breathT=.3}
 if(P.hp<30){heartT-=dt;if(heartT<=0){SFX.heart();heartT=.55+P.hp/60}}
-if(firing&&P.w!==3)attack();
+if(firing&&P.w!==3&&(grab||P.w<7))attack();
 P.food=Math.max(0,P.food-dt*(sprint?.17:.09));P.water=Math.max(0,P.water-dt*(sprint?.23:.12));
 const nf=nearFire();P.warm=Math.max(0,Math.min(100,P.warm+dt*(nf?9:inside?.8:P.car!=null&&cars[P.car].hp>0&&cars[P.car].fuel>0?.7:-(.18+night()*.45)*(P.gear.coat?.5:1)*packStat('cold'))));
 let fv=0;for(const q of fires)fv=Math.max(fv,spatial(q.x,q.z,12).vol);if(fv>0){crackT-=dt;if(crackT<=0){SFX.fire(fv);crackT=R(.03,.16)}}
@@ -2242,12 +2245,14 @@ brake:sv(`<circle cx="12" cy="12" r="6.500"/><path d="M12 8.500V13" stroke-width
 craft:sv(`<path d="M4 21l9.500-9.500" stroke-width="3"/><path ${fl_} d="M9.500 6.500L13 3c3-1 5 0 6.500 2l-1 1 3.500 3.500-3.500 3.500-3.500-3.500-1.500 1.500z"/>`),
 bag:sv(`<path d="M8 6V5a4 4 0 018 0v1M5 11a5 5 0 015-5h4a5 5 0 015 5v11H5zM8 22v-7h8v7M8 11h8"/><path d="M5 13H3v6h2M19 13h2v6h-2"/>`,1.800),
 map:sv(`<path d="M3 5.500L9 3l6 2.500L21 3v15.500L15 21l-6-2.500L3 21zM9 3v15.500M15 5.500V21"/>`,1.800),
+power:sv(`<path d="M12 2.500v9"/><path d="M7 5.800a8.500 8.500 0 1010 0"/>`,2.600),
+unfold:sv(`<path d="M3 5.500L9 3l6 2.500L21 3v15.500L15 21l-6-2.500L3 21zM9 3v15.500M15 5.500V21"/><circle cx="12" cy="11" r="4" fill="#7a0d10"/><path d="M15 14l5 5" stroke-width="3"/>`,1.800),
 pause:sv(`<path ${fl_} d="M7 4h3.500v16H7zM13.500 4H17v16h-3.500z"/>`)};
 const HIT_ICON=['knife','axe','pistol','shotgun','machete','rifle','fist'];
 /* ставит значок на кнопку; название остаётся для чтения с экрана и в настройках */
 function setIcon(b,ic,name){if(!b||b.dataset.ic===ic&&b.dataset.nm===name)return;b.dataset.ic=ic;b.dataset.nm=name;b.innerHTML=BIC[ic];b.setAttribute('aria-label',name);b.title=name}
 const tbB=id=>document.querySelector('#tb [data-a='+id+']');
-function hitIcon(){if(P&&P.car!=null){setIcon(tbB('hit'),'horn','Гудок');setIcon(tbB('jump'),'brake','Тормоз')}else{const w=P?P.w:6;setIcon(tbB('hit'),HIT_ICON[w]||'fist',w===6?'Удар':AMMO[w]?'Огонь':'Удар');setIcon(tbB('jump'),'jump','Прыжок')}}
+function hitIcon(){if(P&&P.car!=null){setIcon(tbB('hit'),'horn','Гудок');setIcon(tbB('jump'),'brake','Тормоз')}else if(P&&P.w>=7&&!grab){if(P.w===7)setIcon(tbB('hit'),'power',P.light?'Выключить свет':'Включить свет');else setIcon(tbB('hit'),'unfold','Раскрыть карту');setIcon(tbB('jump'),'jump','Прыжок')}else{const w=P&&P.w<7?P.w:6;setIcon(tbB('hit'),HIT_ICON[w]||'fist',w===6?'Удар':AMMO[w]?'Огонь':'Удар');setIcon(tbB('jump'),'jump','Прыжок')}}
 function useIcon(t){const c={'Заправить':'fuel','Выйти':'exit','За руль':'wheel'};let ic='hand',nm='Взять';
 if(t.car){ic=c[t.car]||'hand';nm=t.car}else if(t.snow){if(!(P.h>.6)){ic='snow';nm='Снег'}}else if(t.build){const box=t.build.t==='box';ic=box?'chest':'bench';nm=box?'Склад':'Верстак'}else if(t.door){ic=t.door.open?'doorclose':'dooropen';nm=t.door.open?'Закрыть':'Открыть'}
 setIcon(tbB('use'),ic,nm)}
@@ -2257,7 +2262,7 @@ setIcon(tbB('use'),'hand','Взять');setIcon(tbB('jump'),'jump','Прыжок
 for(const[id,nm]of[['craft','Крафт'],['bag','Рюкзак'],['map','Карта'],['pause','Пауза']])setIcon(document.querySelector('#top [data-m='+id+']'),id,nm);
 const editorIcon=id=>BIC[{hit:'fist',jump:'jump',use:'hand'}[id]||(FIXED_ICONS[id]||[])[0]]||'';
 /* памятка в справке: какой значок что значит */
-const LEGEND=[['fist','удар (с оружием значок меняется на него)'],['jump','прыжок'],['run','бег'],['crouch','присесть'],['prone','лечь'],['hand','взять'],['snow','набрать снега'],['dooropen','открыть дверь'],['doorclose','закрыть дверь'],['chest','склад'],['bench','верстак'],['reload','перезарядить'],['aim','прицел'],['light','фонарь'],['wheel','сесть за руль'],['exit','выйти из машины'],['fuel','заправить'],['horn','гудок'],['brake','тормоз'],['craft','крафт'],['bag','рюкзак'],['map','карта'],['pause','пауза']];
+const LEGEND=[['fist','удар (с оружием значок меняется на него)'],['jump','прыжок'],['run','бег'],['crouch','присесть'],['prone','лечь'],['hand','взять'],['snow','набрать снега'],['dooropen','открыть дверь'],['doorclose','закрыть дверь'],['chest','склад'],['bench','верстак'],['reload','перезарядить'],['aim','прицел'],['light','фонарик: взять или убрать'],['power','включить и выключить фонарик'],['unfold','раскрыть карту из рук'],['wheel','сесть за руль'],['exit','выйти из машины'],['fuel','заправить'],['horn','гудок'],['brake','тормоз'],['craft','крафт'],['bag','рюкзак'],['map','карта: взять или убрать'],['pause','пауза']];
 {const box=document.getElementById('iconHelp');if(box)box.innerHTML=LEGEND.map(([k,n])=>`<span>${BIC[k]}${n}</span>`).join('')}
 
 function rot(yaw,pit,roll){const a=Math.cos(yaw),b=Math.sin(yaw),e=Math.cos(pit),f=Math.sin(pit),c=Math.cos(roll),d=Math.sin(roll),A=[a,0,-b,b*f,e,a*f,b*e,-f,a*e];
@@ -2356,6 +2361,75 @@ r.shells=p<.17?true:p<.5?false:p<.59?'one':true;if(p>.36&&p<.59)r.carry=p<.5?'tw
 return r}
 const carryDraw=(kind,h)=>{if(kind==='pm')wb(h[0]+.004,h[1]+.045,h[2]-.004,.024,.1,.044,COL.steel,12,1,-.24);else{const n=kind==='two'?[-.014,.016]:[0];for(const x of n){rod(h[0]+x+.01,h[1]+.045,h[2]-.02,.03,.065,C(0xa81c14),7);rod(h[0]+x+.01,h[1]+.045,h[2]+.017,.034,.014,COL.brass,10)}}};
 /* еда и питьё от первого лица */
+/* ---------- фонарик и карта: предметы, которые берут в руки ---------- */
+/* для рук это «оружие» с номерами 7 и 8; само наличие вещи хранится там же, где раньше */
+const TORCH_W=7,MAP_W=8;
+WN.push('Фонарик','Карта');
+const hasW=w=>w===TORCH_W?!!torchKind():w===MAP_W?!!(P&&P.hasMap):!!(P&&P.own[w]);
+ICONS.w7=ICONS.torch;
+ICONS.w8='<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#d8ceac"/><path d="M9 4v14M15 6v14" stroke="#a89c78" stroke-width="1"/><path d="M4 15l5-3 5 1 6-6" fill="none" stroke="#7a7e82" stroke-width="1.6"/><circle cx="12" cy="10" r="2" fill="#d02a22"/>';
+POSE[7]=[.17,-.175,-.43,.13,.05,0];RUN[7]=[0,-.05,.03,.35,.35,-.2];
+POSE[8]=[0,-.075,-.5,0,-.3,0];RUN[8]=[0,-.13,.03,0,-.45,.12];
+function holdItem(w){if(!run||paused&&$('panel').hidden)return false;
+if(!hasW(w)){say(w===TORCH_W?'У тебя нет фонарика':'У тебя нет карты: поищи её в домах');return false}
+if(P.w===w){putAway();return true}
+if(useAct||grab||eating)return false;
+if(P.car!=null){if(w!==TORCH_W)return false;P.w=w;slots();return true}
+if(P.w<TORCH_W)P.prevW=P.w;pick(w);pickAnim=null;
+say(w===TORCH_W?(mob?'Фонарик в руке. Большая кнопка включает и выключает свет':'Фонарик в руке: мышь или F — включить и выключить'):(mob?'Карта в руках. Большая кнопка раскрывает её на весь экран':'Карта в руках: мышь или F — раскрыть на весь экран'));return true}
+function putAway(){const w=P.prevW!==undefined&&P.own[P.prevW]?P.prevW:6;P.light=false;if(P.car!=null){P.w=w;slots();return}pick(w)}
+/* кнопка «Фонарик» и клавиша L: взять или убрать; за рулём — взять и сразу включить */
+function lightKey(){if(P.car!=null){if(P.w!==TORCH_W){if(holdItem(TORCH_W)&&!P.light)toggleLight()}else toggleLight();return}
+if(!mob&&P.w===TORCH_W)toggleLight();else holdItem(TORCH_W)}
+/* кнопка «Карта»: взять в руки или убрать; за рулём карта открывается сразу */
+function mapKey(){if(!run)return;if(!P.hasMap||P.car!=null){open_('map');return}if(!paused)holdItem(MAP_W)}
+/* большая кнопка с вещью в руке */
+function useHeld(){if(cd>0||paused||useAct)return;cd=.3;pickAnim=null;
+if(P.w===TORCH_W){toggleLight();handClick=1}else{SFX.pick('cloth');open_('map')}}
+let handClick=0,heldShown='';
+function heldTick(){if(P.w>=TORCH_W&&!hasW(P.w))P.w=6;if(P.light&&P.w!==TORCH_W)P.light=false;
+const k=P.w+':'+!!P.light;if(k!==heldShown){heldShown=k;document.querySelector('#top [data-m=map]').classList.toggle('on',P.w===MAP_W);document.querySelector('#tb [data-a=hit]').classList.toggle('lit',P.w===TORCH_W&&!!P.light)}}
+/* фонарь в правой руке */
+MODELS[7]=()=>{const strong=torchKind()==='torch2',body=C(strong?0x4a5438:0x5b6066),dark=C(0x222528),lit=!!P.light&&P.charge>0;
+const press=Math.sin(Math.min(1,handClick)*3.14159);handClick=Math.max(0,handClick-.09);
+grip([0,0,.005],[0,0,-1],[1,.12,0],1,[.2,-.24,.34],.024);
+rod(0,0,-.005,.047,.17,body,12);for(let i=0;i<6;i++)rod(0,0,-.04+i*.014,.051,.006,dark,7);
+rod(0,0,.088,.054,.022,dark,12);rod(0,0,-.1,.06,.03,body,12);rod(0,0,-.135,strong?.088:.074,.052,dark,12);rod(0,0,-.162,strong?.094:.08,.012,COL.steel,14);
+wb(0,.029-press*.004,-.062,.018,.012,.028,lit?C(0x58e070):C(0xb02a20),7);
+if(strong)for(let i=0;i<3;i++)rod(0,0,-.118-i*.012,.092,.004,C(0xc8a040),10);
+const d=strong?.074:.06;box(0,0,-.1695,d,d,.004,lit?[1,.96,.8]:[.42,.47,.52],0,0,lit?1:0,0,10);
+if(!lit)box(.012,.014,-.172,.012,.012,.002,[.8,.85,.9],0,0,.15,0,10);else{box(0,0,-.173,d*.55,d*.55,.003,[1,1,.95],0,0,1,3)}};
+/* бумажная карта в двух руках: нарисована настоящая местность */
+let paperCache=null;
+const hexC=s=>C(parseInt(s.slice(1),16));
+function paperData(){if(paperCache&&paperCache.h===houses)return paperCache;
+const W_=.3,H_=.36,cx=(MAPB.x0+MAPB.x1)/2,cz=(MAPB.z0+MAPB.z1)/2,k=Math.min((W_-.028)/(MAPB.x1-MAPB.x0),(H_-.034)/(MAPB.z1-MAPB.z0)),list=[];
+const U_=x=>(x-cx)*k,V_=z=>-(z-cz)*k,rect=(x0,z0,x1,z1,col,layer)=>list.push([(U_(x0)+U_(x1))/2,(V_(z0)+V_(z1))/2,Math.max(.0016,(x1-x0)*k),Math.max(.0016,(z1-z0)*k),col,layer]);
+rect(-SIZE,-SIZE,SIZE,SIZE,C(0xc4cabc),0);rect(-BASEW,ZMIN,BASEW,-SIZE,C(0xc4cabc),0);
+rect(BASE.x0,BASE.z0,BASE.x1,BASE.z1,C(0x9aa47e),1);
+for(const r of ROADS){rect(r-3.5,-SIZE,r+3.5,SIZE,C(0x6e747a),2);rect(-SIZE,r-3,SIZE,r+3,C(0x6e747a),2)}rect(-3.5,-186,3.5,-SIZE,C(0x6e747a),2);
+for(const s of[BASE.x0,BASE.x1])rect(s-1,BASE.z0,s+1,BASE.z1,C(0x8a2a22),3);for(const s of[BASE.z0,BASE.z1])rect(BASE.x0,s-1,BASE.x1,s+1,C(0x8a2a22),3);
+for(const o of houses)rect(o[0],o[1],o[2],o[3],hexC(BCOL[o.type]||'#8a6a50'),4);
+return paperCache={h:houses,list,k,U_,V_,W_,H_}}
+MODELS[8]=k=>{const q=paperData(),W_=q.W_,H_=q.H_,Z=n=>.003+n*.0004,G_=.22;
+const put=(u,v,sx,sy,c,layer,glow=G_,me=0,pit=0)=>box(u,v,Z(layer),sx,sy,.0006,c,0,pit,glow,me,0);
+/* лист: тень по краю, бумага, сгибы */
+box(0,0,-.0015,W_+.006,H_+.006,.002,C(0x6e6248),0,0,.1,0,0);box(0,0,.0008,W_,H_,.003,C(0xd9cfae),0,0,G_,0,0);
+for(const d of q.list)put(d[0],d[1],d[2],d[3],d[4],d[5]);
+for(const u of[-W_/6,W_/6])put(u,0,.0016,H_,C(0xa2967a),5);put(0,0,W_,.0016,C(0xa2967a),5);
+/* постройки игрока, машины, метка */
+for(const b of builds)put(q.U_(b.x),q.V_(b.z),.007,.007,C(0xf0c030),6,.35);
+for(const v of cars)put(q.U_(v.x),q.V_(v.z),.0055,.0085,C(0x2a90d8),6,.35);
+if(P.mark){const u=q.U_(P.mark[0]),v=q.V_(P.mark[1]);put(u,v+.007,.002,.013,C(0x201800),7);put(u,v+.015,.013,.013,C(0xffd820),8,.55)}
+/* ты: красная точка с «носом» в сторону взгляда */
+{const u=q.U_(P.x),v=q.V_(P.z),du=-Math.sin(P.yaw),dv=Math.cos(P.yaw),beat=1+Math.sin(performance.now()/230)*.12;
+put(u,v,.017*beat,.017*beat,C(0xffffff),9,.5);put(u,v,.012*beat,.012*beat,C(0xe01820),10,.55);
+for(let i=1;i<=4;i++){const r=.006+i*.0045,s=.0085-i*.0013;put(u+du*r,v+dv*r,s,s,C(0xe01820),10,.55)}}
+/* стрелка на север */
+put(W_/2-.022,H_/2-.026,.03,.036,C(0x20262c),11,.1);box(W_/2-.022,H_/2-.026,Z(12)+.002,.018,.024,.003,C(0xff5a48),0,0,.5,4,0);
+/* пальцы держат лист за края; во время подбора левая рука занята */
+for(const s of[1,-1])grip([s*(W_/2-.004),-.085,0],[0,1,0],[s*.55,0,-1],s,[s*.3,-.3,.3],.009)};
+
 function drawUse(){const u=useAct,p=u.t/u.dur,k=u.k,show=ease(cl(p/.12))*(1-ease(cl((p-.9)/.1)));TF={m:rot(0,0,0),px:0,py:0,pz:0,ox:0,oy:.012-(1-show)*.35,oz:-.11};
 if(k==='can'||k==='soup'){const L=[-.085,-.17,-.4];hand(L[0]-.01,L[1],L[2],-1,[-.32,-.36,.05]);rod(L[0],L[1],L[2],.095,.11,C(0x9aa0a4),5,-1.5708);wb(L[0],L[1],L[2],.099,.07,.099,C(0x8c2418),7,2);wb(L[0],L[1]+.057,L[2],.084,.006,.084,p<.12?C(0xb9bec2):C(0x4a2a14),p<.12?14:8,2);if(p>.12)wb(L[0]+.04,L[1]+.075,L[2]-.02,.06,.004,.06,C(0xb9bec2),14,2,.9);
 const dip=[-.07,-.07,-.39],mouth=[.0,-.115,-.23];const R_=kf([[0,[.18,-.2,-.38]],[.2,dip],[.28,dip],[.38,mouth],[.44,mouth],[.52,dip],[.56,dip],[.64,mouth],[.68,mouth],[.74,dip],[.78,dip],[.86,mouth],[.9,mouth],[1,[.2,-.25,-.35]]],p);
