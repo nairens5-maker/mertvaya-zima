@@ -110,6 +110,15 @@ body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.dr
 #panel .grid.quickrow{grid-template-columns:repeat(4,1fr);max-width:340px}
 #panel .qpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:8px}#panel .qpick button{min-width:40px}#panel .qpick button.on{background:#7a3418;border-color:#ffd9a0}
 body.eating #tb,body.eating #zone,body.eating #slots,body.eating #stats,body.eating #info,body.eating #cross,body.eating #tag,body.eating #hint,body.eating #top button:not([data-m=pause]){display:none}
+.bi{display:block;pointer-events:none;flex:none}
+#tb button{display:flex;align-items:center;justify-content:center;color:#fff}
+#tb button .bi{width:58%;height:58%;filter:drop-shadow(0 1px 2px #000c)}
+#tb [data-a=hit] .bi{width:62%;height:62%}
+#top button{display:flex;align-items:center;justify-content:center;color:#fff}#top button[hidden]{display:none}
+#top button .bi{width:25px;height:25px}
+#layoutEdit .pb .bi{width:56%;height:56%}
+#iconHelp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px 10px;text-align:left;font-size:13px;margin:0 0 10px}
+.mob #iconHelp{display:grid}#iconHelp span{display:flex;align-items:center;gap:7px;line-height:1.2}#iconHelp .bi{width:22px;height:22px}
 </style>
 <script>addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#8e0f12;color:#fff;padding:8px;font:13px sans-serif';d.textContent='Ошибка: '+e.message+' (строка '+e.lineno+')';document.body.appendChild(d)});</script>
 <div id="app">
@@ -127,9 +136,10 @@ body.eating #tb,body.eating #zone,body.eating #slots,body.eating #stats,body.eat
 <p>Россия, после катастрофы. Посёлок занесло снегом, а по улицам бродят заражённые. Ешь, пей, грейся, мастери оружие и переживи как можно больше ночей.</p>
 <p id="saveInfo" hidden></p>
 <button class="go" id="cont" hidden>Продолжить</button> <button class="go" id="start">Начать выживать</button> <button id="gfxBtn">Настройки графики</button> <button id="ctrlBtn">Управление</button>
-<p class="touchtext"><b>Управление:</b> веди пальцем в левой нижней части экрана, чтобы идти. Веди по остальному экрану, чтобы смотреть. «УДАР» можно держать и одновременно тянуть пальцем для прицеливания. «Бег», «Присесть» и «Лечь» включаются и выключаются касанием. Двери открываются и закрываются кнопкой действия. Удобнее играть, повернув телефон горизонтально.</p>
+<p class="touchtext"><b>Управление:</b> веди пальцем в левой нижней части экрана, чтобы идти. Веди по остальному экрану, чтобы смотреть. Кнопку удара можно держать и одновременно тянуть пальцем для прицеливания. «Бег», «Присесть» и «Лечь» включаются и выключаются касанием. Двери открываются и закрываются кнопкой действия. Удобнее играть, повернув телефон горизонтально.</p>
 <p class="desk"><b>Компьютер:</b> WASD — ходьба, Shift — бег, пробел — прыжок, Z — присесть, X — лечь, мышь — обзор (если курсор не захватился, веди с зажатой кнопкой), клик — удар или выстрел, E — взять, открыть дверь или сесть в машину, M — карта (если она найдена), R — зарядить, 1–6 — оружие, C — крафт, I — рюкзак, Esc или P — пауза.</p>
-<p><b>Укусы:</b> заражённые кусают в шею, руку и ногу, прыгают и наваливаются на лежачего. Если один вцепился и грызёт, быстро жми «УДАР» (на компьютере кнопку мыши), чтобы вырваться.</p>
+<p class="touchtext"><b>Значки на кнопках:</b></p><div id="iconHelp" class="touchtext"></div>
+<p><b>Укусы:</b> заражённые кусают в шею, руку и ногу, прыгают и наваливаются на лежачего. Если один вцепился и грызёт, быстро жми красную кнопку удара (на компьютере кнопку мыши), чтобы вырваться.</p>
 <p><b>Быстрые ячейки:</b> четыре ячейки на экране (на компьютере клавиши 1–4). Нажми на оружие, чтобы взять его, нажми ещё раз, чтобы убрать и остаться с кулаками. Еду, воду, бинты и топливо клади в ячейки из рюкзака. Пустая ячейка открывает рюкзак.
 <p><b>Прицел:</b> с ПМ, обрезом или АК-74 появляется кнопка «Прицел» (на компьютере правая кнопка мыши или клавиша V). В прицеле пули летят заметно точнее, а ходишь ты медленнее.</p>
 <p><b>Свет и шум:</b> найди фонарик и батарейки: появится кнопка «Свет» (на компьютере клавиша L). Выстрелы слышно далеко, и заражённые идут на звук. С глушителем их приходит гораздо меньше.</p>
@@ -1320,7 +1330,7 @@ const driving=()=>P&&P.car!=null?cars[P.car]:null;
 function nearCar(range=1.25){let best=null,bd=range;for(const v of cars){const d=carDist(v,P.x,P.z);if(d>=bd)continue;const[s,f]=carL(v,P.x,P.z),T=VT[v.t],q=carW(v,Math.max(-T.wid/2,Math.min(T.wid/2,s))*1.08,Math.max(-T.len/2,Math.min(T.len/2,f)));carSkip=v;const seen=los(P.x,1.1,P.z,q[0],1,q[1],2);carSkip=null;if(seen){best=v;bd=d}}return best}
 function focusCar(){const v=nearCar();if(!v||P.h>.6)return null;const dx=v.x-P.x,dz=v.z-P.z,l=Math.hypot(dx,dz)||1;return(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/l>.35?v:null}
 function seat(v){const[x,z]=carW(v,-.4,-.12);P.x=x;P.z=z;P.y=0;P.vy=0;P.eh=v.t==='jeep'?1.62:1.46}
-function driveUI(){const on=!!driving();document.body.classList.toggle('driving',on);const h=document.querySelector('[data-a=hit]'),j=document.querySelector('[data-a=jump]');h.textContent=on?'ГУДОК':'УДАР';j.textContent=on?'Тормоз':'Прыжок';$('carHud').hidden=!on}
+function driveUI(){const on=!!driving();document.body.classList.toggle('driving',on);const h=document.querySelector('[data-a=hit]'),j=document.querySelector('[data-a=jump]');hitIcon();$('carHud').hidden=!on}
 function enterCar(v){if(useAct)return;P.car=cars.indexOf(v);P.stance=0;stanceButtons();sprintOn=false;sprintB.classList.remove('on');act=null;reloadT=0;firing=false;P.yaw=v.yaw;P.pit=-.12;v.speed=0;seat(v);driveUI();SFX.carDoor();if(v.hp>0&&v.fuel>0){SFX.ignite();say(VT[v.t].name+': джойстик вперёд — газ, назад — задний ход')}else say(v.hp<=0?'Двигатель разбит: почини машину в крафте':'Бак пуст: нужна канистра')}
 function exitCar(force){const v=driving();if(!v)return;if(!force&&Math.abs(v.speed)>3){brakeT=1.2;say('Притормаживаю: нажми «Выйти» ещё раз');return}
 const T=VT[v.t],w=T.wid/2+.55,l=T.len/2+.55;for(const[s,f]of[[-w,-.2],[w,-.2],[-w,1],[w,1],[-w,-1.4],[w,-1.4],[0,-l],[0,l],[-w-.6,0],[w+.6,0]]){const[x,z]=carW(v,s,f);if(blocked(x,z,.36))continue;P.x=x;P.z=z;P.car=null;P.eh=EYE[0];v.speed=0;driveUI();SFX.carDoor();return}say('Дверь не открыть: отъедь от стены')}
@@ -1619,7 +1629,7 @@ const minus=mk('Меньше',()=>grow(-.1)),plus=mk('Больше',()=>grow(.1)
 el('div','sub',side==='l'?'Это расположение для горизонтального экрана':'Это расположение для вертикального экрана',bar);
 const nodes_={};
 const place_=id=>{const q=ctlLayout(id),n=nodes_[id];n.style.left=q.x-q.size/2+'px';n.style.top=q.y-q.size/2+'px';n.style.width=n.style.height=q.size+'px'};
-for(const id of['joy',...Object.keys(BTNS)]){const n=el('div','pb'+(id==='joy'?' joy':'')+(edSel===id?' on':''),label(id),o);n.dataset.id=id;nodes_[id]=n;place_(id);let drag_=null;
+for(const id of['joy',...Object.keys(BTNS)]){const n=el('div','pb'+(id==='joy'?' joy':'')+(edSel===id?' on':''),id==='joy'?label(id):editorIcon(id),o);n.setAttribute('aria-label',label(id));n.dataset.id=id;nodes_[id]=n;place_(id);let drag_=null;
 n.onpointerdown=e=>{e.preventDefault();edSel=id;for(const k in nodes_)nodes_[k].classList.toggle('on',k===id);say_();const q=ctlLayout(id);drag_={id:e.pointerId,dx:q.x-e.clientX,dy:q.y-e.clientY,sx:e.clientX,sy:e.clientY,moved:false};try{n.setPointerCapture(e.pointerId)}catch(_){}};
 n.onpointermove=e=>{if(!drag_||e.pointerId!==drag_.id)return;if(!drag_.moved&&Math.hypot(e.clientX-drag_.sx,e.clientY-drag_.sy)<5)return;drag_.moved=true;const s=ctlLayout(id).size/2,c=CT.pos[side][id]||(CT.pos[side][id]={});c.x=Math.max(s+2,Math.min(W-s-2,e.clientX+drag_.dx))/W;c.y=Math.max(s+2,Math.min(H-s-2,e.clientY+drag_.dy))/H;place_(id)};
 n.onpointerup=n.onpointercancel=()=>{drag_=null;saveCT()}}
@@ -2148,7 +2158,7 @@ if(P.hp<=0)return;
 if(k==='grab'&&!grab&&P.car==null){grab={e,t:0,next:.75,bites:0,hits:0,need:4,tap:0};useAct=null;pickAnim=null;aimWant=false;reloadT=0;act=null;firing=false;SFX.zombie(e.type,spatial(e.x,e.z),'attack');grabSay()}
 else say(BITES[k].say||'Укус!')}
 
-function grabSay(){say(`ВЦЕПИЛСЯ! Жми «УДАР», чтобы вырваться: ${grab.hits}/${grab.need}`)}
+function grabSay(){say(`ВЦЕПИЛСЯ! Жми красную кнопку, чтобы вырваться: ${grab.hits}/${grab.need}`)}
 function grabEnd(free){const g=grab;if(!g)return;grab=null;grabCd=15;const e=g.e;e.att=0;e.bk=null;e.atk=free?1.8:1.3;e.stun=free?1.2:.7;e.flinch=1;
 const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;move(e,dx/d*(free?1.1:.6),dz/d*(free?1.1:.6),.3);
 if(free){say('Вырвался!');SFX.thud({vol:.6,pan:0});shake=.25}else say('Вырвал кусок и отпрянул!')}
@@ -2195,6 +2205,60 @@ Object.assign(SFX,{bite(k=1){
 /* щелчок зубов, хруст и мокрое чавканье */
 click(rr(1500,2200),.4*k);click(rr(700,1000),.35*k,.025);tn({v:.3*k,t:.09,f:150,f2:55});nz({v:.42*k,t:.12,f:1500,f2:300,d:.02});
 for(let i=0;i<3;i++)nz({v:.2*k,t:.07,f:rr(600,1900),type:'bandpass',q:4,d:.07+i*rr(.05,.09)})}});
+
+/* ---------- значки на кнопках вместо надписей ---------- */
+const sv=(d,w=2)=>`<svg class="bi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const fl_='fill="currentColor" stroke="none"';
+const BIC={
+/* удар: вид оружия в руках */
+fist:sv(`<g ${fl_}><rect x="3" y="4.500" width="4.200" height="8" rx="2.100"/><rect x="7.800" y="3.500" width="4.200" height="9" rx="2.100"/><rect x="12.600" y="3.500" width="4.200" height="9" rx="2.100"/><rect x="17.400" y="4.800" width="3.900" height="8" rx="1.900"/><path d="M3 13.600h9.500c2 0 2 3.200 0 3.200H9.500v.9h5.800c1 0 1.200-.6 1.200-1.500v-2.600h4.8c0 3.500-1.300 5.400-3.300 6.400V23H7v-3c-2.300-1.200-4-3.400-4-6.4z"/></g>`),
+knife:sv(`<path ${fl_} d="M21.500 2.500C14 4 9.500 9 8 13l3 3c3-2 9-6 10.500-13.500z"/><path d="M6 12.500l5.500 5.500M7.500 16.500L3 21" stroke-width="2.600"/>`),
+axe:sv(`<path d="M4 21L16 7" stroke-width="2.600"/><path ${fl_} d="M11.500 5.500L16 2c4 1 6.500 4 6 9l-4.500 1.500c0-3-2.500-6-6-7z"/>`),
+machete:sv(`<path ${fl_} d="M8.500 13L18 3c3 0 4 2.500 3 5l-10 8z"/><path d="M7 13l4 4M8 16l-5 5" stroke-width="2.600"/>`),
+pistol:sv(`<path ${fl_} d="M2 5h1.500l.5-1h1.500l.3 1H20V4h1.500v1H22v5.500h-1.5l-.5 1.500h-6.5c0 3-1.500 4-4 4H9l-1.800 6H2l2-8.5-1.500-3H2zM10 12v2.500c1.200 0 2-.7 2-2.500z"/>`),
+shotgun:sv(`<g transform="rotate(-30 12 12)"><path ${fl_} d="M0 8.500h14v2.300H0zM0 11.500h12.500v2H0zM13.500 8.500H17l7 3.500v5.500h-3.500L16 13.500h-2.500z"/><path d="M13.500 14c0 3 3.500 3 3.800.3" stroke-width="1.500"/></g>`),
+rifle:sv(`<path ${fl_} d="M1 9.500h4V8h1.500v1.500H17V13h-4.500l-.3 1H9.500l.5-1H8v-1H1zM17 9.500h6V16l-4-1.500L17 13z"/><path ${fl_} d="M9.500 13.500h3.200c0 3 .8 4.500 2.300 6l-2.700 2c-2-2-3-4.500-2.800-8z"/>`),
+/* движения */
+run:sv(`<circle ${fl_} cx="15" cy="4" r="2.300"/><path d="M13.500 8L10 14.500M13.500 8l-4-.5L6.500 10M13.500 8.500l2.500 3.500h3.500M10 14.500l4 2.500-1 5M10 14.500L7.500 18H3"/>`,2.200),
+jump:sv(`<circle ${fl_} cx="12" cy="4.500" r="2.300"/><path d="M12 8v6M12 9L6.500 4.500M12 9l5.500-4.500M12 14l-4 2 1.500 3M12 14l4 2-1.500 3"/><path d="M4 22.500h16" stroke-width="1.500"/>`,2.200),
+crouch:sv(`<circle ${fl_} cx="14.500" cy="6.500" r="2.300"/><path d="M12.500 10L8.500 15.500l7-.5-2 6H17M12.500 10.500l2.500 3 4-.5M8.500 15.500L7 21H4"/><path d="M3 23h18" stroke-width="1.200"/><path d="M4 3v8M1.500 8.500L4 11l2.500-2.500" stroke-width="1.800"/>`,2.200),
+prone:sv(`<circle ${fl_} cx="19" cy="12" r="2.300"/><path d="M15.500 14.500L9 16.500l-7 .5M15.500 14.500l1 4.500H21M9 16.500L6 19H2.500"/><path d="M2 22h20" stroke-width="1.400"/>`,2.200),
+/* прочие действия */
+reload:sv(`<path d="M20 10a8.500 8.500 0 00-15.500-2.500M4 14a8.500 8.500 0 0015.500 2.500"/><path d="M4 2.500v5.200h5.200M20 21.500v-5.200h-5.200"/><path ${fl_} d="M10 10.500c0-2 1-3.300 2-4 1 .7 2 2 2 4v6h-4z"/>`),
+light:sv(`<g transform="rotate(45 12 12)"><path d="M7.500 8.500h9L14.500 13v9.500h-5V13z"/><path ${fl_} d="M7.500 8.500h9L14.800 12.300H9.200z"/><path d="M12 15.500v2.500" stroke-width="2"/><path d="M12 4.500V.8M7 5.200L5 2.400M17 5.200l2-2.800"/></g>`,1.800),
+aim:sv(`<circle cx="12" cy="12" r="8"/><path d="M12 1.500V8M12 16v6.500M1.500 12H8M16 12h6.500"/><circle ${fl_} cx="12" cy="12" r="1.400"/>`),
+hand:sv(`<path d="M8 12V5a1.600 1.600 0 013.200 0v6V3.500a1.600 1.600 0 013.200 0V11V5a1.600 1.600 0 013.2 0v7V9a1.500 1.500 0 013 0v6c0 4.500-3 7.500-7 7.500-3.500 0-5-1.500-7-4.500l-3-4.500a1.700 1.700 0 012.700-2L8 14.500"/>`,1.800),
+snow:sv(`<path d="M12 2v20M3.300 7l17.4 10M20.700 7L3.300 17M9 3.500l3 2.5 3-2.500M9 20.500l3-2.500 3 2.500M3 10.500L6.8 9 6.300 5M21 13.500L17.200 15l.5 4M3 13.500L6.8 15l-.5 4M21 10.500L17.2 9l.5-4"/>`,1.600),
+dooropen:sv(`<path d="M4 22V3h11v19M2 22h20"/><path ${fl_} d="M15 3l-7 3v17.500l7-1.5z"/><path d="M18 12h4M20 10l2 2-2 2"/>`,1.800),
+doorclose:sv(`<path d="M7 22V3h12v19M3 22h19"/><circle ${fl_} cx="15.500" cy="12.500" r="1.500"/>`),
+chest:sv(`<path d="M3 10V8a4 4 0 014-4h10a4 4 0 014 4v2M3 10h18v10H3z"/><path ${fl_} d="M10 8.500h4v5h-4z"/>`),
+bench:sv(`<path d="M2 12h20M5 12v10M19 12v10M5 18h14"/><path ${fl_} d="M7 3h7l2 3-1.500 1.500L13 6.500H7z"/><path d="M10 6.500V11"/>`),
+wheel:sv(`<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="2.500"/><path d="M2.800 10.500c3 0 5 .5 6.700 1.200M21.200 10.500c-3 0-5 .5-6.700 1.200M12 14.500V21.500"/>`),
+exit:sv(`<path d="M11 3H4v18h7M10 12h11M17 7.500l4.500 4.5-4.5 4.500"/>`,2.300),
+fuel:sv(`<path d="M4 7h11l5 4v11H4zM7 7V3h6v4"/><path d="M8 11.500l8 7M16 11.500l-8 7" stroke-width="1.600"/><path d="M17 3h4v4"/>`,1.900),
+horn:sv(`<path ${fl_} d="M3 9h4l8-5v16l-8-5H3z"/><path d="M18 8.500q2.500 3.500 0 7M20.500 6q4 6 0 12"/>`,1.800),
+brake:sv(`<circle cx="12" cy="12" r="6.500"/><path d="M12 8.500V13" stroke-width="2.400"/><circle ${fl_} cx="12" cy="15.800" r="1.200"/><path d="M4.500 5.500a10.500 10.500 0 000 13M19.500 5.500a10.500 10.500 0 010 13"/>`,1.800),
+/* верхние кнопки */
+craft:sv(`<path d="M4 21l9.500-9.500" stroke-width="3"/><path ${fl_} d="M9.500 6.500L13 3c3-1 5 0 6.500 2l-1 1 3.500 3.500-3.500 3.500-3.500-3.500-1.500 1.500z"/>`),
+bag:sv(`<path d="M8 6V5a4 4 0 018 0v1M5 11a5 5 0 015-5h4a5 5 0 015 5v11H5zM8 22v-7h8v7M8 11h8"/><path d="M5 13H3v6h2M19 13h2v6h-2"/>`,1.800),
+map:sv(`<path d="M3 5.500L9 3l6 2.500L21 3v15.500L15 21l-6-2.500L3 21zM9 3v15.500M15 5.500V21"/>`,1.800),
+pause:sv(`<path ${fl_} d="M7 4h3.500v16H7zM13.500 4H17v16h-3.500z"/>`)};
+const HIT_ICON=['knife','axe','pistol','shotgun','machete','rifle','fist'];
+/* ставит значок на кнопку; название остаётся для чтения с экрана и в настройках */
+function setIcon(b,ic,name){if(!b||b.dataset.ic===ic&&b.dataset.nm===name)return;b.dataset.ic=ic;b.dataset.nm=name;b.innerHTML=BIC[ic];b.setAttribute('aria-label',name);b.title=name}
+const tbB=id=>document.querySelector('#tb [data-a='+id+']');
+function hitIcon(){if(P&&P.car!=null){setIcon(tbB('hit'),'horn','Гудок');setIcon(tbB('jump'),'brake','Тормоз')}else{const w=P?P.w:6;setIcon(tbB('hit'),HIT_ICON[w]||'fist',w===6?'Удар':AMMO[w]?'Огонь':'Удар');setIcon(tbB('jump'),'jump','Прыжок')}}
+function useIcon(t){const c={'Заправить':'fuel','Выйти':'exit','За руль':'wheel'};let ic='hand',nm='Взять';
+if(t.car){ic=c[t.car]||'hand';nm=t.car}else if(t.snow){if(!(P.h>.6)){ic='snow';nm='Снег'}}else if(t.build){const box=t.build.t==='box';ic=box?'chest':'bench';nm=box?'Склад':'Верстак'}else if(t.door){ic=t.door.open?'doorclose':'dooropen';nm=t.door.open?'Закрыть':'Открыть'}
+setIcon(tbB('use'),ic,nm)}
+const FIXED_ICONS={sprint:['run','Бег'],reload:['reload','Перезарядить'],crouch:['crouch','Присесть'],prone:['prone','Лечь'],light:['light','Свет'],aim:['aim','Прицел']};
+for(const id in FIXED_ICONS)setIcon(tbB(id),...FIXED_ICONS[id]);
+setIcon(tbB('use'),'hand','Взять');setIcon(tbB('jump'),'jump','Прыжок');setIcon(tbB('hit'),'fist','Удар');
+for(const[id,nm]of[['craft','Крафт'],['bag','Рюкзак'],['map','Карта'],['pause','Пауза']])setIcon(document.querySelector('#top [data-m='+id+']'),id,nm);
+const editorIcon=id=>BIC[{hit:'fist',jump:'jump',use:'hand'}[id]||(FIXED_ICONS[id]||[])[0]]||'';
+/* памятка в справке: какой значок что значит */
+const LEGEND=[['fist','удар (с оружием значок меняется на него)'],['jump','прыжок'],['run','бег'],['crouch','присесть'],['prone','лечь'],['hand','взять'],['snow','набрать снега'],['dooropen','открыть дверь'],['doorclose','закрыть дверь'],['chest','склад'],['bench','верстак'],['reload','перезарядить'],['aim','прицел'],['light','фонарь'],['wheel','сесть за руль'],['exit','выйти из машины'],['fuel','заправить'],['horn','гудок'],['brake','тормоз'],['craft','крафт'],['bag','рюкзак'],['map','карта'],['pause','пауза']];
+{const box=document.getElementById('iconHelp');if(box)box.innerHTML=LEGEND.map(([k,n])=>`<span>${BIC[k]}${n}</span>`).join('')}
 
 function rot(yaw,pit,roll){const a=Math.cos(yaw),b=Math.sin(yaw),e=Math.cos(pit),f=Math.sin(pit),c=Math.cos(roll),d=Math.sin(roll),A=[a,0,-b,b*f,e,a*f,b*e,-f,a*e];
 return[A[0]*c+A[3]*d,A[1]*c+A[4]*d,A[2]*c+A[5]*d,-A[0]*d+A[3]*c,-A[1]*d+A[4]*c,-A[2]*d+A[5]*c,A[6],A[7],A[8]]}
@@ -2369,10 +2433,10 @@ $('stats').innerHTML=bar('Здоровье',P.hp,'#c0262b')+bar('Сытость'
 const hr=((time*24+0)|0),W=P.w;
 $('info').innerHTML=`День ${day} · ${String(hr).padStart(2,'0')}:00${night()>.5?' · НОЧЬ':''}<br>Убито: ${kills}<br>${AMMO[W]?`<b>${P.mag[W]} / ${inv[AMMO[W]]}</b><br>`:''}${lightInfo()}Рюкзак ${usedSlots()} / ${capacity()}`;
 const t=target();let s=t.snow||t.item||t.car==='Выйти'?'':(mob?'':'['+keyName(keyOf('use'))+'] ')+t.label;carHud();
-const ub=document.querySelector('[data-a=use]');ub.textContent=t.car?t.car:t.snow?(P.h>.6?'Взять':'Снег'):t.build?(t.build.t==='box'?'Склад':'Верстак'):t.door?(t.door.open?'Закрыть':'Открыть'):'Взять';ub.classList.toggle('ready',!t.snow);if(t.snow&&nodes.some(n=>n.t==='tree'&&n.hp>0&&front(n,2.4)))s='Ударь дерево, чтобы добыть дрова';$('hint').textContent=s}
+const ub=document.querySelector('[data-a=use]');useIcon(t);hitIcon();ub.classList.toggle('ready',!t.snow);if(t.snow&&nodes.some(n=>n.t==='tree'&&n.hp>0&&front(n,2.4)))s='Ударь дерево, чтобы добыть дрова';$('hint').textContent=s}
 reset();applyControls();let last=0,frames=0,fpsT=0;
 function tagUpdate(){const el=$('tag'),d=run&&!paused&&!useAct?focusItem():null;if(!d||!VPm){el.hidden=true;return}const y=floorAt(d.x,d.z)+levelY(d.lv||0)+d.y+.42,m=VPm,cx=m[0]*d.x+m[4]*y+m[8]*d.z+m[12],cy_=m[1]*d.x+m[5]*y+m[9]*d.z+m[13],cw=m[3]*d.x+m[7]*y+m[11]*d.z+m[15];if(cw<.05){el.hidden=true;return}
-const W=cv.clientWidth,H=cv.clientHeight;el.hidden=false;el.style.left=Math.max(80,Math.min(W-80,(cx/cw*.5+.5)*W))+'px';el.style.top=Math.max(110,Math.min(H*(H>W?.62:.72),(.5-cy_/cw*.5)*H))+'px';const txt=itemName(d)+'|'+(mob?'кнопка «Взять»':'клавиша '+keyName(keyOf('use')));if(el.dataset.t!==txt){el.dataset.t=txt;el.innerHTML=itemName(d)+'<small>'+(mob?'кнопка «Взять»':'клавиша '+keyName(keyOf('use')))+'</small>'}}
+const W=cv.clientWidth,H=cv.clientHeight;el.hidden=false;el.style.left=Math.max(80,Math.min(W-80,(cx/cw*.5+.5)*W))+'px';el.style.top=Math.max(110,Math.min(H*(H>W?.62:.72),(.5-cy_/cw*.5)*H))+'px';const txt=itemName(d)+'|'+(mob?'кнопка с ладонью':'клавиша '+keyName(keyOf('use')));if(el.dataset.t!==txt){el.dataset.t=txt;el.innerHTML=itemName(d)+'<small>'+(mob?'кнопка с ладонью':'клавиша '+keyName(keyOf('use')))+'</small>'}}
 function loop(ms){frames++;if(ms-fpsT>500){$('fps').textContent=G.fps?Math.round(frames*1000/(ms-fpsT))+' FPS':'';frames=0;fpsT=ms}const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(run&&!paused){update(dt);hudT-=dt;if(hudT<=0){hudT=.1;hud();quickRefresh()}}render(ms/1000);$('slots').classList.toggle('busy',!!(useAct||reloadT>0));tagUpdate();if(!run||paused)SFX.engine(0);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
