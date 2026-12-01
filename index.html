@@ -160,7 +160,7 @@ function touchMode(){if(mob)return;mob=true;$('app').classList.add('mob')}
 if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches)touchMode();
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!mob){touchMode();if(typeof P!=='undefined'&&P)slots()}},true);
 /* ---------- настройки графики ---------- */
-const PRESETS={low:{res:.55,shadows:0,detail:0,dist:35,snow:80},mid:{res:.7,shadows:1024,detail:1,dist:50,snow:220},high:{res:.85,shadows:1024,detail:2,dist:65,snow:400},ultra:{res:1,shadows:2048,detail:2,dist:80,snow:600}};
+const PRESETS={low:{res:.55,shadows:0,detail:0,dist:50,snow:80},mid:{res:.7,shadows:1024,detail:1,dist:75,snow:220},high:{res:.85,shadows:1024,detail:2,dist:110,snow:400},ultra:{res:1,shadows:2048,detail:2,dist:150,snow:600}};
 const G=Object.assign({preset:'mid',bright:1,film:1,sens:1,fps:0,vol:1},PRESETS.mid);
 try{Object.assign(G,JSON.parse(localStorage.getItem('mz-gfx')||'{}'))}catch(e){}
 function saveG(){try{localStorage.setItem('mz-gfx',JSON.stringify(G))}catch(e){}}
@@ -1252,7 +1252,7 @@ opt('Качество','Готовые наборы','preset',[['low','Низк�
 opt('Разрешение','Чётче картинка, выше нагрузка','res',[[.55,'55%'],[.7,'70%'],[.85,'85%'],[1,'100%']]);
 opt('Тени','Сильно влияют на скорость','shadows',[[0,'Выкл'],[1024,'Обычные'],[2048,'Чёткие']]);
 opt('Текстуры','Дерево, снег, ржавчина, бетон','detail',[[0,'Выкл'],[1,'Простые'],[2,'Детальные']]);
-opt('Дальность видимости','','dist',[[35,'Близко'],[50,'Средне'],[65,'Далеко'],[80,'Макс']]);
+opt('Дальность прорисовки','Чем дальше, тем выше нагрузка на устройство','dist',[[35,'35 м'],[50,'50 м'],[75,'75 м'],[100,'100 м'],[125,'125 м'],[150,'150 м'],[180,'180 м'],[220,'220 м']]);
 opt('Снегопад','','snow',[[0,'Нет'],[80,'Слабый'],[220,'Средний'],[400,'Сильный'],[600,'Метель']]);
 opt('Яркость','','bright',[[.8,'Темнее'],[1,'Обычная'],[1.3,'Светлее'],[1.65,'Яркая']]);
 opt('Затемнение краёв','Киношный эффект','film',[[0,'Выкл'],[1,'Вкл']]);
