@@ -811,13 +811,13 @@ for(const d of h.doors){const v=Math.hypot(d.out[0]-(a?T.x:e.x),d.out[1]-(a?T.z:
 const from=a?best.in:best.out,to=a?best.out:best.in,ax=to[0]-from[0],az=to[1]-from[1],l=Math.hypot(ax,az),side=Math.abs((e.x-from[0])*az-(e.z-from[1])*ax)/l,along=((e.x-from[0])*ax+(e.z-from[1])*az)/l;
 return side<.45&&along>-.5?to:from}
 /* ---------- состояние ---------- */
-let P,inv,en,gibs,drops,blood,decals,fires,flakes,time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
+let P,inv,en,gibs,drops,blood,decals,wallDecals,fires,flakes,time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
 const WN=['Нож','Топор','ПМ','Обрез','Мачете','АК-74','Кулаки'],ORDER=[6,0,4,1,2,3,5],AMMO={2:'a9',3:'shot',5:'a545'},MAGMAX={2:8,3:2,5:30},melee=w=>!AMMO[w];
 let corpses=[],shells=[],rec=0,equip=0,lastW=0,reloadT=0,reloadDur=1.4,act=null,useAct=null,pickAnim=null,combo=0,comboT=0,runK=0,moveK=0,runBlock=0,landK=0,breathT=0,heartT=0,crackT=0,lootT=18,HL=0,NOHAND=false;
 function reset(seed){biteReset();worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,fl:0,lv:0,h:0,stance:0,eh:1.65,car:null,mark:null,hasMap:false,pack:null,sil:{},charge:60,light:false,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
 inv={wood:0,metal:0,cloth:0,can:0,bread:0,dirty:0,clean:0,bandage:0,a9:0,shot:0,a545:0,nails:0,tape:0,powder:0,alcohol:0,medkit:0,soup:0,fuel:0,bottle:1};
 corpses=[];shells=[];rec=0;reloadT=0;equip=0;lastW=6;act=null;useAct=null;pickAnim=null;runK=0;moveK=0;lootT=18;aimWant=false;aimK=0;
-en=[];gibs=[];blood=[];decals=[];fires=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
+en=[];gibs=[];blood=[];decals=[];wallDecals=[];fires=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
 time=.3;day=1;kills=0;spawnT=20;spawnItems();for(let i=0;i<3;i++)spawn(32,50,i?undefined:'walker')}
 function say(t){$('msg').textContent=t;msgT=3.5}
 /* ---------- заражённые: виды ---------- */
@@ -878,7 +878,8 @@ function spheres(J,n,m,W){if(n==='head')return[[J.head,.23*m]];if(n==='body')ret
 const i=n.endsWith('R')?1:0;if(n.startsWith('arm'))return[[mid(J.sh[i],J.el[i],.6),.13*m],[J.el[i],.14*m],[mid(J.el[i],J.ha[i],.7),.14*m]];return[[mid(J.hip[i],J.kn[i],.55),.17*m],[J.kn[i],.16*m],[mid(J.kn[i],J.an[i],.65),.16*m]]}
 function wpos(e,q,J){J=J||pose(e);if(q.n==='head')return J.head;if(q.n==='body')return J.chest;const i=q.n.endsWith('R')?1:0;return q.n.startsWith('arm')?J.el[i]:J.kn[i]}
 function bleed(x,y,z,n,sp=3){if(!gore)return;for(let i=0;i<n&&blood.length<500;i++)blood.push({x,y,z,vx:R(-1,1)*sp,vy:R(0,1.4)*sp,vz:R(-1,1)*sp,s:R(.025,.07),t:R(1,2)})}
-function splat(x,z,s,y=0){if(!gore)return;s*=.6;const g=towerAt(x,z)?groundAt(x,y+.15,z)+.04:0;decals.push([x,g+.035+Math.random()*.012,z,s,.008,s*R(.35,.9),C(Math.random()<.5?0x3a0204:0x4c0506),R(0,3),0,.0]);if(decals.length>350)decals.shift()}
+function wallSplat(x,y,z,size){if(!gore||wallDecals.length>260)return;const lv=lvAt(x,z,y),dirs=[[1,0],[-1,0],[0,1],[0,-1]];for(const[dx,dz]of dirs){for(const dist of[.12,.22,.34,.46]){const tx=x+dx*dist,tz=z+dz*dist;if(!solidAt(tx,tz,.045,lv))continue;const px=x+dx*Math.max(.035,dist-.075),pz=z+dz*Math.max(.035,dist-.075),wide=size*R(.65,1.05),tall=size*R(.7,1.35),col=C(Math.random()<.5?0x3a0204:0x4c0506),yaw=dx?Math.PI/2:0;wallDecals.push([px,y+R(-.12,.12),pz,wide,tall,.009,col,yaw]);for(let k=0;k<2;k++)wallDecals.push([px+R(-.12,.12),y+R(-.22,.22),pz+R(-.12,.12),wide*R(.12,.28),tall*R(.18,.35),.01,col,yaw]);return}}}
+function splat(x,z,s,y=0){if(!gore)return;s*=.6;const g=towerAt(x,z)?groundAt(x,y+.15,z)+.04:0;decals.push([x,g+.035+Math.random()*.012,z,s,.008,s*R(.35,.9),C(Math.random()<.5?0x3a0204:0x4c0506),R(0,3),0,.0]);if(decals.length>350)decals.shift();wallSplat(x,y,z,s)}
 function gib(p,s,c,sp=4){if(gore&&gibs.length<120)gibs.push({x:p[0],y:p[1],z:p[2],s,c,vx:R(-1,1)*sp,vy:R(2,5),vz:R(-1,1)*sp,a:R(0,6),b:R(0,6),rest:0,t:40})}
 /* ---------- физика: тела с суставами и отлетающие части ---------- */
 const GRAV=12,RSTEP=1/60,RAD={pel:.17,waist:.15,neck:.12,fr:.14,head:.17,sh:.1,el:.075,ha:.05,hip:.12,kn:.095,an:.085,hc:.17,hu:.05,hr:.05,hf:.05};
@@ -1342,14 +1343,14 @@ if(d.hp>100)for(const o of[-.062,.062]){for(const y of[.75,1.55])part(len/2,y,o,
 const SAVE_KEY='mz-save';let saveT=10;
 const r2=v=>Math.round(v*100)/100;
 function saveData(){const items=Object.assign({},inv);if(useAct)items[useAct.k]++;
-return{v:1,w:2,quick:syncQuick(),qseen:P.qseen,fl:r2(P.fl),cars:cars.map(v=>[v.t,r2(v.x),r2(v.z),r2(v.yaw),r2(v.fuel),r2(v.hp),v.col]),car:P.car,mark:P.mark,hasMap:!!P.hasMap,ex:1,pack:P.pack,sil:P.sil,charge:r2(P.charge),light:!!P.light,seed:worldSeed,gear:P.gear,bag:syncBag(),builds:builds.map(b=>({t:b.t,x:r2(b.x),z:r2(b.z),yaw:r2(b.yaw),store:b.store})),gore,time,day,kills,inv:items,P:{x:r2(P.x),z:r2(P.z),yaw:r2(P.yaw),pit:r2(P.pit),hp:r2(P.hp),food:r2(P.food),water:r2(P.water),warm:r2(P.warm),st:r2(P.st),w:P.w,own:P.own,mag:P.mag,stance:P.stance},
+return{v:1,w:2,quick:syncQuick(),qseen:P.qseen,fl:r2(P.fl),cars:cars.map(v=>[v.t,r2(v.x),r2(v.z),r2(v.yaw),r2(v.fuel),r2(v.hp),v.col]),car:P.car,mark:P.mark,hasMap:!!P.hasMap,ex:1,pack:P.pack,sil:P.sil,charge:r2(P.charge),light:!!P.light,seed:worldSeed,gear:P.gear,bag:syncBag(),builds:builds.map(b=>({t:b.t,x:r2(b.x),z:r2(b.z),yaw:r2(b.yaw),store:b.store})),gore,wallDecals:wallDecals.slice(-180),time,day,kills,inv:items,P:{x:r2(P.x),z:r2(P.z),yaw:r2(P.yaw),pit:r2(P.pit),hp:r2(P.hp),food:r2(P.food),water:r2(P.water),warm:r2(P.warm),st:r2(P.st),w:P.w,own:P.own,mag:P.mag,stance:P.stance},
 drops:drops.map(d=>[d.t,r2(d.x),r2(d.z),r2(d.yaw),d.n,d.w===undefined?-1:d.w,d.mag||0,d.air?0:r2(d.y),d.sil||0,d.lv||0]),
 nodes:nodes.map((n,i)=>[i,r2(n.taken||0),r2(n.hp)]).filter(q=>q[1]>0||(nodes[q[0]].t==='tree'&&q[2]<3)),
 doors:doors.map(d=>(d.broken?2:d.open?1:0)+':'+Math.round(d.hp)),fires:fires.map(f=>[r2(f.x),r2(f.z),r2(f.t)])}}
 function saveGame(){if(!run||!P||P.hp<=0)return false;try{localStorage.setItem(SAVE_KEY,JSON.stringify(saveData()));return true}catch(e){return false}}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.v===1&&s.P&&s.inv&&Array.isArray(s.drops)?s:null}catch(e){return null}}
 function dropSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
-function loadGame(s){reset(s.seed);Object.assign(P,s.P,{y:0,vy:0,bob:0,eh:EYE[s.P.stance||0],stance:s.P.stance||0});Object.assign(inv,s.inv);time=s.time;day=s.day;kills=s.kills;gore=s.gore;lastW=P.w;
+function loadGame(s){reset(s.seed);Object.assign(P,s.P,{y:0,vy:0,bob:0,eh:EYE[s.P.stance||0],stance:s.P.stance||0});Object.assign(inv,s.inv);time=s.time;day=s.day;kills=s.kills;gore=s.gore;wallDecals=Array.isArray(s.wallDecals)?s.wallDecals:[];lastW=P.w;
 const freshMaps=drops.filter(d=>d.t==='map'),freshKit=drops.filter(d=>KIT_NEW.includes(d.t));
 /* в сохранении старой версии были ящики: добычу в мире раскладываем заново */
 const freshUp=drops.filter(d=>d.lv&&!freshKit.includes(d));const fresh=s.w===2;if(fresh){drops=[];for(const[t,x,z,yaw,n,w,mag,y,sil,lv]of s.drops)addItem(t,x,z,w<0?{yaw,n,y:y||0,lv:lv||0}:{yaw,n,w,mag,y:y||0,sil:sil||0,lv:lv||0})}
@@ -1896,7 +1897,7 @@ function drawZombie(e){const J=pose(e);drawTorso(e,J);for(let i=0;i<2;i++){drawA
 function drawWorld(t,ex,ez,sy,cy,range){
 const far=(x,z,r)=>{const dx=x-ex,dz=z-ez,d=dx*dx+dz*dz;return d>r*r||(!depthPass&&d>100&&(-sy*dx-cy*dz)<-6)};
 drawChunks(ex,ez,sy,cy,range);localTex=0;
-if(!depthPass){for(const d of decals)if(!far(d[0],d[2],40))box(d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],0,0,2,7)}
+if(!depthPass){for(const d of decals)if(!far(d[0],d[2],40))box(d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],0,0,2,7);for(const d of wallDecals)if(!far(d[0],d[2],40))box(d[0],d[1],d[2],d[3],d[4],d[5],d[6],d[7],0,0,2,7)}
 localTex=1;const R40=Math.min(range,45);
 for(const n of nodes){if(far(n.x,n.z,R40))continue;if(n.t==='crate'){const o=n.lid||0;box(n.x,.3,n.z,.8,.58,.7,C(0x8a6a3c),0,0,0,0,3);for(const s of[-.34,.34])box(n.x+s,.3,n.z,.07,.62,.74,C(0x3a2d20),0,0,0,0,5);if(o>.4)box(n.x,.56,n.z,.7,.06,.6,[.05,.035,.02],0,0,0,0,0);
 const a=-o*1.9;box(n.x,.63+Math.sin(-a)*.33,n.z-.35+Math.cos(a)*.35,.86,.08,.74,C(0x56642f),0,a,0,0,3);if(!n.taken){box(n.x,.68,n.z+.2,.16,.03,.1,C(0xc8a040),0,0,.35,0,10);box(n.x,.4,n.z+.36,.26,.2,.02,C(0xd8d0b0));box(n.x,.4,n.z+.373,.2,.035,.01,C(0x8a2018))}}
