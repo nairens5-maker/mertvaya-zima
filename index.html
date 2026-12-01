@@ -1318,10 +1318,10 @@ if(fresh&&s.hasMap===undefined)drops.push(...freshMaps);
 if(fresh&&s.car!=null&&cars[s.car]){P.car=s.car;P.y=0;seat(cars[s.car])}else{P.fl=s.fl||0;towerStep(P);if(blocked(P.x,P.z,.3,P.lv)){const t=towerAt(P.x,P.z);if(t){/* в старом сохранении здесь не было лестницы */const q=t.K.P(.75,.9);P.x=q[0];P.z=q[1];P.fl=P.lv=P.h=0}else{P.x=0;P.z=4}}}
 en=[];for(let i=0;i<3;i++)spawn(30,48);spawnT=20}
 /* ---------- транспорт ---------- */
-const VT={sedan:{name:'Легковушка',len:4,wid:1.7,max:17,acc:6.5,hp:100,roof:1.74},jeep:{name:'Военный внедорожник',len:3.9,wid:1.88,max:15,acc:6.2,hp:170,roof:1.9}};
+const VT={sedan:{name:'Легковушка',len:4,wid:1.7,max:17,acc:6.5,hp:100,roof:1.74},jeep:{name:'Военный внедорожник',len:3.9,wid:1.88,max:15,acc:6.2,hp:170,roof:1.9},uaz:{name:'УАЗ-469',len:3.9,wid:1.82,max:16,acc:6.8,hp:190,roof:2.02}};
 let cars=[],carSkip=null,brakeT=0;
 const newCar=(t,x,z,yaw,fuel,hp,col)=>({t,x,z,yaw,fuel,hp:hp===undefined?VT[t].hp:hp,col,speed:0,steer:0,hurt:0});
-function resetCars(){cars=[newCar('sedan',-1.9,-9,0,28,70,0x6e2a22),newCar('jeep',3,-209,3.14159,85,undefined,0x4d5440),newCar('sedan',74.4,22,0,12,45,0x3a5670),newCar('sedan',-69.8,-18,3.14159,18,60,0xb0a078)]}
+function resetCars(){cars=[newCar('sedan',-1.9,-9,0,28,70,0x6e2a22),newCar('jeep',3,-209,3.14159,85,undefined,0x4d5440),newCar('uaz',-5.8,-209,3.14159,100,undefined,0x667b4c),newCar('sedan',74.4,22,0,12,45,0x3a5670),newCar('sedan',-69.8,-18,3.14159,18,60,0xb0a078)]}
 /* точка машины: s вправо, f вперёд */
 const carW=(v,s,f)=>[v.x+s*Math.cos(v.yaw)-f*Math.sin(v.yaw),v.z-s*Math.sin(v.yaw)-f*Math.cos(v.yaw)];
 const carL=(v,x,z)=>{const dx=x-v.x,dz=z-v.z,c=Math.cos(v.yaw),n=Math.sin(v.yaw);return[dx*c-dz*n,-dx*n-dz*c]};
@@ -1365,7 +1365,7 @@ SFX.engine(alive?1:0,Math.abs(v.speed),Math.abs(thr));
 if(Math.abs(v.speed)>2)for(const e of en)if(Math.hypot(e.x-v.x,e.z-v.z)<(v.t==='jeep'?26:23))e.alert=1}
 function carHud(){const v=driving();if(!v)return;const T=VT[v.t];$('carHud').innerHTML=`<b>${Math.round(Math.abs(v.speed)*3.6)}</b> км/ч · Бензин <span class="${v.fuel<15?'no':''}">${Math.ceil(v.fuel)}%</span> · Машина <span class="${v.hp<T.hp*.3?'no':''}">${Math.ceil(v.hp/T.hp*100)}%</span>`}
 function drawCars(far,range){for(const v of cars){if(far(v.x,v.z,Math.min(range,60)))continue;drawCar(v)}}
-function drawCar(v){const T=VT[v.t],c=Math.cos(v.yaw),n=Math.sin(v.yaw),me=v===driving(),jeep=v.t==='jeep',W=T.wid,RF=T.roof,body_=C(v.col),dark=C(0x151718),trim=C(0x26292c),chrome=C(0xaab0b6),glass=C(0x1d262b);
+function drawCar(v){const T=VT[v.t],c=Math.cos(v.yaw),n=Math.sin(v.yaw),me=v===driving(),jeep=v.t==='jeep'||v.t==='uaz',uaz=v.t==='uaz',W=T.wid,RF=T.roof,body_=C(v.col),dark=C(0x151718),trim=C(0x26292c),chrome=C(0xaab0b6),glass=C(0x1d262b);
 const q=(s,y,f,sx,sy,sz,col,mt=5,mesh=0,pit=0,gl_=0,yw=0)=>box(v.x+s*c-f*n,y,v.z-s*n-f*c,sx,sy,sz,col,v.yaw+yw,pit,gl_,mesh,mt);
 const wheelF=T.len/2-.72;for(const s of[-1,1])for(const f of[-wheelF,wheelF]){const turnW=f>0?-v.steer*.35:0,d=jeep?.84:.72;q(s*(W/2-.06),d/2,f,d,.3,d,dark,7,2,1.5708,0,1.5708+turnW);q(s*(W/2+.095),d/2,f,d*.5,.03,d*.5,jeep?body_:chrome,5,2,1.5708,0,1.5708+turnW);q(s*(W/2+.115),d/2,f,d*.13,.03,d*.13,trim,5,2,1.5708,0,1.5708+turnW);
 q(s*(W/2-.03),d+.06,f,.14,.08,d+.2,body_)}
@@ -1381,7 +1381,13 @@ q(0,.72,-T.len/2-.11,.5,.12,.02,C(0xd8dcd0),7);
 /* стойки и крыша */
 for(const s of[-1,1]){const e=s*(W/2-.08),top=RF-.04;limb([...(([x,z])=>[x,1.04,z])(carW(v,e,.92))],[...(([x,z])=>[x,top,z])(carW(v,e*.94,jeep?.72:.52))],.075,body_,5);limb([...(([x,z])=>[x,1.02,z])(carW(v,e,-.4))],[...(([x,z])=>[x,top,z])(carW(v,e*.94,-.4))],.07,body_,5);limb([...(([x,z])=>[x,1.04,z])(carW(v,e,jeep?-1.75:-1.3))],[...(([x,z])=>[x,top,z])(carW(v,e*.94,jeep?-1.7:-.96))],.1,body_,5)}
 const rf=jeep?[-1.75,.76]:[-1,.56];q(0,RF,(rf[0]+rf[1])/2,W-.14,.07,rf[1]-rf[0],body_,5,1);if(!me)q(0,RF+.05,(rf[0]+rf[1])/2,W-.3,.04,rf[1]-rf[0]-.2,C(0xd5dce0),1,1);
-if(jeep){q(0,1.62,-1.76,W-.2,.5,.05,body_);q(0,.98,-T.len/2-.1,.7,.2,.7,dark,7,2,1.5708,0,1.5708);for(const s of[-1,1])q(s*(W/2-.09),1.6,-1.3,.04,.4,.62,glass,9);q(.5,RF+.1,-1.2,.4,.12,.7,C(0x3a4030))}
+if(jeep){if(uaz){/* мягкий брезентовый верх УАЗ-469 */q(0,RF-.02,-1.05,W-.12,.13,1.62,C(0x756d55),5,1);q(0,RF-.04,-1.05,W-.18,.06,1.48,C(0x8a8065),5);for(const ss of[-1,1]){q(ss*(W/2-.035),1.48,-1.05,.075,.82,1.55,C(0x77705a),5,1);q(ss*(W/2+.006),1.38,-1.05,.025,.5,1.15,C(0x222a26),9)}q(0,1.52,-1.84,W-.22,.68,.07,C(0x77705a),5);q(0,1.5,-1.79,W-.34,.38,.025,glass,9)}q(0,1.62,-1.76,W-.2,.5,.05,body_);q(0,.98,-T.len/2-.1,.7,.2,.7,dark,7,2,1.5708,0,1.5708);for(const s of[-1,1])q(s*(W/2-.09),1.6,-1.3,.04,.4,.62,glass,9);q(.5,RF+.1,-1.2,.4,.12,.7,C(0x3a4030))}
+if(uaz){/* характерная передняя часть УАЗ-469: круглые фары, решётка и металлический бампер */
+q(0,.82,T.len/2+.105,.72,.24,.055,C(0x202923),7);
+for(const ss of[-1,1]){q(ss*.66,.91,T.len/2+.13,.34,.34,.075,C(0x171b18),7,2,1.5708);q(ss*.66,.91,T.len/2+.17,.245,.245,.045,C(0xd8d2b4),10,2,1.5708);q(ss*.82,.59,T.len/2+.14,.14,.13,.06,C(0xc45a2c),9,2,1.5708)}
+q(0,.43,T.len/2+.17,W+.3,.16,.18,C(0x343638),14,1);
+for(let i=-2;i<=2;i++)q(i*.13,.82,T.len/2+.17,.045,.18,.035,C(0x101714),7);
+}
 /* салон */
 for(const s of[-.4,.4]){q(s,.72,-.34,.5,.14,.5,C(0x2b221b),7,1);q(s,1.0,-.66,.52,.6,.14,C(0x2b221b),7,1)}q(0,.9,-.95,W-.3,.4,.14,C(0x221b16),7);
 q(0,.99,.74,W-.16,.2,.3,C(0x1c1e20),7,1);q(0,1.1,.78,W-.2,.025,.24,C(0x2a2d30),5);
