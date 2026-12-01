@@ -373,7 +373,22 @@ else if(surf==='wood'){tn({v:v*1.1,t:.1,f:rr(130,175),f2:80,type:'triangle',rev:
 else{nz({v,t:.05,f:2200,f2:600,rev:.12});click(rr(1400,2000),v*.4);tn({v:v*.5,t:.05,f:110,f2:60})}},
 jump(){nz({v:.14,t:.14,a:.03,f:1100,type:'bandpass'});voice({v:.05,t:.14,f:120,rough:5,f1:600})},
 land(surf){SFX.step(surf,true);tn({v:.4,t:.12,f:95,f2:40})},
-pick(t){nz({v:.16,t:.09,a:.02,f:1800,type:'bandpass',q:.8});if(t==='a9'||t==='a545'||t==='shot')for(let i=0;i<4;i++)tn({v:.07,t:.07,f:rr(2600,4800),d:.05+i*.035});else if(t==='metal'||t==='wpn'){click(1300,.3,.05);tn({v:.1,t:.3,f:780,f2:760,d:.06,type:'triangle',rev:.25});click(2400,.22,.14)}else if(t==='wood'){tn({v:.3,t:.08,f:240,f2:150,type:'triangle',d:.05});tn({v:.2,t:.07,f:310,f2:190,type:'triangle',d:.13})}else if(t==='can'){click(2100,.2,.05);tn({v:.08,t:.15,f:1150,d:.05})}else if(t==='clean'||t==='dirty'){nz({v:.14,t:.18,a:.05,f:700,f2:1500,type:'bandpass',q:3,d:.04})}else nz({v:.13,t:.14,a:.04,f:3200,type:'bandpass',d:.06})},
+pick(t){nz({v:.16,t:.09,a:.02,f:1800,type:'bandpass',q:.8});
+if(t==='a9'||t==='a545'||t==='shot'){for(let i=0;i<4;i++)tn({v:.07,t:.07,f:rr(2600,4800),d:.05+i*.035});click(3200,.12,.12)}
+else if(t==='metal'||t==='wpn'||t==='battery'||t==='sil'){click(1300,.3,.05);tn({v:.1,t:.3,f:780,f2:760,d:.06,type:'triangle',rev:.25});click(2400,.22,.14)}
+else if(t==='wood'||t==='nails'){tn({v:.3,t:.08,f:240,f2:150,type:'triangle',d:.05});tn({v:.2,t:.07,f:310,f2:190,type:'triangle',d:.13})}
+else if(t==='can'||t==='fuel'){click(2100,.2,.05);tn({v:.08,t:.15,f:1150,d:.05});nz({v:.08,t:.12,f:700,type:'bandpass',d:.1})}
+else if(t==='clean'||t==='dirty'||t==='bottle'){nz({v:.14,t:.18,a:.05,f:700,f2:1500,type:'bandpass',q:3,d:.04});tn({v:.06,t:.16,f:1100,f2:700,d:.12})}
+else if(t==='cloth'||t==='bandage'||t==='bp_bag'||t==='bp_school'||t==='bp_tour'||t==='bp_tac'||t==='bp_big'||t==='bp_raid'){nz({v:.12,t:.2,a:.05,f:1300,f2:500,type:'bandpass',q:1.2});nz({v:.06,t:.13,f:2400,type:'highpass',d:.08})}
+else if(t==='bread'||t==='soup'||t==='medkit'||t==='alcohol'){click(1800,.13,.04);nz({v:.08,t:.12,f:900,type:'bandpass',d:.08})}
+else if(t==='torch'||t==='torch2'){click(1600,.25);tn({v:.09,t:.12,f:400,f2:220})}
+else{nz({v:.13,t:.14,a:.04,f:3200,type:'bandpass',d:.06});click(2100,.1,.04)}},
+drop(t){if(['metal','wpn','battery','sil','nails','a9','a545','shot'].includes(t)){click(950,.22);tn({v:.18,t:.12,f:180,f2:90,type:'triangle',d:.04})}else if(['bottle','can','fuel'].includes(t)){click(1250,.2);tn({v:.12,t:.16,f:420,f2:180,d:.03})}else{nz({v:.12,t:.18,a:.04,f:850,f2:300,type:'bandpass'});tn({v:.08,t:.12,f:110,f2:70})}},
+equip(t){nz({v:.1,t:.2,a:.04,f:rr(900,1500),f2:450,type:'bandpass'});click(t==='wpn'?1500:2100,.18,.06)},
+water(){for(let i=0;i<6;i++)nz({v:.1,t:.24,a:.03,f:rr(450,950),f2:rr(250,500),type:'bandpass',q:3,d:i*.11});click(1900,.12,.7)},
+zStep(s,kind){const v=s.vol*(kind==='crawler'?.22:kind==='brute'||kind==='fat'?.32:.18);if(v<.008)return;nz({v,t:.075,a:.012,f:kind==='crawler'?420:kind==='brute'||kind==='fat'?260:rr(700,1300),f2:kind==='crawler'?160:500,type:'bandpass',q:1.4,pan:s.pan});if(kind==='crawler')nz({v:v*.7,t:.11,f:1800,f2:600,type:'highpass',pan:s.pan,d:.02})},
+playerEffort(){voice({v:.12,t:.22,f:rr(105,145),bend:.72,rough:8,f1:650,f2:1150,mouth:.8})},
+zombieHit(s,kind){const v=s.vol||.5;tn({v:.22*v,t:.12,f:kind==='brute'?75:110,f2:45,pan:s.pan});nz({v:.18*v,t:.1,f:rr(500,1100),f2:220,type:'bandpass',pan:s.pan})},
 creak(){voice({v:.07,t:.55,f:190,bend:1.7,rough:41,f1:900,f2:1700,mouth:1.3});tn({v:.3,t:.12,f:130,f2:60,d:.5,rev:.3});nz({v:.2,t:.1,f:800,d:.5})},
 chop(){tn({v:.55,t:.09,f:210,f2:85,type:'triangle',rev:.35});nz({v:.5,t:.07,f:2400,f2:500,rev:.4});for(let i=0;i<3;i++)click(rr(900,2600),.14,.03+i*.03)},
 canOpen(){click(3400,.3);nz({v:.14,t:.3,a:.05,f:4500,f2:2500,type:'bandpass',q:3,d:.06});tn({v:.06,t:.2,f:1600,d:.08})},
@@ -1087,7 +1102,7 @@ chop:{dur:1.02,hit:.52,k:[[0,Z6],[.34,[.01,.17,.1,-.05,.85,-.3]],[.43,[.01,.19,.
 side:{dur:1.05,hit:.52,k:[[0,Z6],[.38,[.1,.1,.07,-.75,.35,-1.2]],[.53,[-.17,.04,-.14,.35,-.1,.3]],[.68,[-.42,-.04,-.02,1.25,-.35,1.4]],[1,Z6]]}};
 const GUN={2:{d:36,n:1,sp:.008,range:45,cd:.28,kick:.025,sh:.12},3:{d:17,n:9,sp:.07,range:18,cd:.9,kick:.07,sh:.3},5:{d:29,n:1,sp:.016,range:55,cd:.11,kick:.012,sh:.1}};
 function attack(){if(eating)return;if(grab){grabStruggle();return}if(P.car!=null&&!paused){honk();return}if(cd>0||paused||useAct||reloadT>0)return;pickAnim=null;const w=P.w;
-if(melee(w)){if(act)return;const m=MELEE[w];if(P.st<m.st+1)return;P.st-=m.st;const name=m.list[combo++%m.list.length],a=ANIM[name];comboT=1.6;act={w,name,a,t:0,done:false,sw:false};cd=a.dur*.95}
+if(melee(w)){if(act)return;const m=MELEE[w];if(P.st<m.st+1)return;P.st-=m.st;const name=m.list[combo++%m.list.length],a=ANIM[name];comboT=1.6;act={w,name,a,t:0,done:false,sw:false};cd=a.dur*.95;SFX.playerEffort()}
 else{const g=GUN[w];if(!P.mag[w]){if(inv[AMMO[w]])reload();else{SFX.dry();say('Нет патронов');cd=.4}return}
 P.mag[w]--;cd=g.cd;flash=P.sil[w]?0:.055;shake=g.sh*(P.sil[w]?.7:1);rec=Math.min(1.4,rec+(w===5?.55:1));(P.sil[w]?SFX.shotSil:SFX.shot)(w);if(w!==3){shells.push({x:.04,y:.02,z:0,vx:R(.7,1.2),vy:R(.7,1.3),vz:R(-.2,.3),a:R(0,6),t:.55});SFX.casing()}
 const eye=P.eh+P.y+P.h;fireShot(Object.assign({},g,{sp:spreadNow(w)}),w);
@@ -1124,7 +1139,7 @@ const bl=focusBuild();if(bl)return{label:bl.t==='box'?'Открыть склад
 const dr=focusDoor();if(dr)return{label:dr.open?'Закрыть дверь':'Открыть дверь',door:dr,go(){setDoor(dr,!dr.open)}};
 const cr=focusCar();if(cr){if(cr.fuel<35&&inv.fuel>0)return{label:'Заправить: '+VT[cr.t].name.toLowerCase(),car:'Заправить',go(){refuel(cr)}};return{label:'Сесть за руль: '+VT[cr.t].name.toLowerCase()+' (бензин '+Math.ceil(cr.fuel)+'%)',car:'За руль',go(){enterCar(cr)}}}
 if(Math.abs(P.x-riverX(P.z))<6.2&&P.h<.6){
- if(inv.bottle>0&&room('dirty')>0)return{label:'Набрать речную воду в бутылку',go(){if(cd>0||inv.bottle<=0||room('dirty')<=0)return;inv.bottle--;inv.dirty++;cd=1.1;SFX.pick('dirty');say('Бутылка наполнена речной водой. Вскипяти её у костра!');syncBag()}};
+ if(inv.bottle>0&&room('dirty')>0)return{label:'Набрать речную воду в бутылку',go(){if(cd>0||inv.bottle<=0||room('dirty')<=0)return;inv.bottle--;inv.dirty++;cd=1.1;SFX.water();say('Бутылка наполнена речной водой. Вскипяти её у костра!');syncBag()}};
  if(inv.bottle<=0)return{label:'Нужна пустая бутылка для воды',go(){say('Найди пустую бутылку и подойди к реке')}};
 }
 return{label:'',snow:1,go(){if(cd>0||P.h>.6)return;if(room('dirty')<1){cd=.8;say('Для снега нет места в рюкзаке');return}inv.dirty++;cd=1.2;pickAnim={t:0,snow:true};SFX.step('snow',true);SFX.pick('dirty');say('Набрано снега: грязная вода +1')}}}
@@ -1190,13 +1205,13 @@ function room(k){const bag=syncBag(),m=STACKMAX[k],cap=capacity();let r=0;for(le
 function dropAhead(t,o){let x=P.x-Math.sin(P.yaw)*1.2,z=P.z-Math.cos(P.yaw)*1.2;if(blocked(x,z,.15,P.lv)||!los(P.x,P.h+1,P.z,x,P.h+.5,z,.1)){x=P.x;z=P.z}const L=P.lv,on=towerAt(x,z)?groundAt(x,P.h+.4,z)-levelY(L):0;const d=addItem(t,x+R(-.12,.12),z+R(-.12,.12),Object.assign({lv:L},o));if(on&&!d.air)d.y+=on;return d}
 function moveSlot(i,j){const bag=P.bag,a=bag[i],b=bag[j];if(i===j||!a)return;if(b&&b.k===a.k){const n=Math.min(a.n,STACKMAX[a.k]-b.n);b.n+=n;a.n-=n;if(!a.n)bag[i]=null}else{bag[i]=b||null;bag[j]=a}syncBag()}
 function splitSlot(i){const bag=syncBag(),s=bag[i];if(!s||s.n<2)return false;let j=bag.findIndex((q,n)=>!q&&n<capacity());if(j<0)return false;const half=Math.floor(s.n/2);s.n-=half;bag[j]={k:s.k,n:half};return true}
-function dropSlot(i,all){const s=P.bag[i];if(!s)return;const n=all?s.n:1;s.n-=n;inv[s.k]-=n;dropAhead(s.k,{n});if(!s.n)P.bag[i]=null;SFX.pick('cloth')}
+function dropSlot(i,all){const s=P.bag[i];if(!s)return;const n=all?s.n:1;s.n-=n;inv[s.k]-=n;dropAhead(s.k,{n});if(!s.n)P.bag[i]=null;SFX.drop(s.k)}
 /* помещаются ли результаты после траты материалов */
 function fits(spend,gain){const counts=Object.assign({},inv),bag=syncBag().map(s=>s&&{...s}),cap=capacity();for(const k in spend)counts[k]-=spend[k];arrange(bag,counts,cap);
 for(const k in gain)if(fillBag(bag,k,gain[k],cap)>0)return false;return true}
 function scrapSlot(i){const s=P.bag[i];if(!s||!SCRAP[s.k])return;const[need,out]=SCRAP[s.k];if(inv[s.k]<need||!fits({[s.k]:need},out)){say(inv[s.k]<need?'Нужно хотя бы '+need:'Нет места в рюкзаке');return}let left=need;const take_=Math.min(left,s.n);s.n-=take_;if(!s.n)P.bag[i]=null;inv[s.k]-=need;for(const k in out)inv[k]+=out[k];syncBag();SFX.craft();say('Разобрано: '+Object.entries(out).map(([k,n])=>NAMES[k]+' +'+n).join(', '))}
 function sortBag(){P.bag=[];syncBag();const order=Object.keys(STACKMAX);P.bag.sort((a,b)=>(a?order.indexOf(a.k):99)-(b?order.indexOf(b.k):99))}
-function dropWeapon(w){if(!P.own[w]||w===6||useAct||reloadT>0)return;P.own[w]=0;dropAhead('wpn',{w,mag:P.mag[w],sil:P.sil[w]||0});P.sil[w]=0;P.mag[w]=0;if(P.w===w){P.w=6;act=null}SFX.pick('metal')}
+function dropWeapon(w){if(!P.own[w]||w===6||useAct||reloadT>0)return;P.own[w]=0;dropAhead('wpn',{w,mag:P.mag[w],sil:P.sil[w]||0});P.sil[w]=0;P.mag[w]=0;if(P.w===w){P.w=6;act=null}SFX.drop('wpn')}
 function scrapWeapon(w){if(!P.own[w]||w===6)return;const out=Object.assign({},WSCRAP[w]),k=AMMO[w];if(P.sil[w])out.sil=1;if(k&&P.mag[w])out[k]=(out[k]||0)+P.mag[w];if(!fits({},out)){say('Нет места в рюкзаке');return}P.own[w]=0;P.sil[w]=0;P.mag[w]=0;if(P.w===w){P.w=6;act=null}for(const q in out)inv[q]+=out[q];syncBag();SFX.craft();say('Оружие разобрано')}
 /* ---------- постройки: верстак и ящик-склад ---------- */
 const STORE_SIZE=24;
@@ -1508,11 +1523,11 @@ function packFits(delta,cap){const counts=Object.assign({},inv),bag=syncBag().ma
 function squeeze(){const cap=capacity(),b=P.bag;for(let i=b.length-1;i>=cap;i--)if(b[i]){const j=b.findIndex((q,n)=>!q&&n<cap);if(j>=0){b[j]=b[i];b[i]=null}}while(b.length>cap&&!b[b.length-1])b.pop();syncBag()}
 function equipPack(k){if(!inv[k]||P.pack===k)return false;const old=P.pack,delta={[k]:-1};if(old)delta[old]=1;const over=packFits(delta,capacity2(k));
 if(over>0){say('Вещи не поместятся: освободи ячеек: '+over);SFX.dry();return false}
-const i=P.bag.findIndex(q=>q&&q.k===k);P.bag[i]=old?{k:old,n:1}:null;inv[k]--;if(old)inv[old]++;P.pack=k;squeeze();SFX.pick('cloth');say('Надет: '+PACKS[k].name);return true}
+const i=P.bag.findIndex(q=>q&&q.k===k);P.bag[i]=old?{k:old,n:1}:null;inv[k]--;if(old)inv[old]++;P.pack=k;squeeze();SFX.equip('cloth');say('Надет: '+PACKS[k].name);return true}
 function unequipPack(){const old=P.pack;if(!old)return false;const over=packFits({[old]:1},POCKETS);if(over>0){say('Без рюкзака вещи не поместятся: освободи ячеек: '+over);SFX.dry();return false}
-P.pack=null;inv[old]++;syncBag();squeeze();SFX.pick('cloth');return true}
+P.pack=null;inv[old]++;syncBag();squeeze();SFX.drop(old);return true}
 function dropPack(){const old=P.pack;if(!old)return false;const over=packFits({},POCKETS);if(over>0){say('Сначала освободи ячеек: '+over+'. Без рюкзака их только '+POCKETS);SFX.dry();return false}
-P.pack=null;squeeze();dropAhead(old,{n:1});SFX.pick('cloth');return true}
+P.pack=null;squeeze();dropAhead(old,{n:1});SFX.drop(old);return true}
 /* подбор рюкзака с земли: пустой слот или рюкзак побольше надеваются сразу */
 function takePack(d){const i=drops.indexOf(d),k=d.t,old=P.pack;if(!old||PACKS[k].cap>capacity()){drops.splice(i,1);P.pack=k;syncBag();if(old){if(room(old)>0){inv[old]++;say(`Надет: ${PACKS[k].name}. Старый убран в рюкзак`)}else{dropAhead(old,{n:1});say(`Надет: ${PACKS[k].name}. Старый остался на земле`)}}else say(`Надет: ${PACKS[k].name} (${PACKS[k].cap} ячеек)`)}
 else{if(room(k)<1){say('Рюкзак полон. Освободи ячейку, чтобы взять ещё один');SFX.dry();return false}drops.splice(i,1);inv[k]++;say(`${PACKS[k].name}: лежит в ячейке. Надеть можно в рюкзаке`)}
@@ -1801,7 +1816,7 @@ if(want!==null&&!(e.att>.42)){let a=want-e.yaw;a=Math.atan2(Math.sin(a),Math.cos
 let gone=0;const reach=1.25*Math.max(1,e.m)+(isLow(e)?.15:0);
 if(e.stun<=0&&e.att<=0&&(hearing||(P.car!=null?carDist(cars[P.car],e.x,e.z)>.42:(d>reach||up>.6||(chase&&!seen))))&&(chase||hearing||e.wander!=null)){const low=isLow(e),sp=e.sp*(e.limp?.62:1)*(e.type==='crawler'?(n===2?1:.6):n===2?1:n===1?.5:.4)*(chase?1:hearing?.8:.35)*dt,bx=e.x,bz=e.z;move(e,Math.sin(e.yaw)*sp,Math.cos(e.yaw)*sp,.3);
 if((chase||hearing)&&Math.hypot(e.x-bx,e.z-bz)<sp*(towerAt(e.x,e.z)?.12:.5))move(e,Math.cos(e.yaw)*sp,-Math.sin(e.yaw)*sp,.3);gone=Math.hypot(e.x-bx,e.z-bz);
-const stride=(low?.55:e.type==='runner'?.95:e.type==='fat'?.5:.6)*e.m,pf=Math.floor(e.ph/3.14159);e.ph+=gone/stride*3.14159;if(Math.floor(e.ph/3.14159)!==pf&&d<13){const o=spatial(e.x,e.z,13);if(low)SFX.thud({vol:o.vol*.2,pan:o.pan});else nz({v:o.vol*(e.m>1.2?.35:.16),t:.08,f:e.m>1.2?500:1500,pan:o.pan})}}
+const stride=(low?.55:e.type==='runner'?.95:e.type==='fat'?.5:.6)*e.m,pf=Math.floor(e.ph/3.14159);e.ph+=gone/stride*3.14159;if(Math.floor(e.ph/3.14159)!==pf&&d<13){const o=spatial(e.x,e.z,13);if(low)SFX.thud({vol:o.vol*.2,pan:o.pan});else SFX.zStep(o,e.type)}}
 e.moving+=((gone>dt*.2?1:0)-e.moving)*Math.min(1,dt*6);
 /* атака: замах, потом удар */
 if(e.att<=0&&(hearing||chase&&!seen)&&e.atk<=0&&e.stun<=0){const dr=doorAhead(e);if(dr){e.att=.001;e.hitDone=0;e.door=dr;if(Math.random()<.4)SFX.zombie(e.type,spatial(e.x,e.z),'attack')}}
