@@ -109,6 +109,7 @@ body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.dr
 @media (orientation:landscape) and (max-width:760px){.mob #slots{gap:4px}.mob #slots button.q{width:46px;height:46px;padding:5px}}
 #panel .grid.quickrow{grid-template-columns:repeat(4,1fr);max-width:340px}
 #panel .qpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:8px}#panel .qpick button{min-width:40px}#panel .qpick button.on{background:#7a3418;border-color:#ffd9a0}
+body.eating #tb,body.eating #zone,body.eating #slots,body.eating #stats,body.eating #info,body.eating #cross,body.eating #tag,body.eating #hint,body.eating #top button:not([data-m=pause]){display:none}
 </style>
 <script>addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#8e0f12;color:#fff;padding:8px;font:13px sans-serif';d.textContent='Ошибка: '+e.message+' (строка '+e.lineno+')';document.body.appendChild(d)});</script>
 <div id="app">
@@ -128,6 +129,7 @@ body.driving #cross,body.driving #slots,body.driving #tb [data-a=sprint],body.dr
 <button class="go" id="cont" hidden>Продолжить</button> <button class="go" id="start">Начать выживать</button> <button id="gfxBtn">Настройки графики</button> <button id="ctrlBtn">Управление</button>
 <p class="touchtext"><b>Управление:</b> веди пальцем в левой нижней части экрана, чтобы идти. Веди по остальному экрану, чтобы смотреть. «УДАР» можно держать и одновременно тянуть пальцем для прицеливания. «Бег», «Присесть» и «Лечь» включаются и выключаются касанием. Двери открываются и закрываются кнопкой действия. Удобнее играть, повернув телефон горизонтально.</p>
 <p class="desk"><b>Компьютер:</b> WASD — ходьба, Shift — бег, пробел — прыжок, Z — присесть, X — лечь, мышь — обзор (если курсор не захватился, веди с зажатой кнопкой), клик — удар или выстрел, E — взять, открыть дверь или сесть в машину, M — карта (если она найдена), R — зарядить, 1–6 — оружие, C — крафт, I — рюкзак, Esc или P — пауза.</p>
+<p><b>Укусы:</b> заражённые кусают в шею, руку и ногу, прыгают и наваливаются на лежачего. Если один вцепился и грызёт, быстро жми «УДАР» (на компьютере кнопку мыши), чтобы вырваться.</p>
 <p><b>Быстрые ячейки:</b> четыре ячейки на экране (на компьютере клавиши 1–4). Нажми на оружие, чтобы взять его, нажми ещё раз, чтобы убрать и остаться с кулаками. Еду, воду, бинты и топливо клади в ячейки из рюкзака. Пустая ячейка открывает рюкзак.
 <p><b>Прицел:</b> с ПМ, обрезом или АК-74 появляется кнопка «Прицел» (на компьютере правая кнопка мыши или клавиша V). В прицеле пули летят заметно точнее, а ходишь ты медленнее.</p>
 <p><b>Свет и шум:</b> найди фонарик и батарейки: появится кнопка «Свет» (на компьютере клавиша L). Выстрелы слышно далеко, и заражённые идут на звук. С глушителем их приходит гораздо меньше.</p>
@@ -759,7 +761,7 @@ return side<.45&&along>-.5?to:from}
 let P,inv,en,gibs,drops,blood,decals,fires,flakes,time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
 const WN=['Нож','Топор','ПМ','Обрез','Мачете','АК-74','Кулаки'],ORDER=[6,0,4,1,2,3,5],AMMO={2:'a9',3:'shot',5:'a545'},MAGMAX={2:8,3:2,5:30},melee=w=>!AMMO[w];
 let corpses=[],shells=[],rec=0,equip=0,lastW=0,reloadT=0,reloadDur=1.4,act=null,useAct=null,pickAnim=null,combo=0,comboT=0,runK=0,moveK=0,runBlock=0,landK=0,breathT=0,heartT=0,crackT=0,lootT=18,HL=0,NOHAND=false;
-function reset(seed){worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,fl:0,lv:0,h:0,stance:0,eh:1.65,car:null,mark:null,hasMap:false,pack:null,sil:{},charge:60,light:false,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
+function reset(seed){biteReset();worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,fl:0,lv:0,h:0,stance:0,eh:1.65,car:null,mark:null,hasMap:false,pack:null,sil:{},charge:60,light:false,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
 inv={wood:0,metal:0,cloth:0,can:0,bread:0,dirty:0,clean:0,bandage:0,a9:0,shot:0,a545:0,nails:0,tape:0,powder:0,alcohol:0,medkit:0,soup:0,fuel:0};
 corpses=[];shells=[];rec=0;reloadT=0;equip=0;lastW=6;act=null;useAct=null;pickAnim=null;runK=0;moveK=0;lootT=18;aimWant=false;aimK=0;
 en=[];gibs=[];blood=[];decals=[];fires=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
@@ -793,7 +795,7 @@ function pose(e,ck){const m=e.m,W=e.wid,ph=e.ph,t=e.t,dead=ck!==undefined,mv=dea
 const L={sh:[],el:[],ha:[],hip:[],kn:[],an:[]};
 /* атака: замах, бросок, возврат */
 let au=0,as=0;if(!dead&&e.att>0){au=smooth(e.att/.42)*(1-smooth((e.att-.42)/.18));as=smooth((e.att-.42)/.18)*(1-smooth((e.att-.7)/.3))}
-if(isLow(e)){const br=Math.sin(t*2.2)*.012;L.pel=[0,.2*m,-.32*m];L.chest=[Math.sin(ph)*.05,(.27+br+au*.12)*m,(.03+as*.12)*m];L.neck=[Math.sin(ph)*.06,(.34+au*.14)*m,(.25+as*.16)*m];L.head=[Math.sin(ph*.5)*.05+(dead?0:Math.sin(t*3.1)*.02),((dead?.42-.25*ck:.46)+au*.16-as*.05)*m,(.4+as*.22)*m];
+if(isLow(e)||e.eat){const br=Math.sin(t*2.2)*.012;L.pel=[0,.2*m,-.32*m];L.chest=[Math.sin(ph)*.05,(.27+br+au*.12)*m,(.03+as*.12)*m];L.neck=[Math.sin(ph)*.06,(.34+au*.14)*m,(.25+as*.16)*m];L.head=[Math.sin(ph*.5)*.05+(dead?0:Math.sin(t*3.1)*.02),((dead?.42-.25*ck:.46)+au*.16-as*.05)*m,(.4+as*.22)*m];
 for(let i=0;i<2;i++){const s=i?1:-1,f=ph+(i?3.14159:0),lift=Math.max(0,Math.cos(f))*mv;let h=[s*.34*m,(.05+lift*.14)*m,(.52+Math.sin(f)*.26*mv)*m];
 if(au||as)h=[s*.26*m,(.08+au*.5)*m,(.55+au*.05+as*.25)*m];if(dead)h=[s*.45*m,.05*m,.35*m];
 const sh=[L.chest[0]+s*.22*W*m,L.chest[1]+.04*m,L.chest[2]+.06*m];L.sh[i]=sh;L.ha[i]=h;L.el[i]=[(sh[0]+h[0])/2+s*.17*m,(sh[1]+h[1])/2+.1*m,(sh[2]+h[2])/2-.04*m];
@@ -814,6 +816,7 @@ if(e.type==='brute'&&!au&&!as){u=.35+Math.sin(f)*.4*mv;b=.55;out=.14}if(e.type==
 if(au||as){const w_=Math.max(au,as),tu=au>as?2.65:.95,tb=au>as?.85:.08;u=u*(1-w_)+tu*w_;b=b*(1-w_)+tb*w_;out=out*(1-w_)+(as?-.04:.12)*w_}
 if(dead){u=u*(1-ck)+.12*ck;b=b*(1-ck)+.12*ck;out=out*(1-ck)+.16*ck}
 const sh=[at(.55)[0]+s*.31*W*m,at(.55)[1],at(.55)[2]],el=[sh[0]+s*out*m,sh[1]-Math.cos(u)*.35*m,sh[2]+Math.sin(u)*.35*m],ha=[el[0]-s*.015*m,el[1]-Math.cos(u+b)*.34*m,el[2]+Math.sin(u+b)*.34*m];L.sh[i]=sh;L.el[i]=el;L.ha[i]=ha}}
+if(!dead)bitePose(e,L);
 const c=Math.cos(e.yaw),s_=Math.sin(e.yaw),w=p=>[e.x+p[0]*c+p[2]*s_,p[1]+(e.h||0),e.z-p[0]*s_+p[2]*c];
 const J={pel:w(L.pel),chest:w(L.chest),neck:w(L.neck),head:w(L.head),headTilt:L.headTilt||0};for(const k of['sh','el','ha','hip','kn','an'])J[k]=L[k].map(w);return J}
 const mid=(a,b,k=.5)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
@@ -1028,7 +1031,7 @@ over:{dur:.76,hit:.48,k:[[0,Z6],[.34,[-.07,.17,.08,-.1,.75,-.15]],[.5,[-.16,.02,
 chop:{dur:1.02,hit:.52,k:[[0,Z6],[.34,[.01,.17,.1,-.05,.85,-.3]],[.43,[.01,.19,.11,-.05,.95,-.32]],[.54,[-.2,-.02,-.15,.15,-.8,.35]],[.64,[-.23,-.1,-.12,.2,-1.2,.4]],[.74,[-.23,-.09,-.11,.2,-1.15,.4]],[1,Z6]]},
 side:{dur:1.05,hit:.52,k:[[0,Z6],[.38,[.1,.1,.07,-.75,.35,-1.2]],[.53,[-.17,.04,-.14,.35,-.1,.3]],[.68,[-.42,-.04,-.02,1.25,-.35,1.4]],[1,Z6]]}};
 const GUN={2:{d:36,n:1,sp:.008,range:45,cd:.28,kick:.025,sh:.12},3:{d:17,n:9,sp:.07,range:18,cd:.9,kick:.07,sh:.3},5:{d:29,n:1,sp:.016,range:55,cd:.11,kick:.012,sh:.1}};
-function attack(){if(P.car!=null&&!paused){honk();return}if(cd>0||paused||useAct||reloadT>0)return;pickAnim=null;const w=P.w;
+function attack(){if(eating)return;if(grab){grabStruggle();return}if(P.car!=null&&!paused){honk();return}if(cd>0||paused||useAct||reloadT>0)return;pickAnim=null;const w=P.w;
 if(melee(w)){if(act)return;const m=MELEE[w];if(P.st<m.st+1)return;P.st-=m.st;const name=m.list[combo++%m.list.length],a=ANIM[name];comboT=1.6;act={w,name,a,t:0,done:false,sw:false};cd=a.dur*.95}
 else{const g=GUN[w];if(!P.mag[w]){if(inv[AMMO[w]])reload();else{SFX.dry();say('Нет патронов');cd=.4}return}
 P.mag[w]--;cd=g.cd;flash=P.sil[w]?0:.055;shake=g.sh*(P.sil[w]?.7:1);rec=Math.min(1.4,rec+(w===5?.55:1));(P.sil[w]?SFX.shotSil:SFX.shot)(w);if(w!==3){shells.push({x:.04,y:.02,z:0,vx:R(.7,1.2),vy:R(.7,1.3),vz:R(-.2,.3),a:R(0,6),t:.55});SFX.casing()}
@@ -1066,7 +1069,7 @@ const bl=focusBuild();if(bl)return{label:bl.t==='box'?'Открыть склад
 const dr=focusDoor();if(dr)return{label:dr.open?'Закрыть дверь':'Открыть дверь',door:dr,go(){setDoor(dr,!dr.open)}};
 const cr=focusCar();if(cr){if(cr.fuel<35&&inv.fuel>0)return{label:'Заправить: '+VT[cr.t].name.toLowerCase(),car:'Заправить',go(){refuel(cr)}};return{label:'Сесть за руль: '+VT[cr.t].name.toLowerCase()+' (бензин '+Math.ceil(cr.fuel)+'%)',car:'За руль',go(){enterCar(cr)}}}
 return{label:'',snow:1,go(){if(cd>0||P.h>.6)return;if(room('dirty')<1){cd=.8;say('Для снега нет места в рюкзаке');return}inv.dirty++;cd=1.2;pickAnim={t:0,snow:true};SFX.step('snow',true);SFX.pick('dirty');say('Набрано снега: грязная вода +1')}}}
-function use(){if(paused||useAct)return;target().go()}
+function use(){if(paused||useAct||grab||eating)return;target().go()}
 /* ---------- крафт и рюкзак ---------- */
 const nearFire=()=>P.h<.6&&fires.some(f=>Math.hypot(f.x-P.x,f.z-P.z)<4);
 const EAT={can:['food',40,'Съесть'],bread:['food',20,'Съесть'],clean:['water',38,'Выпить'],dirty:['water',22,'Выпить (−8 здоровья)'],bandage:['hp',35,'Перевязаться']};
@@ -1252,7 +1255,7 @@ $('close').onclick=resume;$('ctrlBtn').onclick=()=>{$('close').textContent='На
 function pick(i){if(P.w===i||useAct||P.car!=null)return;P.w=i;cd=.35;reloadT=0;rec=0;act=null;combo=0;SFX.pick(i===6?'cloth':'wpn');slots()}
 /* ---------- стойки: стоя, присев, лёжа ---------- */
 const EYE=[1.65,1.05,.42],STEALTH=[1,.55,.3],SPEED=[1,.5,.24],NOISE=[1,.4,.2];
-function setStance(s){if(paused||!run||P.car!=null)return;const n=P.stance===s?0:s;if(n===P.stance)return;P.stance=n;if(n){sprintOn=false;sprintB.classList.remove('on')}SFX.pick('cloth');if(n===2)SFX.thud({vol:.16,pan:0});stanceButtons();say(['Встал','Присел: тебя труднее заметить','Лёг: тебя почти не видно'][n])}
+function setStance(s){if(paused||!run||P.car!=null||grab||eating)return;const n=P.stance===s?0:s;if(n===P.stance)return;P.stance=n;if(n){sprintOn=false;sprintB.classList.remove('on')}SFX.pick('cloth');if(n===2)SFX.thud({vol:.16,pan:0});stanceButtons();say(['Встал','Присел: тебя труднее заметить','Лёг: тебя почти не видно'][n])}
 function stanceButtons(){for(const[a,n]of[['crouch',1],['prone',2]]){const b=document.querySelector('[data-a='+a+']');b.classList.toggle('on',P.stance===n)}}
 /* ---------- двери ---------- */
 function addDoor(K,along,fix,c,w){const at=(t,o=0)=>K.P(along?t:fix+o,along?fix+o:t),m=at(c),a=at(c+1),sg=Math.sign(fix)||1,n=at(c,sg);
@@ -1655,7 +1658,7 @@ for(const[id,title]of ACTIONS)act(row(title),waitKey===id?'Нажми клави
 act(row('Вернуть всё как было','Расположение, размеры, чувствительность и клавиши'),'Сбросить',()=>{CT=CT0();G.sens=1;saveCT();saveG();sprintOn=false;sprintB.classList.remove('on');applyControls();redraw()})}
 /* ---------- управление ---------- */
 const keys={};let firing=false,drag=null,joy=[0,0];
-function jump(){if(P.car!=null){brakeT=.6;return}if(P.stance){setStance(0);return}if(!P.y&&!paused){P.vy=4.6;SFX.jump()}}
+function jump(){if(grab||eating)return;if(P.car!=null){brakeT=.6;return}if(P.stance){setStance(0);return}if(!P.y&&!paused){P.vy=4.6;SFX.jump()}}
 addEventListener('keydown',e=>{if(!run)return;if(['Space','Tab'].includes(e.code))e.preventDefault();const c=canon(e.code);if(!c)return;
 if(c==='KeyC'||c==='KeyI'||c==='Tab'){const m=c==='KeyI'?'bag':'craft';mode===m?resume():open_(m);return}
 if(c==='KeyM'){mode==='map'?resume():open_('map');return}
@@ -1703,13 +1706,14 @@ function over(){document.body.classList.remove('driving');$('carHud').hidden=tru
 $('menu').querySelector('h1').textContent='Ты погиб';$('menu').querySelector('p').textContent=`Прожито дней: ${day}. Убито заражённых: ${kills}.`;$('start').textContent='Заново'}
 /* ---------- логика ---------- */
 const night=()=>Math.max(0,Math.min(1,.5+Math.cos(time*6.283)*1.6));
-function update(dt){time+=dt/300;if(time>=1){time-=1;day++;say('Наступил день '+day)}
+function update(dt){if(eating){eatTick(dt);return}
+time+=dt/300;if(time>=1){time-=1;day++;say('Наступил день '+day)}
 cd-=dt;rec=Math.max(0,rec-dt*(1.5+rec*7));equip=Math.max(0,equip-dt*3);flash-=dt;shake=Math.max(0,shake-dt);if(P.w!==lastW){lastW=P.w;equip=1;reloadT=0;act=null}
 for(const q of shells){q.t-=dt;q.vy-=5*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=dt*14}shells=shells.filter(q=>q.t>0);
 updateActions(dt);lightTick(dt);aimTick(dt);lureT-=dt;heardT-=dt;updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*1.3;if(pickAnim.t>=1)pickAnim=null}
 let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1],s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0];const l=Math.min(1,Math.hypot(f,s)),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
 if(P.stance&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
-const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&!windedNow()&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*(1-.42*aimK)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15*packStat('stam'):13)*dt));
+const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&!windedNow()&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*(1-.42*aimK)*(grab?0:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15*packStat('stam'):13)*dt));
 const aim=sprint&&!act&&runBlock<=0&&!firing?1:0;runK+=(aim-runK)*Math.min(1,dt*7);
 const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;if(P.car==null)move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);{const was=P.lv||0;towerStep(P);if(P.lv!==was)say((P.lv+1)+'-й этаж')}bodyTick(dt);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
 const inside=!!houseOf(P.x,P.z),surf=inside?'wood':isRoad(P.x,P.z)?'road':'snow';
@@ -1743,15 +1747,16 @@ e.moving+=((gone>dt*.2?1:0)-e.moving)*Math.min(1,dt*6);
 /* атака: замах, потом удар */
 if(e.att<=0&&(hearing||chase&&!seen)&&e.atk<=0&&e.stun<=0){const dr=doorAhead(e);if(dr){e.att=.001;e.hitDone=0;e.door=dr;if(Math.random()<.4)SFX.zombie(e.type,spatial(e.x,e.z),'attack')}}
 const dh=P.car!=null?(carDist(cars[P.car],e.x,e.z)<.65?0:99):d;
-if(e.att<=0&&seen&&up<.9&&dh<reach+.15&&e.atk<=0&&e.stun<=0){e.att=.001;e.hitDone=0;e.door=null;SFX.zombie(e.type,spatial(e.x,e.z),'attack')}
-if(e.att>0){e.att+=dt/(e.type==='runner'?.7:e.type==='brute'||e.type==='fat'?1.25:.95);if(!e.hitDone&&e.att>=.55){e.hitDone=1;if(e.door)hitDoor(e.door,e);else if(seen&&up<.9&&dh<reach+.45&&P.car!=null){const cv_=cars[P.car],dmg=7*e.T.dmg;carDamage(cv_,dmg);if(cv_.hp<VT[cv_.t].hp*.3){P.hp-=dmg*.3;$('hurt').style.opacity=.6;SFX.hurt()}shake=.18;SFX.carHit()}else if(seen&&up<.9&&dh<reach+.45&&P.y<.7){const arms=e.parts[2].on+e.parts[3].on;P.hp-=(arms?3.5+arms*2.8:4.5)*e.T.dmg*(P.gear.vest?.67:1);shake=.35;$('hurt').style.opacity=.9;SFX.hurt();SFX.thud({vol:.6,pan:0});if(useAct&&Math.random()<.3){say('Тебя сбили!');useAct=null}}}if(e.att>=1){e.att=0;e.atk=.5}}
+if(e.att<=0&&!grab&&seen&&up<.9&&dh<reach+.15&&e.atk<=0&&e.stun<=0){e.att=.001;e.hitDone=0;e.door=null;biteStart(e,d);SFX.zombie(e.type,spatial(e.x,e.z),'attack')}
+if(e.att>0&&!(grab&&grab.e===e)){e.bd=d;e.att+=dt/(e.bk==='grab'||e.bk==='pounce'?1.05:e.type==='runner'?.7:e.type==='brute'||e.type==='fat'?1.25:.95);if(!e.hitDone&&e.att>=.55){e.hitDone=1;if(e.door)hitDoor(e.door,e);else if(seen&&up<.9&&dh<reach+.45&&P.car!=null){const cv_=cars[P.car],dmg=7*e.T.dmg;carDamage(cv_,dmg);if(cv_.hp<VT[cv_.t].hp*.3){P.hp-=dmg*.3;$('hurt').style.opacity=.6;SFX.hurt()}shake=.18;SFX.carHit()}else if(seen&&up<.9&&dh<reach+.45&&P.y<.7)biteHit(e)}if(e.att>=1){e.att=0;e.atk=.5}}
 e.call-=dt;if(e.call<=0){e.call=chase?R(2.5,6):R(5,13);const o=spatial(e.x,e.z,28);if(o.vol>.01)SFX.zombie(e.type,o)}}
 for(const b of blood){b.t-=dt;b.vy-=12*dt;b.x+=b.vx*dt;const fl_=towerAt(b.x,b.z)?groundAt(b.x,b.y,b.z):0;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<fl_+.03){b.t=0;if(Math.random()<.18)splat(b.x,b.z,R(.1,.35),fl_)}}blood=blood.filter(b=>b.t>0);
 for(const g of gibs){g.t-=dt;if(g.rest)continue;g.vy-=12*dt;moveGib(g,dt);g.a+=dt*7;g.b+=dt*9;if(Math.random()<dt*14)bleed(g.x,g.y,g.z,1,.5);
 const gh=towerAt(g.x,g.z)?groundAt(g.x,g.y-g.vy*dt,g.z)+.06:0,h=gh+Math.min(g.s[0],g.s[2])/2;if(g.y<h){g.y=h;splat(g.x,g.z,R(.2,.6),gh);if(g.vy<-2){if(g.s[0]>.15)SFX.flesh(2,{vol:spatial(g.x,g.z,14).vol*.35,pan:spatial(g.x,g.z,14).pan});g.vy*=-.3;g.vx*=.5;g.vz*=.5}else{g.rest=1;g.b=g.s[1]>.3?1.57:0}}}gibs=gibs.filter(g=>g.t>0);
 if(+$('hurt').style.opacity>0)$('hurt').style.opacity=Math.max(P.hp<25?.4:0,$('hurt').style.opacity-dt*1.6);
 msgT-=dt;if(msgT<=0)$('msg').textContent='';
-if(P.hp<=0){SFX.death();over()}}
+biteTick(dt);
+if(P.hp<=0&&!startEating()){SFX.death();over()}}
 /* ---------- кадр ---------- */
 let fovK=.62;function persp(a){const f=1/Math.tan(fovK),n=.06,fa=120;return[f/a,0,0,0,0,f,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]}
 function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}
@@ -1806,7 +1811,7 @@ bone(mid(kn,an,.76),an,th*.78,C(0x1b1712))}
 /* голова в своей системе: H — центр, B — оси */
 function drawHead(e,H,B,dead,cutNeck){const{m,ty,skin,coat,red,bonec}=zskin(e);framed(H,B,()=>{
 const hb=(x,y,z,sx,sy,sz,c,mt=7,me=3,glow=0)=>box(x*m,y*m,z*m,sx*m,sy*m,sz*m,c,0,0,glow,me,mt);
-const open=.025+(e.att>0&&!dead?Math.sin(Math.min(1,e.att)*3.14)*.06:Math.max(0,Math.sin(e.t*1.7))*.022)+(dead?.035:0);
+const jaw=dead?null:biteJaw(e),open=jaw!==null?jaw:.025+Math.max(0,Math.sin(e.t*1.7))*.022*(dead?0:1)+(dead?.035:0);
 const fatH=ty==='fat'?1.14:ty==='brute'?.94:1;
 if(cutNeck){hb(0,-.17,-.03,.13,.09,.13,skin,7,2);hb(0,-.22,-.03,.135,.025,.135,red,8,2);hb(0,-.235,-.045,.035,.05,.035,bonec,0,2)}
 hb(0,.025,0,.31*fatH,.33,.33,skin);hb(0,-.055,.035,.23*fatH,.2,.25,skin);hb(0,.075,.115,.25,.055,.1,skin);
@@ -1814,6 +1819,7 @@ hb(0,-.105-open,.07,.18,.075,.17,skin,7,1);hb(0,-.085-open*.5,.152,.13,.025+open
 for(let i=-2;i<=2;i++){hb(i*.023,-.068,.162,.017,.026,.012,C(0xb9ae88),0,0);if(i%2===0)hb(i*.025,-.096-open,.155,.016,.022,.012,C(0x9f9470),0,0)}
 for(const s of[-1,1]){hb(s*.068,.032,.138,.078,.055,.05,C(0x24140f),7);const blind=e.bad===(s>0?1:0)&&ty==='walker';hb(s*.068,.032,.158,.04,.028,.025,blind?C(0xb8b8a8):[.95,.78,.45],0,3,dead?0:blind?.15:.35);hb(s*.068,.032,.171,.011,.012,.006,[.05,.01,0],0);hb(s*.16*fatH,.005,-.005,.04,.085,.06,skin)}
 hb(0,-.012,.162,.045,.085,.062,skin,7,4);hb(-.012,-.038,.177,.014,.012,.01,C(0x1a0c0a),7);hb(.012,-.038,.177,.014,.012,.01,C(0x1a0c0a),7);
+if(e.fed&&gore){hb(0,-.1-open*.6,.158,.16,.035,.025,C(0x6a0507),8);hb(-.045,-.15-open,.15,.04,.07,.025,C(0x5a0406),8);hb(.06,-.045,.165,.05,.028,.018,C(0x6a0507),8)}
 if(gore){hb(e.bad?.095:-.095,-.055,.12,.06,.075,.05,C(0x4e0709),8);hb(0,-.14-open,.14,.07,.045,.02,C(0x4e0709),8)}
 if(ty==='woman'){hb(0,.09,-.02,.36,.27,.37,e.hair,7);hb(0,-.09,-.11,.31,.34,.17,e.hair,7,1);for(const s of[-1,1])hb(s*.15,-.08,.02,.07,.3,.14,e.hair,7,1)}
 else if(ty==='ded'){hb(0,.155,0,.38,.2,.39,C(0x3a2f25),0,1);hb(0,.13,.17,.27,.09,.06,C(0x54463a),0,1);hb(0,.18,.2,.035,.045,.015,C(0xa01818),5);for(const s of[-1,1])hb(s*.185,.04,-.01,.05,.19,.14,C(0x54463a),0,1);hb(0,-.16-open,.1,.17,.16,.1,C(0x9a978c),7,4);hb(0,-.062,.175,.13,.026,.03,C(0x9a978c),7)}
@@ -1827,7 +1833,7 @@ function drawNeck(e,J){const{m,skin,red,bonec}=zskin(e);const up=J.right?vnorm(v
 if(!e.parts[1].on){ball(J.neck,.16*m,red,8);bone(J.neck,vadd(J.neck,up,.07*m),.05*m,bonec,0);return}
 bone(J.neck,J.head,.12*m,skin);
 if(J.right)drawHead(e,J.head,frame(vsub(J.head,J.neck),J.right),true);
-else drawHead(e,J.head,yawPitch(e.yaw+J.headTilt*.6,(isLow(e)?-.25:.12)-(e.att>.4&&e.att<.75?.2:0)),false)}
+else drawHead(e,J.head,yawPitch(e.yaw+J.headTilt*.6,e.look!=null?e.look:(isLow(e)?-.25:.12)),false)}
 function drawZombie(e){const J=pose(e);drawTorso(e,J);for(let i=0;i<2;i++){drawArm(e,J,i);drawLeg(e,J,i)}drawNeck(e,J)}
 function drawWorld(t,ex,ez,sy,cy,range){
 const far=(x,z,r)=>{const dx=x-ex,dz=z-ez,d=dx*dx+dz*dz;return d>r*r||(!depthPass&&d>100&&(-sy*dx-cy*dz)<-6)};
@@ -1860,6 +1866,7 @@ const sunCol=mix3([.07,.10,.19],mix3([1.65,1.45,1.18],[1.6,.75,.35],dusk),Math.m
 const ambSky=mix3([.035,.05,.095],[.36,.46,.62],day_),ambGnd=mix3([.015,.017,.025],[.26,.25,.24],day_);
 let uPit=0,uRoll=0,uY=0;if(useAct){const p=useAct.t/useAct.dur,k=useAct.k;if(k==='clean'||k==='dirty')uPit=.3*ease(cl((p-.16)/.14))*(1-ease(cl((p-.7)/.12)));else if(k==='bandage'||k==='medkit')uPit=-.16*Math.sin(cl(p)*3.14159);else uY=-Math.abs(Math.sin(u_chew(p)))*.012}
 if(pickAnim){const bd=pickBend()*pickLow()*(1-aimK);uY-=.24*bd;uPit-=.1*bd}
+const bc_=biteCam();uPit+=bc_.pit;uRoll+=bc_.roll;uY+=bc_.y;
 const bobA=(.032*moveK+.05*runK)*(1-.75*aimK);
 const ex=P.x,ey=P.eh+P.y+P.h+(Math.abs(Math.sin(P.bob))-.5)*bobA*1.5-Math.sin(landK*3.14159)*.09+uY,ez=P.z,yaw=P.yaw+(Math.random()-.5)*shake*.06+Math.cos(P.bob)*.007*runK,pit=P.pit+uPit+(Math.random()-.5)*shake*.06-Math.abs(Math.sin(P.bob))*.016*runK-.025*runK,roll_=Math.cos(P.bob)*.017*runK+Math.cos(P.bob)*.003*moveK+uRoll;
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
@@ -2062,6 +2069,133 @@ localTex=LT;TF=null}
 let winded=false;
 /* выдохся: бег недоступен, пока силы не восстановятся хотя бы до 30 */
 function windedNow(){if(P.st<=2){if(!winded&&(keys.ShiftLeft||sprintOn||joyRun))say('Одышка: переведи дух');winded=true}else if(P.st>=30)winded=false;return winded}
+/* ---------- заражённые не бьют, а кусают и пытаются съесть ---------- */
+let grab=null,grabCd=0,biteFx=null,eating=null;
+const BITES={neck:{dmg:1.15,say:'Укусил за шею!'},arm:{dmg:.9,say:'Впился зубами в руку!'},leg:{dmg:.75,say:'Укусил за ногу!'},
+lunge:{dmg:1,say:'Прыгнул и укусил!'},pounce:{dmg:1.1,say:'Навалился и грызёт!'},grab:{dmg:.45,say:''}};
+function biteReset(){grab=null;grabCd=0;biteFx=null;eating=null;document.body.classList.remove('eating')}
+
+/* чем и куда кусать: зависит от заражённого и от того, стоит ли игрок */
+function biteStart(e,d){e.bd=d;e.side=Math.random()<.5?-1:1;const arms=e.parts[2].on+e.parts[3].on;
+if(isLow(e))e.bk=P.stance===2?'pounce':'leg';
+else if(P.stance===2)e.bk='pounce';
+else if(e.type==='runner'&&Math.random()<.65)e.bk='lunge';
+else if(arms&&!grab&&grabCd<=0&&P.car==null&&Math.random()<.18)e.bk='grab';
+else{const list=!arms?['neck']:P.stance===1?['neck','neck','arm']:['neck','arm','arm','neck','lunge'];e.bk=list[Math.random()*list.length|0];
+if(P.stance===0&&arms&&Math.random()<.12)e.bk='leg'}}
+
+/* движение скелета при укусе: местные координаты, z — вперёд, к игроку */
+function bitePose(e,J){
+e.look=null;
+const holding=grab&&grab.e===e;
+if(e.eat){const c=Math.abs(Math.sin(e.t*5.5+e.eat)),pull=Math.max(0,Math.sin(e.t*1.7+e.eat*2));
+J.head=[Math.sin(e.t*8)*.05,(.2+c*.1+pull*.14)*e.m,(.5-pull*.06)*e.m];J.neck=[0,(.31+pull*.1)*e.m,.32*e.m];J.chest=[0,(.37+pull*.06)*e.m,.12*e.m];J.headTilt=Math.sin(e.t*13)*.22;e.look=.12-pull*.65;
+for(let i=0;i<2;i++){const s=i?1:-1;J.ha[i]=[s*.19*e.m,.09*e.m,(.55+Math.sin(e.t*6+i*3)*.05)*e.m];J.el[i]=[s*.4*e.m,.28*e.m,.3*e.m];J.sh[i]=[J.chest[0]+s*.23*e.wid*e.m,J.chest[1]+.05*e.m,J.chest[2]+.05*e.m]}
+return}
+if(!(e.att>0)||e.door||!e.bk)return;
+const a=e.att,k=e.bk,m=e.m,wind=smooth(a/.34)*(1-smooth((a-.36)/.14));
+let go=smooth((a-.36)/.19)*(1-smooth((a-.78)/.22));if(holding)go=1;
+const low=isLow(e),bd=Math.max(.55,Math.min(2.1,e.bd||1.1)),eye=(P.h||0)+(P.y||0)+P.eh-(e.h||0),s0=e.side||1;
+const chew=holding||a>.55?Math.sin(e.t*21):0;
+let T;
+if(k==='arm')T=[s0*.2,Math.max(.25,eye-.52),bd-.4*m];
+else if(k==='leg')T=[s0*.12,low?.24:.42,bd-.3*m];
+else if(k==='pounce')T=[s0*.06,Math.max(.3,eye-.05),bd-.42*m];
+else T=[s0*.09,Math.max(.3,eye-.23),bd-.43*m];
+if(k==='grab'&&holding){T[0]=s0*.11+Math.sin(e.t*6)*.05;T[2]=bd-.46*m+Math.max(0,chew)*.05}
+/* замах: отводит голову назад и раскидывает руки */
+J.head[2]-=wind*.12*m;J.head[1]+=wind*.05*m;J.chest[2]-=wind*.07*m;
+for(let i=0;i<2;i++){const s=i?1:-1;J.ha[i]=mixV(J.ha[i],[s*.46*m,low?.3*m:J.sh[i][1]+.06,low?.55*m:.42*m],wind)}
+if(k==='lunge'){const hop=Math.sin(cl((a-.36)/.42)*3.14159)*(low?.1:.16)*(holding?0:1);for(const n of['pel','chest','neck','head'])J[n][1]+=hop;for(let i=0;i<2;i++){J.hip[i][1]+=hop;J.kn[i][1]+=hop;J.an[i][1]+=hop*1.5;J.sh[i][1]+=hop}}
+if(go<=0)return;
+/* бросок: голова летит к цели, корпус тянется следом */
+const head=[T[0]+(k==='arm'||k==='leg'?chew*.045:chew*.02),T[1]+Math.abs(chew)*.025,T[2]];
+const neck=[head[0]*.65,head[1]+(k==='leg'||k==='arm'?.1:-.08)*m,head[2]-.17*m];
+const chest=low?[head[0]*.4,Math.max(.2*m,head[1]-.06*m),Math.max(.05,head[2]-.4*m)]
+:[head[0]*.35,k==='leg'?Math.max(.55*m,head[1]+.24*m):k==='arm'?Math.max(.7,head[1]+.12*m):Math.max(.45,head[1]-.2*m),Math.max(.04,head[2]-.4*m)];
+const old=J.chest.slice(),oldP=J.pel.slice();
+J.head=mixV(J.head,head,go);J.neck=mixV(J.neck,neck,go);J.chest=mixV(J.chest,chest,go*.92);
+if(!low){const bend=k==='leg'||k==='pounce'?1:0,pel=[J.chest[0]*.4,Math.min(oldP[1],bend?Math.max(.42*m,J.chest[1]*.9):oldP[1]),Math.max(oldP[2],J.chest[2]-.3*m)];J.pel=mixV(oldP,pel,go);
+for(let i=0;i<2;i++){const s=i?1:-1,dz=J.pel[2]-oldP[2],dy=J.pel[1]-oldP[1];J.hip[i]=[J.hip[i][0],J.hip[i][1]+dy,J.hip[i][2]+dz];
+/* при низком укусе падает на колени */
+const kn=[J.kn[i][0]+s*.04*go,Math.max(.12*m,J.kn[i][1]+dy*.8),J.kn[i][2]+dz*.8+(-dy)*.45];J.kn[i]=kn;J.an[i]=[J.an[i][0],J.an[i][1],J.an[i][2]+dz*.3]}}
+/* лицом к жертве: чем ниже голова относительно глаз, тем сильнее задирает её */
+{const up=Math.atan2(eye-J.head[1],Math.max(.3,bd-J.head[2])),want=k==='leg'?.05:k==='arm'?-.15:-Math.max(-.1,Math.min(.62,up));e.look=lerpN(low?-.25:.12,want,go)}
+J.headTilt=(J.headTilt||0)*(1-go)+s0*(k==='neck'||k==='grab'?.55:.3)*go+chew*.12;
+const dc=J.chest.map((v,i)=>v-old[i]);
+for(let i=0;i<2;i++){const s=i?1:-1,sh=J.sh[i].map((v,j)=>v+dc[j]);J.sh[i]=sh;
+/* руки хватают жертву рядом с местом укуса */
+let ha;if(k==='arm')ha=[T[0]+s*.11,T[1]-.03+(i?.03:-.05),T[2]+.1*m];
+else if(k==='leg')ha=[T[0]+s*.18,Math.max(.08,T[1]-.12),T[2]+.14*m];
+else if(k==='lunge')ha=[s*.34*m,T[1]+.05,T[2]+.22*m];
+else ha=[s*.27*m,T[1]-.09,T[2]+.13*m];
+J.ha[i]=mixV(J.ha[i],ha,go);
+const el=[(sh[0]+ha[0])/2+s*.17*m,(sh[1]+ha[1])/2-.09*m,(sh[2]+ha[2])/2-.03];el[1]=Math.max(.08,el[1]);J.el[i]=mixV(J.el[i].map((v,j)=>v+dc[j]),el,go)}}
+
+/* раскрытие пасти */
+function biteJaw(e){if(e.eat)return .02+Math.abs(Math.sin(e.t*11))*.06;
+if(grab&&grab.e===e)return .015+Math.max(0,Math.sin(e.t*21))*.085;
+if(!(e.att>0))return null;const a=e.att;return a<.45?.025+.095*smooth(a/.3):a<.56?.12*(1-(a-.45)/.11):.015+Math.abs(Math.sin(a*34))*.045}
+
+function biteBlood(e,n){e.fed=1;if(!gore)return;const J=pose(e),h=J.head;bleed(h[0],h[1]-.14,h[2],n,1.3);if(Math.random()<.5)splat(P.x+R(-.35,.35),P.z+R(-.35,.35),R(.18,.45),(P.h||0)+.2)}
+function biteDamage(e,mul){const arms=e.parts[2].on+e.parts[3].on;P.hp-=(arms?3.5+arms*2.8:4.5)*e.T.dmg*mul*(P.gear.vest?.67:1);$('hurt').style.opacity=.9;e.lastBite=time;if(P.hp<=0)P.eater=e}
+
+/* зубы достали игрока */
+function biteHit(e){const k=e.bk||'neck';SFX.bite();SFX.hurt();biteBlood(e,10);shake=.3;
+biteDamage(e,BITES[k].dmg);biteFx={k,t:0,s:e.side||1};
+if(useAct&&(k==='lunge'||k==='pounce'||k==='grab'||Math.random()<.35)){say('Тебя сбили!');useAct=null}
+if(P.hp<=0)return;
+if(k==='grab'&&!grab&&P.car==null){grab={e,t:0,next:.75,bites:0,hits:0,need:4,tap:0};useAct=null;pickAnim=null;aimWant=false;reloadT=0;act=null;firing=false;SFX.zombie(e.type,spatial(e.x,e.z),'attack');grabSay()}
+else say(BITES[k].say||'Укус!')}
+
+function grabSay(){say(`ВЦЕПИЛСЯ! Жми «УДАР», чтобы вырваться: ${grab.hits}/${grab.need}`)}
+function grabEnd(free){const g=grab;if(!g)return;grab=null;grabCd=15;const e=g.e;e.att=0;e.bk=null;e.atk=free?1.8:1.3;e.stun=free?1.2:.7;e.flinch=1;
+const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;move(e,dx/d*(free?1.1:.6),dz/d*(free?1.1:.6),.3);
+if(free){say('Вырвался!');SFX.thud({vol:.6,pan:0});shake=.25}else say('Вырвал кусок и отпрянул!')}
+/* удар во время захвата — рывок, чтобы стряхнуть */
+function grabStruggle(){if(!grab||paused||grab.tap>0)return;grab.tap=.14;grab.hits++;P.st=Math.max(0,P.st-3);shake=.2;biteFx={k:'shove',t:0,s:grab.hits%2?1:-1};SFX.swish(6);SFX.flesh(6,{vol:.7,pan:0});
+if(grab.hits>=grab.need)grabEnd(true);else grabSay()}
+
+function biteTick(dt){grabCd-=dt;if(biteFx){biteFx.t+=dt*2.4;if(biteFx.t>=1)biteFx=null}
+if(!grab)return;const g=grab,e=g.e;
+if(!en.includes(e)||P.car!=null||!(e.parts[1].on)){grab=null;grabCd=12;return}
+g.t+=dt;g.tap-=dt;g.next-=dt;e.att=.62;e.hitDone=1;e.stun=0;e.moving=0;
+const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;e.bd=d;e.yaw=Math.atan2(-dx,-dz);
+if(d>1.05)move(e,-dx/d*Math.min(d-1.05,dt*2),-dz/d*Math.min(d-1.05,dt*2),.3);
+/* взгляд сам поворачивается к тому, кто вцепился */
+const want=Math.atan2(-dx,-dz),turn=wrapA(want-P.yaw);P.yaw+=turn*Math.min(1,dt*7);P.pit+=((e.h-(P.h||0)>.3?0:-.16)-P.pit)*Math.min(1,dt*5);
+if(g.next<=0){g.next=.75;g.bites++;SFX.bite();if(g.bites%2)SFX.hurt();biteBlood(e,8);shake=.28;biteDamage(e,.36);biteFx={k:'chew',t:0,s:e.side||1};if(P.hp>0&&g.bites>=4)grabEnd(false);else if(grab)grabSay()}}
+
+/* как дёргается камера от укуса */
+function biteCam(){const o={pit:0,roll:0,y:0};if(!biteFx)return o;const q=Math.sin(cl(biteFx.t)*3.14159),s=biteFx.s,k=biteFx.k;
+if(k==='neck'){o.roll=s*.17*q;o.pit=.07*q}else if(k==='arm'){o.roll=-s*.08*q;o.pit=-.11*q}else if(k==='leg'){o.y=-.2*q;o.pit=-.14*q;o.roll=s*.05*q}
+else if(k==='lunge'){o.pit=.2*q;o.y=-.08*q}else if(k==='pounce'){o.roll=s*.12*q;o.y=-.05*q}else if(k==='shove'){o.roll=s*.1*q}else{o.roll=s*.09*q;o.y=-.04*q}
+return o}
+
+/* ---------- загрызли: падаешь, и тебя начинают есть ---------- */
+function startEating(){let e=P.eater&&en.includes(P.eater)?P.eater:null;
+if(!e)return false;
+grab=null;biteFx=null;dropSave();useAct=null;pickAnim=null;aimWant=false;firing=false;act=null;
+const near=[e].concat(en.filter(o=>o!==e&&o.parts[1].on&&Math.abs(o.h-e.h)<.5&&Math.hypot(o.x-P.x,o.z-P.z)<7).slice(0,2));
+const a0=Math.atan2(-(e.x-P.x),-(e.z-P.z));
+near.forEach((o,i)=>{const a=a0+[0,.95,-1.0][i],d=[.86,1.0,1.02][i]*Math.max(1,o.m);let x=P.x-Math.sin(a)*d,z=P.z-Math.cos(a)*d;if(i&&blocked(x,z,.2,o.lv))return;
+o.x=x;o.z=z;o.yaw=Math.atan2(P.x-x,P.z-z);o.eat=i+1;o.att=0;o.bk=null;o.stun=0;o.moving=0;o.flinch=0;o.fed=1;o.knock=null});
+eating={t:0,yaw:a0,next:.35};document.body.classList.add('eating');say('Тебя загрызли…');SFX.bite();SFX.death();$('hurt').style.opacity=1;return true}
+function eatTick(dt){const q=eating;q.t+=dt;const k=Math.min(1,dt*3.2);
+P.eh+=(.36-P.eh)*k;P.y=0;P.pit+=(.04-P.pit)*k;P.yaw+=wrapA(q.yaw-P.yaw)*k;shake=Math.max(0,shake-dt);
+for(const e of en)if(e.eat)e.t+=dt;
+q.next-=dt;if(q.next<=0){q.next=R(.35,.6);SFX.bite(.7);shake=.16;biteFx={k:'chew',t:0,s:Math.random()<.5?-1:1};const list=en.filter(e=>e.eat);if(list.length)biteBlood(list[Math.random()*list.length|0],7);if(Math.random()<.35){const e=list[0];if(e)SFX.zombie(e.type,{vol:.8,pan:0},'attack')}}
+if(biteFx){biteFx.t+=dt*3;if(biteFx.t>=1)biteFx=null}
+for(const b of blood){b.t-=dt;b.vy-=12*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<(P.h||0)+.03)b.t=0}blood=blood.filter(b=>b.t>0);
+$('hurt').style.opacity=Math.min(1,.55+q.t*.1+(biteFx?.25:0));
+msgT-=dt;if(msgT<=0)$('msg').textContent='';
+if(q.t>4){eating=null;document.body.classList.remove('eating');over();$('menu').querySelector('p').textContent=`Тебя загрызли. Прожито дней: ${day}. Убито заражённых: ${kills}.`}}
+
+Object.assign(SFX,{bite(k=1){
+/* щелчок зубов, хруст и мокрое чавканье */
+click(rr(1500,2200),.4*k);click(rr(700,1000),.35*k,.025);tn({v:.3*k,t:.09,f:150,f2:55});nz({v:.42*k,t:.12,f:1500,f2:300,d:.02});
+for(let i=0;i<3;i++)nz({v:.2*k,t:.07,f:rr(600,1900),type:'bandpass',q:4,d:.07+i*rr(.05,.09)})}});
+
 function rot(yaw,pit,roll){const a=Math.cos(yaw),b=Math.sin(yaw),e=Math.cos(pit),f=Math.sin(pit),c=Math.cos(roll),d=Math.sin(roll),A=[a,0,-b,b*f,e,a*f,b*e,-f,a*e];
 return[A[0]*c+A[3]*d,A[1]*c+A[4]*d,A[2]*c+A[5]*d,-A[0]*d+A[3]*c,-A[1]*d+A[4]*c,-A[2]*d+A[5]*c,A[6],A[7],A[8]]}
 const COL={steel:C(0x34373b),dark:C(0x1c1e21),black:C(0x0b0c0d),blade:C(0xaab0b6),edge:C(0xe2e6ea),wood:C(0x7a4220),wood2:C(0x59301a),bake:C(0x4a2014),skin:C(0xb58a70),glove:C(0x24251f),sleeve:C(0x424a32),cuff:C(0x2b3022),tape:C(0x26231e),brass:C(0xc59a3c),red:C(0x6a0507)};
@@ -2174,7 +2308,7 @@ const prog=cl((p-.14)/.68),n=Math.floor(prog*9);const dir=[el[0]-wr[0],el[1]-wr[
 if(gore){const v=mid(wr,el,.28);wb(v[0],v[1]+.045,v[2]+.02,.06,.025,.05,n>4?C(0xa84038):COL.red,8,3)}
 const c_=mid(wr,el,.14+prog*.38),an=prog*9*6.283,roll=[c_[0]+Math.sin(an)*.05,c_[1]+Math.cos(an)*.1,c_[2]+Math.sin(an)*.075];if(p<.86){limb(c_,roll,.014,C(0xe2ddd0),7);wb(roll[0],roll[1],roll[2],.055,.05,.055,C(0xeae6dc),7,2,1.5708,.6);hand(roll[0]+.01,roll[1]-.01,roll[2]+.02,1,[.34,-.3,.02])}}
 TF=null}
-function drawViewmodel(t,asp){if(driving())return;localTex=4;const ax=Math.max(.5,Math.min(1.25,asp*.72));
+function drawViewmodel(t,asp){if(driving()||eating)return;localTex=4;const ax=Math.max(.5,Math.min(1.25,asp*.72));
 if(useAct){drawUse();localTex=1;return}
 const W=P.w;let[x,y,z,yaw,pit,roll]=POSE[W];x*=ax;if(asp<1){z-=.06;y-=.01}
 const mv=moveK*(1-runK),bs=Math.sin(P.bob),bc=Math.abs(Math.cos(P.bob));
@@ -2192,6 +2326,7 @@ const kick=rec*(W===3?1:W===5?.45:.7);z+=kick*(W===3?.1:.05);y+=kick*.012;pit+=k
 NOLEFT=false;if(pickAnim){const k=pickAnim.t,q=sm01(k/.22)*(1-sm01((k-.78)/.22));y-=q*.14;x+=q*.09*ax;roll+=q*.2;pit-=q*.18;NOLEFT=k<.9;if(pickAnim.d&&pickAnim.d.t==='wpn'&&pickAnim.d.w===W)y-=.4*(1-sm01((k-.74)/.26))}
 if(landK>0)y-=Math.sin(landK*3.14159)*.035;
 y-=ease(equip)*.3;pit-=ease(equip)*.6;
+if(grab){y-=.05;z+=.03}if(biteFx){const q=Math.sin(cl(biteFx.t)*3.14159),k=biteFx.k;if(k==='shove'){z-=q*.17;y+=q*.05;pit+=q*.2}else if(k==='arm'||k==='chew'){x-=biteFx.s*q*.07;y-=q*.08;roll+=biteFx.s*q*.3}else{y-=q*.09;z+=q*.05}}
 {const want=!act&&!rig&&!pickAnim?sm01((-P.pit-.65)/.4)*(1-aimK)*(1-Math.min(1,rec)):0;handDown+=(want-handDown)*.25;const lk=handDown;y-=lk*(W===6?.4:.07);x+=lk*.025*ax}
 {const pr=cl((1.05-P.eh)/.6),sw=Math.sin(P.bob)*moveK;y-=pr*.018;x+=pr*sw*.028;roll+=pr*sw*.09;z-=pr*Math.abs(sw)*.03}
 [x,y,z,yaw,pit,roll]=aimPose(W,[x,y,z,yaw,pit,roll],t);
