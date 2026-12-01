@@ -6,7 +6,7 @@
 <title>Мёртвая зима</title>
 <style>
 /* layout: полноэкранный canvas, HUD по углам, панели поверх. Всегда тёмная палитра */
-:root{color-scheme:dark;--bg:#14171a;--fg:#e4e2da;--dim:#9aa0a2;--rust:#b4532a;--blood:#8e0f12;--panel:rgba(18,21,24,.9);--line:#4a5054}
+:root{color-scheme:dark;--bg:#14171a;--fg:#e4e2da;--dim:#9aa0a2;--rust:#8b8b50;--blood:#8e0f12;--panel:rgba(17,20,17,.93);--line:#4a5143}
 html,body{height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--fg);font-family:"PT Sans Narrow","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 canvas,#zone,#tb,#top,#slots{touch-action:none}button{touch-action:manipulation}#tb button{touch-action:none}
@@ -134,12 +134,13 @@ body.eating #tb,body.eating #zone,body.eating #slots,body.eating #stats,body.eat
 <div id="top"><button data-m="craft">Крафт</button><button data-m="bag">Рюкзак</button><button data-m="map">Карта</button><button data-m="pause" aria-label="Пауза">II</button></div>
 <div class="screen" id="menu"><div class="in">
 <h1>Мёртвая зима</h1>
-<p>Россия, после катастрофы. Посёлок занесло снегом, а по улицам бродят заражённые. Ешь, пей, грейся, мастери оружие и переживи как можно больше ночей.</p>
+<p>ЗОНА ОТЧУЖДЕНИЯ. После катастрофы здесь не осталось безопасных мест. Следи за голодом, жаждой, температурой, кровопотерей, инфекцией и радиацией. Ищи припасы, избегай выбросов и не доверяй тишине.</p>
 <p id="saveInfo" hidden></p>
 <button class="go" id="cont" hidden>Продолжить</button> <button class="go" id="start">Начать выживать</button> <button id="gfxBtn">Настройки графики</button> <button id="ctrlBtn">Управление</button>
 <p class="touchtext"><b>Управление:</b> веди пальцем в левой нижней части экрана, чтобы идти. Веди по остальному экрану, чтобы смотреть. Кнопку удара можно держать и одновременно тянуть пальцем для прицеливания. «Бег», «Присесть» и «Лечь» включаются и выключаются касанием. Двери открываются и закрываются кнопкой действия. Удобнее играть, повернув телефон горизонтально.</p>
 <p class="desk"><b>Компьютер:</b> WASD — ходьба, Shift — бег, пробел — прыжок, Z — присесть, X — лечь, мышь — обзор (если курсор не захватился, веди с зажатой кнопкой), клик — удар или выстрел, E — взять, открыть дверь или сесть в машину, M — карта (если она найдена), R — зарядить, 1–6 — оружие, C — крафт, I — рюкзак, Esc или P — пауза.</p>
 <p class="touchtext"><b>Значки на кнопках:</b></p><div id="iconHelp" class="touchtext"></div>
+<p><b>Хардкорный режим:</b> укусы вызывают инфекцию и кровотечение. Бинт останавливает кровь, аптечка снижает инфекцию. В отмеченных районах есть радиация: не задерживайся там. Голод, жажда и холод быстрее истощают персонажа; при критических значениях здоровье и силы падают.</p>
 <p><b>Укусы:</b> заражённые кусают в шею, руку и ногу, прыгают и наваливаются на лежачего. Если один вцепился и грызёт, быстро жми красную кнопку удара (на компьютере кнопку мыши), чтобы вырваться.</p>
 <p><b>Быстрые ячейки:</b> четыре ячейки на экране (на компьютере клавиши 1–4). Нажми на оружие, чтобы взять его, нажми ещё раз, чтобы убрать и остаться с кулаками. Еду, воду, бинты и топливо клади в ячейки из рюкзака. Пустая ячейка открывает рюкзак.
 <p><b>Прицел:</b> с ПМ, обрезом или АК-74 появляется кнопка «Прицел» (на компьютере правая кнопка мыши или клавиша V). В прицеле пули летят заметно точнее, а ходишь ты медленнее.</p>
@@ -378,7 +379,7 @@ crash(k){nz({v:.7*k,t:.35,f:2600,f2:180,rev:.3});tn({v:.4*k,t:.25,f:110,f2:40,ty
 carHit(){nz({v:.5,t:.2,f:700,f2:120,rev:.15});tn({v:.3,t:.14,f:95,f2:45,type:'sine'})},
 pour(){for(let i=0;i<7;i++)nz({v:.18,t:.12,f:500+i*60,type:'bandpass',q:5,d:i*.14})}});
 /* ---------- мир ---------- */
-const R=(a,b)=>a+Math.random()*(b-a),SIZE=190;
+const R=(a,b)=>a+Math.random()*(b-a),SIZE=240;
 let statics=[],solids=[],nodes=[],houses=[];
 const MATS={};
 for(const[m,l]of[[1,[0xc3ccd1,0xcfd6da,0xd5dce0,0xdfe5e8]],[2,[0x45494c,0x4b4e50]],[3,[0x5b3f2a,0x33231a,0x3c2b1e,0x4a3328,0x4a2c1e,0x4a2f25,0x4a3b30,0x2b1d14,0x3f7391,0x5a4a40]],[4,[0x8b8d88,0x5d605c,0x666a66,0xb9b2a3,0xa9a294,0x55504a,0x6e3b2c]],[5,[0x7b2f25,0x486050,0x9a8f6a,0x3d5570,0x777777,0xe8e8e0]],[6,[0xd9d8d0]],[9,[0x9fc3d6,0x1a2025,0x35444e,0x1d262b]],[10,[0x8a6a24,0xc9a238]]])for(const h of l)MATS[h]=m;
@@ -647,7 +648,7 @@ for(const i of[-1.1,1.1])for(const j of[-.75,.75]){const wx=x+i*Math.cos(a)+j*Ma
 S(x-.2*Math.cos(a),1.54,z+.2*Math.sin(a),1.64,.18,1.42,0xdfe5e8,a,0,1);S(x+1.2*Math.cos(a),1.02,z-1.2*Math.sin(a),.85,.14,1.3,0xdfe5e8,a,0,1);for(const j of[-.5,.5]){S(x+1.72*Math.cos(a)+j*Math.sin(a),.75,z-1.72*Math.sin(a)+j*Math.cos(a),.06,.18,.26,0xd9d2b0,a,0,1)}solid(x,z,Math.abs(Math.cos(a))>.7?3.4:1.8,Math.abs(Math.cos(a))>.7?1.8:3.4,1.5);loot('metal',x+2.5,z+2.2)}
 function loot(t,x,z){nodes.push({t,x,z,hp:1,taken:0})}
 /* ---------- военная база на севере ---------- */
-const ZMIN=-282,BASEW=54,BASE={x0:-48,x1:48,z0:-224,z1:-156,cx:0,cz:-190};
+const ZMIN=-332,BASEW=54,BASE={x0:-48,x1:48,z0:-224,z1:-156,cx:0,cz:-190};
 const MIL=['a545','a545','a9','shot','bandage','can','can','clean','powder','metal','tape','cloth','medkit'],ARMS=['a545','a545','a545','a9','a9','shot','powder','powder','metal','tape'],BUNK=['cloth','cloth','can','bread','clean','a545','bandage','alcohol','a9','tape'],PARTS=['battery','fuel','fuel','metal','metal','nails','tape','powder','wood','cloth'];
 const OLIVE=0x4d5440,CONC=0x8b8d88;
 function bunk(K,u,v){bed(K,u,v,.95,1.9,0x4d5440,0x33363a);for(const a of[-.45,.45])for(const b of[-.9,.9])K.b(u+a,1.05,v+b,.06,1.9,.06,0x33363a,5);K.b(u,1.62,v,.95,.08,1.9,0x33363a,5);K.b(u,1.72,v,.88,.14,1.8,0xb0a894,7);K.b(u,1.81,v+.2,.9,.06,1.3,0x4d5440,7)}
@@ -749,7 +750,10 @@ let k=0;tries=0;while(k<420&&tries++<8000){const x=R(-SIZE+2,SIZE-2),z=R(-SIZE+2
 for(let i=-SIZE-6;i<=SIZE+6;i+=6)for(const s of[-1,1]){{const x=i+R(-1,1),z=s*(SIZE+R(3.5,9));spruce(x,s<0&&Math.abs(x)<BASEW+3?z-108:z,R(1.1,1.9))}spruce(s*(SIZE+R(3.5,9)),i+R(-1,1),R(1.1,1.9))}
 const bank=(x,z,w,h,d)=>{if(!reserved(x,z,Math.max(w,d)/2+.2))S(x,0,z,w,h,d,0xcfd6da,0,0,DRIFT)};
 for(const r of ROADS)for(let i=-SIZE;i<=SIZE;i+=4.4)for(const s of[-1,1]){if(nearRoad(1000,i,5))continue;bank(r+s*R(4.1,4.8),i,R(1.2,2.4),R(.25,.65),R(2,3.8));bank(i,r+s*R(3.6,4.3),R(2,3.8),R(.25,.6),R(1,2))}
-for(let i=0;i<380;i++){const x=R(-SIZE,SIZE),z=R(-SIZE,SIZE);if(nearRoad(x,z,5)||reserved(x,z,2))continue;if(i%3)bank(x,z,R(1,3.5),R(.15,.5),R(1,2.5));else for(let j=0;j<5;j++)S(x+R(-.4,.4),.2,z+R(-.4,.4),.05,R(.25,.55),.05,0x7a6a48,0,0,4,0)}buildBase();buildFloors();bake()}
+for(let i=0;i<380;i++){const x=R(-SIZE,SIZE),z=R(-SIZE,SIZE);if(nearRoad(x,z,5)||reserved(x,z,2))continue;if(i%3)bank(x,z,R(1,3.5),R(.15,.5),R(1,2.5));else for(let j=0;j<5;j++)S(x+R(-.4,.4),.2,z+R(-.4,.4),.05,R(.25,.55),.05,0x7a6a48,0,0,4,0)}buildBase();buildFloors();
+/* секретный вход в старый подземный бункер на восточной окраине леса */
+S(132,.18,-118,8,.36,7,0x666a68,0,0,0,0,4);S(132,1.15,-121,5.2,2.3,.55,0x555a59,0,0,0,0,4);S(132,2.25,-121,5.8,.22,.8,0x414746,0,0,0,0,4);S(132,.48,-117.8,2.1,.12,3.8,0x333a39,0,0,0,0,5);S(132,.62,-117.8,1.5,.08,2.8,0x737a76,0,0,0,0,5);S(132,1.65,-120.55,1.4,.08,.06,0x9a9c8c,0,0,0,0,10);solid(132,-121,5.5,1.1,2.5);
+ bake()}
 /* препятствия: сетка для быстрого поиска. [x0,z0,x1,z1,высота для обзора, окно от, окно до] */
 let sgrid=new Map(),spots=[],doors=[],builds=[],benches=[],worldSeed=1;
 const CELL=6,ck_=(i,j)=>(i+200)*1000+j+200;
@@ -769,13 +773,13 @@ for(const d of h.doors){const v=Math.hypot(d.out[0]-(a?T.x:e.x),d.out[1]-(a?T.z:
 const from=a?best.in:best.out,to=a?best.out:best.in,ax=to[0]-from[0],az=to[1]-from[1],l=Math.hypot(ax,az),side=Math.abs((e.x-from[0])*az-(e.z-from[1])*ax)/l,along=((e.x-from[0])*ax+(e.z-from[1])*az)/l;
 return side<.45&&along>-.5?to:from}
 /* ---------- состояние ---------- */
-let P,inv,en,gibs,drops,blood,decals,fires,flakes,time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
+let P,inv,en,gibs,drops,blood,decals,fires,flakes,wildlife=[],time,day,kills,run=false,paused=true,spawnT,shake=0,flash=0,cd=0,swing=0,msgT=0,gore=true;
 const WN=['Нож','Топор','ПМ','Обрез','Мачете','АК-74','Кулаки'],ORDER=[6,0,4,1,2,3,5],AMMO={2:'a9',3:'shot',5:'a545'},MAGMAX={2:8,3:2,5:30},melee=w=>!AMMO[w];
 let corpses=[],shells=[],rec=0,equip=0,lastW=0,reloadT=0,reloadDur=1.4,act=null,useAct=null,pickAnim=null,combo=0,comboT=0,runK=0,moveK=0,runBlock=0,landK=0,breathT=0,heartT=0,crackT=0,lootT=18,HL=0,NOHAND=false;
-function reset(seed){biteReset();worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,fl:0,lv:0,h:0,stance:0,eh:1.65,car:null,mark:null,hasMap:false,pack:null,sil:{},charge:60,light:false,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:70,water:65,warm:85,st:100,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
+function reset(seed){biteReset();worldSeed=seed||(1+Math.floor(Math.random()*2e9));{const real=Math.random;let a=worldSeed>>>0;Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};try{build()}finally{Math.random=real}}resetCars();P={x:0,z:4,y:0,vy:0,fl:0,lv:0,h:0,stance:0,eh:1.65,car:null,mark:null,hasMap:false,pack:null,sil:{},charge:60,light:false,baseCd:0,gear:{},bag:[],yaw:0,pit:-.15,hp:100,food:62,water:58,warm:78,st:88,infection:0,rad:0,bleed:0,w:6,own:[0,0,0,0,0,0,1],mag:[0,0,0,0,0,0,0],bob:0};
 inv={wood:0,metal:0,cloth:0,can:0,bread:0,dirty:0,clean:0,bandage:0,a9:0,shot:0,a545:0,nails:0,tape:0,powder:0,alcohol:0,medkit:0,soup:0,fuel:0};
 corpses=[];shells=[];rec=0;reloadT=0;equip=0;lastW=6;act=null;useAct=null;pickAnim=null;runK=0;moveK=0;lootT=18;aimWant=false;aimK=0;
-en=[];gibs=[];blood=[];decals=[];fires=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
+en=[];gibs=[];blood=[];decals=[];fires=[];wildlife=[];flakes=[...Array(600)].map(()=>[R(-15,15),R(0,9),R(-15,15)]);
 time=.3;day=1;kills=0;spawnT=20;spawnItems();for(let i=0;i<3;i++)spawn(32,50,i?undefined:'walker')}
 function say(t){$('msg').textContent=t;msgT=3.5}
 /* ---------- заражённые: виды ---------- */
@@ -1062,7 +1066,7 @@ function reload(){if(P.car!=null)return;const w=P.w;if(melee(w)||reloadT>0||useA
 const USE={can:{dur:3.6,ev:[[.1,'canOpen'],[.32,'spoon'],[.4,'chew'],[.54,'spoon'],[.62,'chew'],[.76,'spoon'],[.84,'chew'],[.95,'sigh']]},bread:{dur:2.8,ev:[[.24,'chewH'],[.47,'chewH'],[.7,'chewH']]},clean:{dur:2.9,ev:[[.08,'canOpen'],[.32,'gulp'],[.44,'gulp'],[.56,'gulp'],[.68,'gulp'],[.84,'sigh']]},dirty:{dur:2.9,ev:[[.08,'canOpen'],[.32,'gulp'],[.44,'gulp'],[.56,'gulp'],[.68,'gulp'],[.86,'sigh']]},medkit:{dur:4.2,ev:[[.1,'canOpen'],[.22,'wrap'],[.36,'wrap'],[.5,'wrap'],[.64,'wrap'],[.76,'wrap'],[.9,'sigh']]},soup:{dur:3.8,ev:[[.1,'spoon'],[.32,'spoon'],[.4,'gulp'],[.54,'spoon'],[.62,'gulp'],[.76,'spoon'],[.84,'gulp'],[.95,'sigh']]},bandage:{dur:3.2,ev:[[.18,'wrap'],[.32,'wrap'],[.46,'wrap'],[.6,'wrap'],[.74,'wrap'],[.9,'sigh']]}};
 function consume(k){if(useAct||!inv[k]){return}inv[k]--;useAct={k,t:0,dur:USE[k].dur,i:0};act=null;reloadT=0;resume()}
 function updateUse(dt){const u=useAct;u.t+=dt;const p=u.t/u.dur,ev=USE[u.k].ev;while(u.i<ev.length&&p>=ev[u.i][0]){const n=ev[u.i++][1];if(n==='chew')SFX.chew(false);else if(n==='chewH')SFX.chew(true);else SFX[n]()}
-if(p>=1){useAct=null;const e=EAT[u.k];P[e[0]]=Math.min(100,P[e[0]]+e[1]);if(u.k==='dirty'){P.hp=Math.max(1,P.hp-8);say('Мутит от грязной воды…')}else if(u.k==='soup'){P.water=Math.min(100,P.water+20);P.warm=Math.min(100,P.warm+25)}say(u.k==='bandage'||u.k==='medkit'?'Рана перевязана':u.k==='clean'?'Жажда утолена':'Стало сытнее');equip=1}}
+if(p>=1){useAct=null;const e=EAT[u.k];P[e[0]]=Math.min(100,P[e[0]]+e[1]);if(u.k==='dirty'){P.hp=Math.max(1,P.hp-8);P.infection=Math.min(100,(P.infection||0)+12);say('Грязная вода: риск заражения вырос')}else if(u.k==='soup'){P.water=Math.min(100,P.water+20);P.warm=Math.min(100,P.warm+25)}if(u.k==='bandage'){P.bleed=Math.max(0,(P.bleed||0)-55);say('Кровотечение перевязано')}else if(u.k==='medkit'){P.infection=Math.max(0,(P.infection||0)-24);P.bleed=Math.max(0,(P.bleed||0)-25);say('Обработал раны: инфекция снизилась')}else if(u.k==='clean')say('Жажда утолена');else if(u.k!=='soup')say('Стало сытнее');equip=1}}
 /* ---------- рубка, подбор, действия ---------- */
 function front(n,d){const dx=n.x-P.x,dz=n.z-P.z,l=Math.hypot(dx,dz);return l<d&&(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/(l||1)>.5}
 function chop(w){const n=nodes.find(n=>n.t==='tree'&&front(n,2.4));if(!n||n.hp<=0)return;
@@ -1152,7 +1156,7 @@ function dropWeapon(w){if(!P.own[w]||w===6||useAct||reloadT>0)return;P.own[w]=0;
 function scrapWeapon(w){if(!P.own[w]||w===6)return;const out=Object.assign({},WSCRAP[w]),k=AMMO[w];if(P.sil[w])out.sil=1;if(k&&P.mag[w])out[k]=(out[k]||0)+P.mag[w];if(!fits({},out)){say('Нет места в рюкзаке');return}P.own[w]=0;P.sil[w]=0;P.mag[w]=0;if(P.w===w){P.w=6;act=null}for(const q in out)inv[q]+=out[q];syncBag();SFX.craft();say('Оружие разобрано')}
 /* ---------- постройки: верстак и ящик-склад ---------- */
 const STORE_SIZE=24;
-function addBuild(t,x,z,yaw,store){const b={t,x,z,yaw,s:solid(x,z,t==='bench'?.95:.8,t==='bench'?.95:.8,t==='bench'?.95:.8)};if(t==='box'){b.store=store||[];while(b.store.length<STORE_SIZE)b.store.push(null)}builds.push(b);return b}
+function addBuild(t,x,z,yaw,store){const wall=t==='barricade',b={t,x,z,yaw,s:solid(x,z,wall?1.9:t==='bench'?.95:.8,wall?.28:t==='bench'?.95:.8,wall?1.15:t==='bench'?.95:.8)};if(t==='box'){b.store=store||[];while(b.store.length<STORE_SIZE)b.store.push(null)}builds.push(b);return b}
 function placeSpot(){if(P.h>.05||shaftAt(P.x,P.z))return null;const x=P.x-Math.sin(P.yaw)*1.5,z=P.z-Math.cos(P.yaw)*1.5;
 if(blocked(x,z,.55)||!los(P.x,1,P.z,x,.5,z,.1)||doors.some(d=>!d.lv&&doorDist(d,x,z)<1.1)||en.some(e=>Math.hypot(e.x-x,e.z-z)<.9)||nodes.some(n=>Math.hypot(n.x-x,n.z-z)<1)||builds.some(b=>Math.hypot(b.x-x,b.z-z)<1.1))return null;return[x,z]}
 function place(t){const p=placeSpot();if(!p)return false;addBuild(t,p[0],p[1],P.yaw);SFX.thud({vol:.4,pan:0});return true}
@@ -1163,7 +1167,7 @@ const doorCanFix=()=>{const d=nearDoor();return!!d&&(d.broken||d.hp<220)};
 function focusBuild(){return builds.find(b=>P.h<.6&&front(b,2.3)&&los(P.x,P.eh+P.y+P.h,P.z,b.x,.8,b.z,2))}
 function dismantleBuild(b){const i=builds.indexOf(b);if(i<0||(b.store&&b.store.some(Boolean)))return;builds.splice(i,1);b.s[7]=true;for(const[t,n]of b.t==='bench'?[['wood',6],['metal',3],['nails',4]]:[['wood',5],['nails',3]])addItem(t,b.x+R(-.3,.3),b.z+R(-.3,.3),{n});SFX.chop()}
 function drawBuilds(far,range){for(const b of builds){if(far(b.x,b.z,Math.min(range,45)))continue;const c=Math.cos(b.yaw),s=Math.sin(b.yaw),q=(u,y,v,sx,sy,sz,col,mt=3,me=0)=>box(b.x+u*c+v*s,y,b.z-u*s+v*c,sx,sy,sz,C(col),b.yaw,0,0,me,mt);
-if(b.t==='box'){q(0,.34,0,.86,.6,.56,0x8a6a3c);for(const u of[-.3,.3])q(u,.34,0,.07,.64,.6,0x3a2d20,5);q(0,.69,0,.9,.12,.6,0x6a4a2a);q(0,.52,.29,.14,.12,.03,0xc8a040,10);q(0,.3,.29,.36,.16,.012,0xd8d0b0,7)}
+if(b.t==='barricade'){q(0,.52,0,1.9,.12,.24,0x60452f);for(const u of[-.78,-.26,.26,.78]){q(u,.48,0,.1,.95,.32,0x725236);q(u,.98,0,.12,.12,.38,0x4c3928)}for(const u of[-.55,.55])q(u,.55,.17,.48,.12,.025,0x4b4d4a,5)}else if(b.t==='box'){q(0,.34,0,.86,.6,.56,0x8a6a3c);for(const u of[-.3,.3])q(u,.34,0,.07,.64,.6,0x3a2d20,5);q(0,.69,0,.9,.12,.6,0x6a4a2a);q(0,.52,.29,.14,.12,.03,0xc8a040,10);q(0,.3,.29,.36,.16,.012,0xd8d0b0,7)}
 else{q(0,.86,0,1.2,.1,.66,0x8a6a3c);for(const u of[-.52,.52])for(const v of[-.25,.25])q(u,.42,v,.09,.82,.09,0x4a3328);q(0,.3,0,1.08,.06,.54,0x5b3f2a);q(-.38,.99,.1,.22,.16,.2,0x55595d,5);q(-.38,1.1,.1,.26,.06,.07,0x9aa0a4,14);q(.14,.935,-.06,.3,.03,.05,0x6a4628);q(.3,.945,-.06,.06,.05,.17,0x55595d,5);q(.4,.93,.18,.34,.02,.05,0xb6bec4,14);q(-.05,.97,.18,.12,.12,.12,0x486050,5,2);q(.35,.4,0,.34,.18,.3,0x7b2f25,5);q(-.2,.39,0,.4,.14,.34,0x666a6e,5)}}}
 /* склад */
 let curBox=null;
@@ -1179,6 +1183,7 @@ const gun=(w,name,desc,need,bench=true)=>RC('wpn',name,'w'+w,desc,need,{bench,du
 const gear=(k,need,bench)=>RC('gear',GEAR[k][0],k,GEAR[k][1],need,{bench,dur:4,cond:()=>P.gear[k]?'Уже есть':'',make:()=>{P.gear[k]=1;syncBag()}});
 const RECIPES=[
 RC('camp','Костёр','fire','Греет и позволяет готовить. Горит около 2 минут.',{wood:4},{make:()=>fires.push({x:P.x-Math.sin(P.yaw)*1.6,z:P.z-Math.cos(P.yaw)*1.6,t:130}),cond:()=>{if(P.h>.05)return'Костёр можно развести только на первом этаже или на улице';const x=P.x-Math.sin(P.yaw)*1.6,z=P.z-Math.cos(P.yaw)*1.6;return blocked(x,z,.2)||!los(P.x,1,P.z,x,.5,z,.1)?'Здесь нет места':''}}),
+RC('camp','Баррикада','wall','Деревянное укрытие от заражённых. Можно разобрать.',{wood:12,nails:8},{dur:5,make:()=>place('barricade'),cond:()=>placeSpot()?'':'Здесь нет места'}),
 RC('camp','Верстак','bench','Ставится перед тобой. Нужен для патронов и сложного оружия. Такой же стоит в каждом гараже.',{wood:10,metal:6,nails:8},{dur:4,make:()=>place('bench'),cond:()=>placeSpot()?'':'Здесь нет места'}),
 RC('camp','Ящик-склад','box','Ставится перед тобой. Хранит вещи и оружие: 24 ячейки.',{wood:8,nails:6},{dur:3,make:()=>place('box'),cond:()=>placeSpot()?'':'Здесь нет места'}),
 RC('camp','Укрепить или починить дверь','door','Подойди к двери. Укреплённая держится вдвое дольше, выломанная встанет на место.',{wood:4,nails:6},{dur:3,make:fixDoor,cond:()=>doorCanFix()?'':nearDoor()?'Дверь уже укреплена':'Рядом нет двери'}),
@@ -1296,7 +1301,7 @@ if(d.hp>100)for(const o of[-.062,.062]){for(const y of[.75,1.55])part(len/2,y,o,
 const SAVE_KEY='mz-save';let saveT=10;
 const r2=v=>Math.round(v*100)/100;
 function saveData(){const items=Object.assign({},inv);if(useAct)items[useAct.k]++;
-return{v:1,w:2,quick:syncQuick(),qseen:P.qseen,fl:r2(P.fl),cars:cars.map(v=>[v.t,r2(v.x),r2(v.z),r2(v.yaw),r2(v.fuel),r2(v.hp),v.col]),car:P.car,mark:P.mark,hasMap:!!P.hasMap,ex:1,pack:P.pack,sil:P.sil,charge:r2(P.charge),light:!!P.light,seed:worldSeed,gear:P.gear,bag:syncBag(),builds:builds.map(b=>({t:b.t,x:r2(b.x),z:r2(b.z),yaw:r2(b.yaw),store:b.store})),gore,time,day,kills,inv:items,P:{x:r2(P.x),z:r2(P.z),yaw:r2(P.yaw),pit:r2(P.pit),hp:r2(P.hp),food:r2(P.food),water:r2(P.water),warm:r2(P.warm),st:r2(P.st),w:P.w,own:P.own,mag:P.mag,stance:P.stance},
+return{v:1,w:2,quick:syncQuick(),qseen:P.qseen,fl:r2(P.fl),cars:cars.map(v=>[v.t,r2(v.x),r2(v.z),r2(v.yaw),r2(v.fuel),r2(v.hp),v.col]),car:P.car,mark:P.mark,hasMap:!!P.hasMap,ex:1,pack:P.pack,sil:P.sil,charge:r2(P.charge),light:!!P.light,seed:worldSeed,gear:P.gear,bag:syncBag(),builds:builds.map(b=>({t:b.t,x:r2(b.x),z:r2(b.z),yaw:r2(b.yaw),store:b.store})),gore,time,day,kills,inv:items,P:{x:r2(P.x),z:r2(P.z),yaw:r2(P.yaw),pit:r2(P.pit),hp:r2(P.hp),food:r2(P.food),water:r2(P.water),warm:r2(P.warm),st:r2(P.st),infection:r2(P.infection||0),rad:r2(P.rad||0),bleed:r2(P.bleed||0),w:P.w,own:P.own,mag:P.mag,stance:P.stance},
 drops:drops.map(d=>[d.t,r2(d.x),r2(d.z),r2(d.yaw),d.n,d.w===undefined?-1:d.w,d.mag||0,d.air?0:r2(d.y),d.sil||0,d.lv||0]),
 nodes:nodes.map((n,i)=>[i,r2(n.taken||0),r2(n.hp)]).filter(q=>q[1]>0||(nodes[q[0]].t==='tree'&&q[2]<3)),
 doors:doors.map(d=>(d.broken?2:d.open?1:0)+':'+Math.round(d.hp)),fires:fires.map(f=>[r2(f.x),r2(f.z),r2(f.t)])}}
@@ -1402,7 +1407,7 @@ if(!jeep)q(0,1.37,-1.13,W-.28,.74,.025,glass,9,0,.5);
 q(0,1.36,jeep?.82:.74,W-.3,.4,.025,glass,9,0,jeep?-.3:-.62)}
 if(v.hp<T.hp*.45){q(.3,jeep?1.09:1.035,1.3,.3,.012,.4,C(0x2a1a12),7,0,0,0,.4);if(v.hp<T.hp*.25&&!depthPass)for(let i=0;i<7;i++){const k=(performance.now()/1400+i/7)%1,p=carW(v,Math.sin(i*3)*.3,1.45);box(p[0]+Math.sin(i+k*5)*.2*k,1.1+k*1.5,p[1],.1+k*.28,.1+k*.28,.1+k*.28,[.2-k*.05,.2-k*.05,.21],i+k*2,0,0,3,7)}}}
 /* ---------- карта: сначала её нужно найти ---------- */
-const MAPB={x0:-192,x1:192,z0:ZMIN-2,z1:192};
+const MAPB={x0:-242,x1:242,z0:ZMIN-2,z1:242};
 const BNAME={shop:'Магазин',apteka:'Аптека',police:'Полиция',school:'Школа',medpunkt:'Медпункт',post:'Почта',canteen:'Столовая',garage:'Гараж',barn:'Амбар',warehouse:'Склад',club:'Клуб',church:'Церковь',kpp:'КПП',kazarma:'Казарма',shtab:'Штаб',arsenal:'Оружейная',hangar:'Ангар'};
 const BCOL={shop:'#d9903a',canteen:'#d9903a',apteka:'#d65a5a',medpunkt:'#d65a5a',police:'#5a86c8',arsenal:'#5a86c8',garage:'#9aa4ae',warehouse:'#9aa4ae',barn:'#9aa4ae',hangar:'#9aa4ae',kpp:'#7d8a58',kazarma:'#7d8a58',shtab:'#7d8a58'};
 let mapNear=false,mapView=null;
@@ -1729,10 +1734,10 @@ function update(dt){if(eating){eatTick(dt);return}
 time+=dt/300;if(time>=1){time-=1;day++;say('Наступил день '+day)}
 cd-=dt;rec=Math.max(0,rec-dt*(1.5+rec*7));equip=Math.max(0,equip-dt*3);flash-=dt;shake=Math.max(0,shake-dt);if(P.w!==lastW){lastW=P.w;equip=1;reloadT=0;act=null}
 for(const q of shells){q.t-=dt;q.vy-=5*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.a+=dt*14}shells=shells.filter(q=>q.t>0);
-updateActions(dt);lightTick(dt);aimTick(dt);lureT-=dt;heardT-=dt;updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*1.3;if(pickAnim.t>=1)pickAnim=null}
+updateActions(dt);wildlifeTick(dt);lightTick(dt);aimTick(dt);lureT-=dt;heardT-=dt;updateCorpses(dt);updateItems(dt);if(pickAnim){pickAnim.t+=dt*1.3;if(pickAnim.t>=1)pickAnim=null}
 let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1],s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0];const l=Math.min(1,Math.hypot(f,s)),len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
 if(P.stance&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&l>.3){P.stance=0;stanceButtons()}if(P.car==null)P.eh+=(EYE[P.stance]-P.eh)*Math.min(1,dt*7);updateCars(dt);updateDoors(dt);saveT-=dt;if(saveT<=0){saveT=8;saveGame()}
-const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&!windedNow()&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*(1-.42*aimK)*(grab?0:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-15*packStat('stam'):13)*dt));
+const sprint=P.car==null&&!aimWant&&(keys.ShiftLeft||sprintOn||joyRun)&&!P.stance&&l>.3&&f>-.2&&!windedNow()&&!useAct&&reloadT<=0,v=(sprint?6.2:3.4)*SPEED[P.stance]*(useAct?.5:1)*(1-.42*aimK)*(grab?0:1)*dt;P.st=Math.max(0,Math.min(100,P.st+(sprint?-21*packStat('stam'):8)*dt));
 const aim=sprint&&!act&&runBlock<=0&&!firing?1:0;runK+=(aim-runK)*Math.min(1,dt*7);
 const sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),ox=P.x,oz=P.z;if(P.car==null)move(P,(-sn*f+cs*s)*v,(-cs*f-sn*s)*v,.35);{const was=P.lv||0;towerStep(P);if(P.lv!==was)say((P.lv+1)+'-й этаж')}bodyTick(dt);const went=Math.hypot(P.x-ox,P.z-oz);moveK+=((went>dt*.5?1:0)-moveK)*Math.min(1,dt*8);
 const inside=!!houseOf(P.x,P.z),surf=inside?'wood':isRoad(P.x,P.z)?'road':'snow';
@@ -1741,10 +1746,18 @@ P.vy-=13*dt;const air=P.y>0;P.y+=P.vy*dt;if(P.y>.55&&towerAt(P.x,P.z)){P.y=.55;P
 breathT-=dt;if(breathT<=0){const tired=P.st<35;if(sprint||tired){SFX.breath(tired?1:.6);breathT=tired?.75:.95}else breathT=.3}
 if(P.hp<30){heartT-=dt;if(heartT<=0){SFX.heart();heartT=.55+P.hp/60}}
 if(firing&&P.w!==3&&(grab||P.w<7))attack();
-P.food=Math.max(0,P.food-dt*(sprint?.17:.09));P.water=Math.max(0,P.water-dt*(sprint?.23:.12));
-const nf=nearFire();P.warm=Math.max(0,Math.min(100,P.warm+dt*(nf?9:inside?.8:P.car!=null&&cars[P.car].hp>0&&cars[P.car].fuel>0?.7:-(.18+night()*.45)*(P.gear.coat?.5:1)*packStat('cold'))));
+P.food=Math.max(0,P.food-dt*(sprint?.235:.125));P.water=Math.max(0,P.water-dt*(sprint?.32:.17));
+const nf=nearFire();P.warm=Math.max(0,Math.min(100,P.warm+dt*(nf?7:inside?1.0:P.car!=null&&cars[P.car].hp>0&&cars[P.car].fuel>0?1.0:-(.34+night()*.72)*(P.gear.coat?.55:1)*packStat('cold'))));
 let fv=0;for(const q of fires)fv=Math.max(fv,spatial(q.x,q.z,12).vol);if(fv>0){crackT-=dt;if(crackT<=0){SFX.fire(fv);crackT=R(.03,.16)}}
-const bad=(P.food<=0)+(P.water<=0)*1.5+(P.warm<=0)*1.5;if(bad)P.hp-=bad*dt*1.4;else if(P.food>50&&P.water>50&&P.warm>40)P.hp=Math.min(100,P.hp+dt*.6);
+/* Хардкорные состояния: кровопотеря, инфекция, радиация и голодание */
+P.bleed=Math.max(0,(P.bleed||0)-dt*.018);if(P.bleed>0)P.hp-=dt*(.025+P.bleed*.006);
+const radSites=[[-7,-207,25],[74,36,17],[-86,-72,14],[118,-118,18]];let radDose=0;for(const z of radSites){const d=Math.hypot(P.x-z[0],P.z-z[1]);if(d<z[2])radDose=Math.max(radDose,(1-d/z[2])*.34)}P.rad=Math.max(0,Math.min(100,(P.rad||0)+dt*(radDose?radDose:-.018)));
+P.infection=Math.max(0,Math.min(100,(P.infection||0)-dt*.006));
+const starvation=(P.food<18?1:0)+(P.water<18?1.5:0)+(P.warm<18?1.5:0);if(starvation)P.hp-=dt*(.9+starvation*.7);
+if(P.infection>35)P.hp-=dt*(P.infection-35)*.0035;if(P.rad>30)P.hp-=dt*(P.rad-30)*.0025;
+if(P.warm<25||P.food<20||P.water<18||P.infection>55||P.rad>45)P.st=Math.max(0,P.st-dt*(.55+(P.infection>55?.5:0)+(P.rad>45?.4:0)));else if(P.food>55&&P.water>50&&P.warm>45)P.hp=Math.min(100,P.hp+dt*.18);
+if(radDose>.08&&Math.random()<dt*.22)say('Счётчик трещит: радиационный фон повышен');if(P.warm<18&&Math.random()<dt*.12)say('Переохлаждение! Ищи укрытие или костёр');if(P.infection>65&&Math.random()<dt*.08)say('Лихорадка усиливается: нужны медикаменты');
+
 for(const n of nodes){if(n.taken>0)n.taken=Math.max(0,n.taken-dt);const to=n.taken>0?1:0;n.lid=(n.lid||0)+(to-(n.lid||0))*Math.min(1,dt*5);if(n.t==='tree'&&n.hp<3)n.hp+=dt*.015}
 for(const q of fires)q.t-=dt;fires=fires.filter(q=>q.t>0);
 /* новые вещи со временем появляются вдали */
@@ -1854,6 +1867,26 @@ bone(J.neck,J.head,.12*m,skin);
 if(J.right)drawHead(e,J.head,frame(vsub(J.head,J.neck),J.right),true);
 else drawHead(e,J.head,yawPitch(e.yaw+J.headTilt*.6,e.look!=null?e.look:(isLow(e)?-.25:.12)),false)}
 function drawZombie(e){const J=pose(e);drawTorso(e,J);for(let i=0;i<2;i++){drawArm(e,J,i);drawLeg(e,J,i)}drawNeck(e,J)}
+function wildlifeTick(dt){
+  if(!wildlife)wildlife=[];
+  if(wildlife.length<9&&Math.random()<dt*.22){
+    const a=R(0,6.283),d=R(28,78),x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;
+    if(Math.abs(x)<SIZE-8&&z<SIZE-8&&z>ZMIN+8&&!blocked(x,z,.65)&&!houseOf(x,z)&&!nearRoad(x,z,5))
+      wildlife.push({type:Math.random()<.28?'wolf':'deer',x,z,yaw:R(0,6.28),t:R(0,20),dir:R(0,6.28),speed:0,alert:0});
+  }
+  for(const a of wildlife){a.t+=dt;const d=Math.hypot(P.x-a.x,P.z-a.z);if(a.type==='deer'&&d<19){a.alert=1;a.dir=Math.atan2(a.x-P.x,a.z-P.z)}else if(a.type==='wolf'&&d<13){a.alert=1;a.dir=Math.atan2(P.x-a.x,P.z-a.z)}else if(a.alert&&d>30)a.alert=0;
+    if(!a.alert&&Math.random()<dt*.16)a.dir+=R(-1.3,1.3);
+    const sp=a.alert?(a.type==='deer'?4.2:1.9):.45,dx=Math.sin(a.dir)*sp*dt,dz=Math.cos(a.dir)*sp*dt;
+    if(!blocked(a.x+dx,a.z+dz,.45)&&!houseOf(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz;a.speed=sp}else a.dir+=R(1,2.5);
+    a.yaw=a.dir;
+  }
+  wildlife=wildlife.filter(a=>Math.hypot(a.x-P.x,a.z-P.z)<105);
+}
+function drawWildlife(far){for(const a of wildlife){if(far(a.x,a.z,55))continue;const deer=a.type==='deer',body=deer?0x8b6846:0x393a35,leg=deer?0x51402f:0x242522,head=deer?0x9a7954:0x45463e;const c=Math.cos(a.yaw),s=Math.sin(a.yaw),q=(u,y,v,w,h,d,col,ry=0)=>box(a.x+u*c+v*s,y,a.z-u*s+v*c,w,h,d,C(col),a.yaw+ry,0,0,0,4);
+ q(0,.82,0,deer?1.05:.95,deer?.48:.42,deer?.38:.48,body);q(0,1.08,deer?-.42:-.38,.28,.38,.28,head);q(0,1.25,deer?-.48:-.43,.2,.16,.22,head);
+ for(const u of[-.34,.34])for(const v of[-.23,.23])q(u,.38,v,.09,.65,.1,leg,(a.alert?Math.sin(a.t*13+u+v)*.35:0));
+ if(deer){for(const u of[-.09,.09]){q(u,1.48,-.5,.045,.36,.045,0x6d573c);q(u*2,1.65,-.5,.04,.22,.04,0x6d573c)}}else{for(const u of[-.18,.18])q(u,1.18,-.43,.12,.08,.2,0x77776b)}
+ }}
 function drawWorld(t,ex,ez,sy,cy,range){
 const far=(x,z,r)=>{const dx=x-ex,dz=z-ez,d=dx*dx+dz*dz;return d>r*r||(!depthPass&&d>100&&(-sy*dx-cy*dz)<-6)};
 drawChunks(ex,ez,sy,cy,range);localTex=0;
@@ -1862,7 +1895,7 @@ localTex=1;const R40=Math.min(range,45);
 for(const n of nodes){if(far(n.x,n.z,R40))continue;if(n.t==='crate'){const o=n.lid||0;box(n.x,.3,n.z,.8,.58,.7,C(0x8a6a3c),0,0,0,0,3);for(const s of[-.34,.34])box(n.x+s,.3,n.z,.07,.62,.74,C(0x3a2d20),0,0,0,0,5);if(o>.4)box(n.x,.56,n.z,.7,.06,.6,[.05,.035,.02],0,0,0,0,0);
 const a=-o*1.9;box(n.x,.63+Math.sin(-a)*.33,n.z-.35+Math.cos(a)*.35,.86,.08,.74,C(0x56642f),0,a,0,0,3);if(!n.taken){box(n.x,.68,n.z+.2,.16,.03,.1,C(0xc8a040),0,0,.35,0,10);box(n.x,.4,n.z+.36,.26,.2,.02,C(0xd8d0b0));box(n.x,.4,n.z+.373,.2,.035,.01,C(0x8a2018))}}
 else if(n.t==='metal'){const m=n.taken?0x333333:0x7b4a2c;box(n.x,.2,n.z,.9,.4,.6,C(m),.6,0,0,1,5);box(n.x+.2,.45,n.z,.2,.8,.2,C(n.taken?0x2c2c2c:0x8b9095),1.4,1.4,0,2,5);box(n.x-.3,.38,n.z+.25,.55,.18,.55,C(0x6a6e70),.2,.3,0,2,5)}}
-drawDoors(ex,ez,far,range);drawBuilds(far,range);drawCars(far,range);
+drawDoors(ex,ez,far,range);drawBuilds(far,range);drawCars(far,range);drawWildlife(far);
 {const foc=!depthPass&&!paused?focusItem():null;for(const d of drops){if(far(d.x,d.z,Math.min(range,d.t==='wpn'?34:26)))continue;drawItem(d,t,d===foc)}
 if(pickAnim&&pickAnim.d&&pickAnim.t<GRAB)drawItem(pickAnim.d,t,false)}
 for(const f of fires){for(let i=0;i<3;i++)box(f.x,.1,f.z,.17,1,.17,C(0x3a2417),i*1.05,1.5708,0,2,3);for(let i=0;i<8;i++)box(f.x+Math.sin(i*.785)*.6,.08,f.z+Math.cos(i*.785)*.6,.26,.18,.22,C(0x66686a),i,0,0,3,4);
@@ -1878,7 +1911,7 @@ let VPm=null;const u_chew=p=>p*38;
 function render(t){const dpr=Math.min(devicePixelRatio||1,2)*G.res,w=Math.max(1,cv.clientWidth*dpr|0),h=Math.max(1,cv.clientHeight*dpr|0);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
 const k=night(),day_=1-k;
 const dusk=Math.max(0,1-Math.abs(k-.5)*2.2);
-let fog=mix3([.025,.035,.06],[.60,.65,.70],day_);fog=mix3(fog,[.55,.40,.36],dusk*.6);
+let fog=mix3([.025,.035,.06],[.60,.65,.70],day_);fog=mix3(fog,[.55,.40,.36],dusk*.6);const stormFog=(G.snow||0)/600;fog=mix3(fog,[.48,.53,.58],stormFog*.32);
 const zen=mix3([.008,.012,.032],[.27,.37,.52],day_);
 const az=time*6.283+.9,el=.36+.26*Math.max(0,-Math.cos(time*6.283));let sun=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)];
 const sunCol=mix3([.07,.10,.19],mix3([1.65,1.45,1.18],[1.6,.75,.35],dusk),Math.min(1,day_*1.15));
@@ -2157,7 +2190,7 @@ if(grab&&grab.e===e)return .015+Math.max(0,Math.sin(e.t*21))*.085;
 if(!(e.att>0))return null;const a=e.att;return a<.45?.025+.095*smooth(a/.3):a<.56?.12*(1-(a-.45)/.11):.015+Math.abs(Math.sin(a*34))*.045}
 
 function biteBlood(e,n){e.fed=1;if(!gore)return;const J=pose(e),h=J.head;bleed(h[0],h[1]-.14,h[2],n,1.3);if(Math.random()<.5)splat(P.x+R(-.35,.35),P.z+R(-.35,.35),R(.18,.45),(P.h||0)+.2)}
-function biteDamage(e,mul){const arms=e.parts[2].on+e.parts[3].on;P.hp-=(arms?3.5+arms*2.8:4.5)*e.T.dmg*mul*(P.gear.vest?.67:1);$('hurt').style.opacity=.9;e.lastBite=time;if(P.hp<=0)P.eater=e}
+function biteDamage(e,mul){const arms=e.parts[2].on+e.parts[3].on;P.hp-=(arms?3.5+arms*2.8:4.5)*e.T.dmg*mul*(P.gear.vest?.67:1);P.infection=Math.min(100,(P.infection||0)+R(5,9)*mul);P.bleed=Math.min(100,(P.bleed||0)+R(7,13)*mul);$('hurt').style.opacity=.9;e.lastBite=time;if(P.hp<=0)P.eater=e}
 
 /* зубы достали игрока */
 function biteHit(e){const k=e.bk||'neck';SFX.bite();SFX.hurt();biteBlood(e,10);shake=.3;
@@ -2509,9 +2542,9 @@ const len=Math.hypot(...elbow.map((v,i)=>v-heel[i])),w1=along(.04),m1=along(Math
 seg(at(-.008,-32,R_+.006),heel,.05,g);limb(heel,w1,.058,g,7);limb(along(.028),along(.05),.064,COL.tape,7);limb(w1,m1,.062,sk,7);limb(along((.04+len*.34)/2),m1,.074,sk,7);limb(m1,elbow,.104,COL.sleeve,7);limb(m1,along(Math.max(.1,len*.34)+.028),.115,COL.cuff,7)}
 /* ---------- HUD ---------- */
 let hudT=0;function hud(){const bar=(n,v,c)=>`${n} ${Math.ceil(Math.max(0,v))}<div class="bar"><i style="width:${Math.max(0,v)}%;background:${c}"></i></div>`;
-$('stats').innerHTML=bar('Здоровье',P.hp,'#c0262b')+bar('Сытость',P.food,'#c98a2e')+bar('Вода',P.water,'#3f8fc4')+bar('Тепло',P.warm,'#d9622b')+bar('Силы',P.st,'#8fa35a');
+$('stats').innerHTML=bar('Здоровье',P.hp,'#c0262b')+bar('Сытость',P.food,'#c98a2e')+bar('Вода',P.water,'#3f8fc4')+bar('Тепло',P.warm,'#d9622b')+bar('Силы',P.st,'#8fa35a')+bar('Инфекция',P.infection||0,'#a8b56b')+bar('Радиация',P.rad||0,'#b7a34b')+bar('Кровопотеря',P.bleed||0,'#a51e22');
 const hr=((time*24+0)|0),W=P.w;
-$('info').innerHTML=`День ${day} · ${String(hr).padStart(2,'0')}:00${night()>.5?' · НОЧЬ':''}<br>Убито: ${kills}<br>${AMMO[W]?`<b>${P.mag[W]} / ${inv[AMMO[W]]}</b><br>`:''}${lightInfo()}Рюкзак ${usedSlots()} / ${capacity()}`;
+$('info').innerHTML=`День ${day} · ${String(hr).padStart(2,'0')}:00${night()>.5?' · НОЧЬ':''}<br>Убито: ${kills}<br>${(P.rad||0)>20?'☢ ФОН '+Math.ceil(P.rad)+'%<br>':''}${(P.infection||0)>30?'ИНФЕКЦИЯ '+Math.ceil(P.infection)+'%<br>':''}${AMMO[W]?`<b>${P.mag[W]} / ${inv[AMMO[W]]}</b><br>`:''}${lightInfo()}Рюкзак ${usedSlots()} / ${capacity()}`;
 const t=target();let s=t.snow||t.item||t.car==='Выйти'?'':(mob?'':'['+keyName(keyOf('use'))+'] ')+t.label;carHud();
 const ub=document.querySelector('[data-a=use]');useIcon(t);hitIcon();ub.classList.toggle('ready',!t.snow);if(t.snow&&nodes.some(n=>n.t==='tree'&&n.hp>0&&front(n,2.4)))s='Ударь дерево, чтобы добыть дрова';$('hint').textContent=s}
 reset();applyControls();let last=0,frames=0,fpsT=0;
