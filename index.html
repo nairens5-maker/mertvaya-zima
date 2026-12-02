@@ -132,7 +132,7 @@ body.eating #tb,body.eating #zone,body.eating #slots,body.eating #stats,body.eat
 <div id="slots"></div>
 <div id="zone"><div id="pad"><div id="knob"></div></div></div>
 <div id="tb"><button data-a="sprint">Бег</button><button data-a="reload">Заряд.</button><button data-a="use">Взять</button><button data-a="jump">Прыжок</button><button data-a="crouch">Присесть</button><button data-a="prone">Лечь</button><button data-a="light">Свет</button><button data-a="aim">Прицел</button><button data-a="hit">УДАР</button></div>
-<div id="top"><button data-m="craft">Крафт</button><button data-m="bag">Рюкзак</button><button data-m="map">Карта</button><button data-m="pause" aria-label="Пауза">II</button></div>
+<div id="top"><button data-m="craft">Крафт</button><button data-m="bag">Рюкзак</button><button data-m="map">Карта</button><button id="viewBtn">Вид</button><button data-m="pause" aria-label="Пауза">II</button></div>
 <div class="screen" id="menu"><div class="in">
 <h1>Мёртвая зима</h1>
 <p>Россия, после катастрофы. Посёлок занесло снегом, а по улицам бродят заражённые. Ешь, пей, грейся, мастери оружие и переживи как можно больше ночей.</p>
@@ -163,7 +163,7 @@ if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedi
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!mob){touchMode();if(typeof P!=='undefined'&&P)slots()}},true);
 /* ---------- настройки графики ---------- */
 const PRESETS={low:{res:.55,shadows:0,detail:0,dist:35,snow:80},mid:{res:.7,shadows:1024,detail:1,dist:50,snow:220},high:{res:.85,shadows:1024,detail:2,dist:65,snow:400},ultra:{res:1,shadows:2048,detail:2,dist:80,snow:600}};
-const G=Object.assign({preset:'mid',bright:1,film:1,sens:1,fps:0,vol:1},PRESETS.mid);
+const G=Object.assign({preset:'mid',bright:1,film:1,sens:1,fps:0,vol:1,view:0},PRESETS.mid);
 try{Object.assign(G,JSON.parse(localStorage.getItem('mz-gfx')||'{}'))}catch(e){}
 function saveG(){try{localStorage.setItem('mz-gfx',JSON.stringify(G))}catch(e){}}
 /* ---------- рендер ---------- */
@@ -1102,7 +1102,7 @@ if(dist<5&&gore)for(const q of e.parts)if(q.on&&(q.n.startsWith('arm')||q.n.star
 if(!helmet&&dist<6.5&&n.head>=2&&e.parts[1].on&&e.hp<=0&&gore)sever(e,e.parts[1],true);
 if(e.hp<=0){const torso=dist<5.5&&(n.body>=3||(n.body>=2&&hits.length>=6));die(e,torso?'split':undefined)}}
 function fireShot(g,w){const eye=P.eh+P.y+P.h,B=BAL[w],sh={w,groups:new Map(),d:g.d,n:g.n},tr=w===5&&++tracerN%3===0;shotsQ.push(sh);
-for(let i=0;i<g.n;i++){const dir=look(R(-g.sp,g.sp),R(-g.sp,g.sp)),v=B.v*R(.97,1.03);bullets.push({x:P.x+dir[0]*.05,y:eye+dir[1]*.05,z:P.z+dir[2]*.05,vx:dir[0]*v,vy:dir[1]*v,vz:dir[2]*v,v0:v,k:B.k,dist:0,range:g.range,d:g.d,w,sh,pen:B.pen,tr,alive:1})}}
+const og=TP?[TP.x,TP.y,TP.z]:[P.x,eye,P.z];for(let i=0;i<g.n;i++){const dir=look(R(-g.sp,g.sp),R(-g.sp,g.sp)),v=B.v*R(.97,1.03);bullets.push({x:og[0]+dir[0]*.05,y:og[1]+dir[1]*.05,z:og[2]+dir[2]*.05,vx:dir[0]*v,vy:dir[1]*v,vz:dir[2]*v,v0:v,k:B.k,dist:0,range:g.range,d:g.d,w,sh,pen:B.pen,tr,alive:1})}}
 /* ---------- пули летят: скорость, падение, сопротивление воздуха, потеря энергии ---------- */
 function wallFace(x,y,z,ox,oz){const L=lvAt(x,z,y);let hit=null;anySolid(x-.02,z-.02,x+.02,z+.02,q=>{if((q[8]||0)===L&&x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]){hit=q;return true}return false});
 if(!hit)return null;const inX=ox>hit[0]&&ox<hit[2],inZ=oz>hit[1]&&oz<hit[3];if(inX&&inZ)return null;
@@ -1852,6 +1852,7 @@ opt('Кнопка «Бег»','',CT,'sprint',[['toggle','Нажать'],['hold',
 opt('Кнопка «Прицел»','',CT,'aim',[['toggle','Нажать'],['hold','Удерживать']],()=>setAim(false));
 opt('Бег джойстиком','Потяни палец далеко вверх, за край джойстика',CT,'autoRun',[[0,'Выкл'],[1,'Вкл']])}
 el('h3','','Камера',b);
+opt('Вид от третьего лица','Камера за плечом, видно героя. При прицеливании возвращается вид от первого лица. Клавиша V, кнопка «Вид» сверху',G,'view',[[0,'От первого лица'],[1,'От третьего лица']]);
 opt('Чувствительность по горизонтали','',G,'sens',[[.6,'Низкая'],[1,'Обычная'],[1.5,'Высокая'],[2.1,'Очень высокая']]);
 opt('Чувствительность по вертикали','Относительно горизонтальной',CT,'sensY',[[.6,'Ниже'],[1,'Такая же'],[1.4,'Выше']]);
 opt('Чувствительность в прицеле','Когда целишься, камера поворачивается медленнее',CT,'aimSens',[[.65,'Ниже'],[1,'Обычная'],[1.4,'Выше']]);
@@ -1862,6 +1863,9 @@ act(row('Вернуть всё как было','Расположение, ра�
 /* ---------- управление ---------- */
 const keys={};let firing=false,drag=null,joy=[0,0];
 function jump(){if(grab||eating)return;if(P.car!=null){brakeT=.6;return}if(P.stance){setStance(0);return}if(!P.y&&!paused){P.vy=4.6;SFX.jump()}}
+function toggleView(){G.view=G.view?0:1;saveG();say(G.view?'Вид от третьего лица':'Вид от первого лица');$('viewBtn').classList.toggle('on',!!G.view)}
+$('viewBtn').onclick=e=>{e.stopPropagation();toggleView()};
+addEventListener('keydown',e=>{if(run&&!paused&&e.code==='KeyV'&&!e.repeat)toggleView()});
 addEventListener('keydown',e=>{if(!run)return;if(['Space','Tab'].includes(e.code))e.preventDefault();const c=canon(e.code);if(!c)return;
 if(c==='KeyC'||c==='KeyI'||c==='Tab'){const m=c==='KeyI'?'bag':'craft';mode===m?resume():open_(m);return}
 if(c==='KeyM'){if(!e.repeat)mode==='map'?resume():mapKey();return}
@@ -2091,10 +2095,17 @@ let uPit=0,uRoll=0,uY=0;if(useAct){const p=useAct.t/useAct.dur,k=useAct.k;if(k==
 if(pickAnim){const bd=pickBend()*pickLow()*(1-aimK);uY-=.24*bd;uPit-=.1*bd}
 const bc_=biteCam();uPit+=bc_.pit;uRoll+=bc_.roll;uY+=bc_.y;
 const bobA=(.032*moveK+.05*runK)*(1-.75*aimK);
-const ex=P.x,ey=P.eh+P.y+P.h+(Math.abs(Math.sin(P.bob))-.5)*bobA*1.5-Math.sin(landK*3.14159)*.09+uY,ez=P.z,yaw=P.yaw+(Math.random()-.5)*shake*.06+Math.cos(P.bob)*.007*runK,pit=P.pit+uPit+(Math.random()-.5)*shake*.06-Math.abs(Math.sin(P.bob))*.016*runK-.025*runK,roll_=Math.cos(P.bob)*.017*runK+Math.cos(P.bob)*.003*moveK+uRoll;
+let ex=P.x,ey=P.eh+P.y+P.h+(Math.abs(Math.sin(P.bob))-.5)*bobA*1.5-Math.sin(landK*3.14159)*.09+uY,ez=P.z,yaw=P.yaw+(Math.random()-.5)*shake*.06+Math.cos(P.bob)*.007*runK,pit=P.pit+uPit+(Math.random()-.5)*shake*.06-Math.abs(Math.sin(P.bob))*.016*runK-.025*runK,roll_=Math.cos(P.bob)*.017*runK+Math.cos(P.bob)*.003*moveK+uRoll;
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
 const r0=[cy,0,-sy],u0=[sy*sp,cp,cy*sp],cr_=Math.cos(roll_),sr_=Math.sin(roll_),rx=r0.map((v,i)=>v*cr_+u0[i]*sr_),u=u0.map((v,i)=>v*cr_-r0[i]*sr_),bk=[sy*cp,-sp,cy*cp],dot=a=>-(a[0]*ex+a[1]*ey+a[2]*ez);
 CAM={ex,ey,ez,rx,u,bk};
+/* вид от третьего лица: камера уходит назад и вправо за плечо, упирается в стены, потолок и землю */
+TP=null;{const kd=P.car==null&&P.hp>0&&G.view===1?1-cl(aimK*1.3):0;
+if(kd>.06){const off=[.42*kd,.2*kd,2.7*kd],fl=P.h-(P.wh||0),L=P.lv||0,ly=levelY(L),ugp=inUG(P.x,P.z);
+const cam=t=>[ex+(rx[0]*off[0]+u[0]*off[1]+bk[0]*off[2])*t,ey+(rx[1]*off[0]+u[1]*off[1]+bk[1]*off[2])*t,ez+(rx[2]*off[0]+u[2]*off[1]+bk[2]*off[2])*t];
+const bad=t=>{const[x,y,z]=cam(t);if(y<fl+.14||y>(ugp?2.85:fl+(houseOf(x,z)?2.5:9)))return true;return anySolid(x-.13,z-.13,x+.13,z+.13,q=>(q[8]||0)===L&&q[4]>y-ly-.05&&x>q[0]-.13&&x<q[2]+.13&&z>q[1]-.13&&z<q[3]+.13)};
+let tt=1;for(let i=1;i<=14;i++)if(bad(i/14)){tt=Math.max(0,(i-1)/14-.03);break}
+const c=cam(tt);TP={x:c[0],y:c[1],z:c[2],o:off.map(v=>v*tt),hd:tt>.3};ex=c[0];ey=c[1];ez=c[2]}}
 const view=[rx[0],u[0],bk[0],0,rx[1],u[1],bk[1],0,rx[2],u[2],bk[2],0,dot(rx),dot(u),dot(bk),1];
 /* карта теней */
 let LVP=null;
@@ -2122,13 +2133,13 @@ for(const q of fxp)box(q.x,q.y,q.z,q.s,q.s,q.s,q.c,q.t*7,0,0,0,7);
 const wind=Math.sin(t*.3)*.006+.006;
 const nearH=houses.filter(h=>inRect(h,ex,ez,24));for(let i=0;i<(ug||uw?0:G.snow);i++){const q=flakes[i];if(!paused){q[1]-=.011+(i%5)*.002;q[0]+=wind+Math.sin(t+i)*.003}if(q[1]<0){q[0]=R(-15,15);q[1]=9;q[2]=R(-15,15)}const x=ex+((q[0]-ex%30+45)%30)-15,z=ez+((q[2]-ez%30+45)%30)-15;const s=.016+(i%4)*.005;if(nearH.some(h=>inRect(h,x,z,.2)))continue;box(x,q[1],z,s,s,s,[.85,.89,.95],i,.7,day_*.55+.05,3)}
 /* оружие в руках: в координатах камеры */
-gl.clear(gl.DEPTH_BUFFER_BIT);fovK=.62;gl.uniformMatrix4fv(U.VP,false,new Float32Array(persp(w/h)));gl.uniform3f(U.eye,0,0,0);gl.uniform4f(U.fire,0,99,0,0);gl.uniform1f(U.shOn,0);gl.uniform3f(U.sun,.45,.75,.48);
+if(!TP)gl.clear(gl.DEPTH_BUFFER_BIT);fovK=.62;{const pv=persp(w/h);gl.uniformMatrix4fv(U.VP,false,new Float32Array(TP?mul(pv,[1,0,0,0,0,1,0,0,0,0,1,0,-TP.o[0],-TP.o[1],-TP.o[2],1]):pv))}gl.uniform3f(U.eye,0,0,0);gl.uniform4f(U.fire,0,99,0,0);gl.uniform1f(U.shOn,0);gl.uniform3f(U.sun,.45,.75,.48);
 {const near_=nf&&nd<5?.7:0;gl.uniform3f(U.sunCol,sunCol[0]*.8+near_,sunCol[1]*.8+near_*.4,sunCol[2]*.8)}
 gl.uniform4f(U.torch,0,0,-1,0);gl.uniform3fv(U.lamp,flash>0?[5,3,1]:P.light?[.32,.28,.22]:[.12,.1,.08]);localTex=1;
 drawViewmodel(t,w/h);$('film').style.opacity=G.film?1:0}
 /* ---------- тело персонажа: ноги, которые видно, и подбор вещей ---------- */
 const BODY={yaw:0,px:null,pz:0,df:1,dr:0,air:0};
-let VS=null,NOLEFT=false,CAM=null,handDown=0;
+let VS=null,NOLEFT=false,CAM=null,handDown=0,TP=null;
 const sm01=v=>ease(cl(v));
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const lerpN=(a,b,k)=>a+(b-a)*k, mixV=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
@@ -2198,13 +2209,14 @@ function drawPlayer(t){
 if(P.car!=null||P.hp<=0)return;
 const q=bodyPose(t);
 /* лёжа всё тело позади глаз: от него видна только тень */
-if(!depthPass&&q.pr>.35)return;
+if(!depthPass&&q.pr>.35&&!TP)return;
 const yw=BODY.yaw,s=Math.sin(yw),c=Math.cos(yw),base=floorAt(P.x,P.z)+P.h+P.y-.02;
 const W=v=>[P.x+c*v[0]-s*v[2],base+v[1],P.z-s*v[0]-c*v[2]];
 const bx=(v,sx,sy,sz,col,mt=7,me=1,pit=0,yy=0)=>{const p=W(v);box(p[0],p[1],p[2],sx,sy,sz,col,yw+yy,pit,0,me,mt)};
 const bone=(a,b,th,col,mt=7)=>limb(W(a),W(b),th,col,mt);
 const ball=(v,d,col,mt=7)=>bx(v,d,d,d,col,mt,3);
 HL=0;
+if(TP&&TP.hd){const sk=C(0xc59f84),dk=C(0x0c0c0c);bx([0,P.eh-.05,-.1],.2,.25,.23,sk,7,1);bx([0,P.eh+.07,-.11],.215,.09,.245,C(0x2e2218),7,1);bx([0,P.eh-.2,-.08],.09,.1,.09,sk,7,1);for(const x of[-.05,.05])bx([x,P.eh-.02,.018],.036,.03,.012,dk,7,0)}
 for(const i of[0,1]){const H=q.hips[i],K=q.knees[i],F=q.ends[i],a=q.pitch[i],sg=i?1:-1;
 ball(H,.17,PANTS);
 bone(H,mixV(H,K,.55),.168,PANTS);bone(mixV(H,K,.45),K,.14,PANTS);
