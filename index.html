@@ -163,7 +163,7 @@ if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&matchMedi
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!mob){touchMode();if(typeof P!=='undefined'&&P)slots()}},true);
 /* ---------- настройки графики ---------- */
 const PRESETS={low:{res:.55,shadows:0,detail:0,dist:35,snow:80},mid:{res:.7,shadows:1024,detail:1,dist:50,snow:220},high:{res:.85,shadows:1024,detail:2,dist:65,snow:400},ultra:{res:1,shadows:2048,detail:2,dist:80,snow:600}};
-const G=Object.assign({preset:'mid',bright:1,film:1,sens:1,fps:0,vol:1,view:0},PRESETS.mid);
+const G=Object.assign({preset:'mid',bright:1,film:1,sens:1,fps:0,vol:1,view:0,tpd:2.3},PRESETS.mid);
 try{Object.assign(G,JSON.parse(localStorage.getItem('mz-gfx')||'{}'))}catch(e){}
 function saveG(){try{localStorage.setItem('mz-gfx',JSON.stringify(G))}catch(e){}}
 /* ---------- рендер ---------- */
@@ -1853,6 +1853,7 @@ opt('Кнопка «Прицел»','',CT,'aim',[['toggle','Нажать'],['hol
 opt('Бег джойстиком','Потяни палец далеко вверх, за край джойстика',CT,'autoRun',[[0,'Выкл'],[1,'Вкл']])}
 el('h3','','Камера',b);
 opt('Вид от третьего лица','Камера за плечом, видно героя. При прицеливании возвращается вид от первого лица. Клавиша V, кнопка «Вид» сверху',G,'view',[[0,'От первого лица'],[1,'От третьего лица']]);
+opt('Дистанция камеры от третьего лица','',G,'tpd',[[1.8,'Близко'],[2.3,'Средняя'],[3,'Далеко']]);
 opt('Чувствительность по горизонтали','',G,'sens',[[.6,'Низкая'],[1,'Обычная'],[1.5,'Высокая'],[2.1,'Очень высокая']]);
 opt('Чувствительность по вертикали','Относительно горизонтальной',CT,'sensY',[[.6,'Ниже'],[1,'Такая же'],[1.4,'Выше']]);
 opt('Чувствительность в прицеле','Когда целишься, камера поворачивается медленнее',CT,'aimSens',[[.65,'Ниже'],[1,'Обычная'],[1.4,'Выше']]);
@@ -2101,7 +2102,7 @@ const r0=[cy,0,-sy],u0=[sy*sp,cp,cy*sp],cr_=Math.cos(roll_),sr_=Math.sin(roll_),
 CAM={ex,ey,ez,rx,u,bk};
 /* вид от третьего лица: камера уходит назад и вправо за плечо, упирается в стены, потолок и землю */
 TP=null;{const kd=P.car==null&&P.hp>0&&G.view===1?1-cl(aimK*1.3):0;
-if(kd>.06){const off=[.42*kd,.2*kd,2.7*kd],fl=P.h-(P.wh||0),L=P.lv||0,ly=levelY(L),ugp=inUG(P.x,P.z);
+if(kd>.06){const off=[.4*kd,.24*kd,(G.tpd||2.3)*kd],fl=P.h-(P.wh||0),L=P.lv||0,ly=levelY(L),ugp=inUG(P.x,P.z);
 const cam=t=>[ex+(rx[0]*off[0]+u[0]*off[1]+bk[0]*off[2])*t,ey+(rx[1]*off[0]+u[1]*off[1]+bk[1]*off[2])*t,ez+(rx[2]*off[0]+u[2]*off[1]+bk[2]*off[2])*t];
 const bad=t=>{const[x,y,z]=cam(t);if(y<fl+.14||y>(ugp?2.85:fl+(houseOf(x,z)?2.5:9)))return true;return anySolid(x-.13,z-.13,x+.13,z+.13,q=>(q[8]||0)===L&&q[4]>y-ly-.05&&x>q[0]-.13&&x<q[2]+.13&&z>q[1]-.13&&z<q[3]+.13)};
 let tt=1;for(let i=1;i<=14;i++)if(bad(i/14)){tt=Math.max(0,(i-1)/14-.03);break}
@@ -2136,7 +2137,7 @@ const nearH=houses.filter(h=>inRect(h,ex,ez,24));for(let i=0;i<(ug||uw?0:G.snow)
 if(!TP)gl.clear(gl.DEPTH_BUFFER_BIT);fovK=.62;{const pv=persp(w/h);gl.uniformMatrix4fv(U.VP,false,new Float32Array(TP?mul(pv,[1,0,0,0,0,1,0,0,0,0,1,0,-TP.o[0],-TP.o[1],-TP.o[2],1]):pv))}gl.uniform3f(U.eye,0,0,0);gl.uniform4f(U.fire,0,99,0,0);gl.uniform1f(U.shOn,0);gl.uniform3f(U.sun,.45,.75,.48);
 {const near_=nf&&nd<5?.7:0;gl.uniform3f(U.sunCol,sunCol[0]*.8+near_,sunCol[1]*.8+near_*.4,sunCol[2]*.8)}
 gl.uniform4f(U.torch,0,0,-1,0);gl.uniform3fv(U.lamp,flash>0?[5,3,1]:P.light?[.32,.28,.22]:[.12,.1,.08]);localTex=1;
-drawViewmodel(t,w/h);$('film').style.opacity=G.film?1:0}
+ARMD[0]=ARMD[1]=0;drawViewmodel(t,w/h);tpRest();$('film').style.opacity=G.film?1:0}
 /* ---------- тело персонажа: ноги, которые видно, и подбор вещей ---------- */
 const BODY={yaw:0,px:null,pz:0,df:1,dr:0,air:0};
 let VS=null,NOLEFT=false,CAM=null,handDown=0,TP=null;
@@ -2216,13 +2217,13 @@ const bx=(v,sx,sy,sz,col,mt=7,me=1,pit=0,yy=0)=>{const p=W(v);box(p[0],p[1],p[2]
 const bone=(a,b,th,col,mt=7)=>limb(W(a),W(b),th,col,mt);
 const ball=(v,d,col,mt=7)=>bx(v,d,d,d,col,mt,3);
 HL=0;
-if(TP&&TP.hd){const sk=C(0xc59f84),dk=C(0x0c0c0c);bx([0,P.eh-.05,-.1],.2,.25,.23,sk,7,1);bx([0,P.eh+.07,-.11],.215,.09,.245,C(0x2e2218),7,1);bx([0,P.eh-.2,-.08],.09,.1,.09,sk,7,1);for(const x of[-.05,.05])bx([x,P.eh-.02,.018],.036,.03,.012,dk,7,0)}
 for(const i of[0,1]){const H=q.hips[i],K=q.knees[i],F=q.ends[i],a=q.pitch[i],sg=i?1:-1;
 ball(H,.17,PANTS);
 bone(H,mixV(H,K,.55),.168,PANTS);bone(mixV(H,K,.45),K,.14,PANTS);
 ball(K,.134,PANTS);
 const mid=mixV(K,F,.5),an=mixV(K,F,.86);
 bone(K,mid,.132,PANTS);bone(mid,an,.108,PANTS);
+if(TP){bx([K[0],K[1]+.005,K[2]+.078],.13,.13,.06,C(0x22241f),7,1);const m=mixV(H,K,.5);bx([m[0]+sg*.088,m[1],m[2]],.055,.15,.14,PANTS2,7,1);if(sg>0&&P.own&&P.own[2]){bx([m[0]+sg*.105,m[1]-.05,m[2]+.005],.045,.2,.11,C(0x1b1c1a),7,1);bx([m[0]+sg*.05,m[1]+.06,m[2]],.12,.02,.15,C(0x1b1c1a),7,1)}}
 bone(mixV(K,F,.72),mixV(K,F,.8),.128,PANTS2);
 /* ботинок: голенище, носок, подошва */
 const ca=Math.cos(a),sa=Math.sin(a),off=(u,fw)=>[F[0],F[1]+u*ca+fw*sa,F[2]-u*sa+fw*ca];
@@ -2231,6 +2232,7 @@ bx(off(-.028,.06),.14,.1,.22,BOOT,7,1,a);
 bx(off(-.036,.165),.134,.084,.12,BOOT,7,3,a);
 bx(off(-.078,.072),.152,.034,.325,SOLE,7,1,a);
 for(let j=0;j<3;j++)bx(off(.03-j*.006,.058+j*.038),.074,.012,.014,LACE,7,0,a)}
+if(TP){drawAvatar(q,base,W);return}
 /* таз, ремень, низ куртки: всё чуть позади глаз, чтобы не закрывать обзор */
 const H=q.hip,pr=q.pr,cr=q.cr*(1-pr);
 bx([H[0],H[1]+.005,H[2]-.005],.27,lerpN(.14,.12,pr),.17,PANTS);
@@ -2268,6 +2270,97 @@ bone(el,wr,.098,COL.sleeve);ball(wr,.095,COL.glove)}
 if(depthPass)ball([N[0],lerpN(P.eh-.01-q.bend*.22,Math.max(.22,P.eh-.1),pr),lerpN(-.08,.02,pr)],.25,COL.cuff);
 }
 
+/* ---------- герой от третьего лица: одежда, голова, рюкзак, руки на IK ---------- */
+let TPS=null;const ARMD=[0,0];
+function tfCam(m){if(!TF)return m;const T=TF.m,d=[m[0]-TF.px,m[1]-TF.py,m[2]-TF.pz];return[TF.ox+T[0]*d[0]+T[3]*d[1]+T[6]*d[2],TF.oy+T[1]*d[0]+T[4]*d[1]+T[7]*d[2],TF.oz+T[2]*d[0]+T[5]*d[1]+T[8]*d[2]]}
+function tfMod(c){if(!TF)return c;const T=TF.m,v=[c[0]-TF.ox,c[1]-TF.oy,c[2]-TF.oz];return[T[0]*v[0]+T[1]*v[1]+T[2]*v[2]+TF.px,T[3]*v[0]+T[4]*v[1]+T[5]*v[2]+TF.py,T[6]*v[0]+T[7]*v[1]+T[8]*v[2]+TF.pz]}
+/* двухзвенная рука: локоть уходит в сторону pole; если кисть дальше вытянутой руки, звенья слегка растягиваются */
+function armIK(S,Wr,l1,l2,pole){const d=[Wr[0]-S[0],Wr[1]-S[1],Wr[2]-S[2]],L=Math.hypot(d[0],d[1],d[2])||1e-4,k=Math.max(1,L/((l1+l2)*.995));l1*=k;l2*=k;
+const n=d.map(v=>v/L),a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-a*a));
+const pd=pole[0]*n[0]+pole[1]*n[1]+pole[2]*n[2];let pp=[pole[0]-n[0]*pd,pole[1]-n[1]*pd,pole[2]-n[2]*pd];const pl=Math.hypot(pp[0],pp[1],pp[2])||1;pp=pp.map(v=>v/pl);
+return[S[0]+n[0]*a+pp[0]*h,S[1]+n[1]*a+pp[1]*h,S[2]+n[2]*a+pp[2]*h]}
+function upperArm(S,e,side){const r=P.gear.coat?.126:.112;limb(S,e,r,COL.sleeve,7);wb(S[0],S[1],S[2],r*1.55,r*1.45,r*1.55,COL.sleeve,7,3);wb(e[0],e[1],e[2],r*1.05,r*1.05,r*1.05,COL.sleeve,7,3)}
+/* вызывается из hand/grip: подставляет настоящий локоть от плеча героя и рисует плечо */
+function tpArm(side,wr,el){if(!TP||!TPS||depthPass)return el;const i=side>0?1:0,S=TPS.s[i],Wc=tfCam(wr);
+const e=armIK(S,Wc,.3,.285,[side*.9,-.8,.35]);ARMD[i]=1;const tf=TF;TF=null;upperArm(S,e,side);TF=tf;return tfMod(e)}
+/* рука, которая ничего не держит: свободно висит и качается при ходьбе */
+function tpRest(){if(!TP||!TPS)return;const F=TPS;
+for(const g of[-1,1]){const i=g>0?1:0;if(ARMD[i])continue;
+const sw=Math.sin(P.bob+(i?3.14159:0))*moveK*(1-F.pr)*(1-runK*.25),sh=F.sh(g);
+const stand=[g*.235,sh[1]-.5+Math.abs(sw)*.03,sh[2]+.05+sw*.25+runK*.08],lie=[g*.2,sh[1]-.02,sh[2]+.46];
+const wr=F.w2c(mixV(stand,lie,F.pr)),S=F.s[i],e=armIK(S,wr,.3,.285,[g*.9,-.8,.35]);
+upperArm(S,e,g);
+const d=wr.map((v,j)=>v-e[j]),l=Math.hypot(...d)||1,n=d.map(v=>v/l),at=(k)=>e.map((v,j)=>v+d[j]*k);
+limb(e,at(.82),.098,COL.sleeve,7);limb(at(.62),at(.9),.108,COL.cuff,7);
+const f1=wr.map((v,j)=>v+n[j]*.1);limb(at(.88),wr,.085,COL.glove,7);limb(wr,f1,.092,COL.glove,7);wb(f1[0],f1[1],f1[2],.085,.085,.085,COL.glove,7,3);
+const th=wr.map((v,j)=>v+n[j]*.035);wb(th[0]-g*.045,th[1]+.01,th[2]-.02,.035,.035,.05,COL.glove,7,3)}}
+const PACKLOOK={bp_school:{w:.3,h:.36,d:.15,k:.64},bp_tour:{w:.36,h:.5,d:.22,k:.6,roll:1},bp_tac:{w:.34,h:.44,d:.2,k:.6,molle:1},bp_big:{w:.4,h:.54,d:.24,k:.58},bp_raid:{w:.42,h:.58,d:.26,k:.58,molle:1,side:1}};
+function drawAvatar(q,base,Wb){
+const yu=P.yaw,cu=Math.cos(yu),su=Math.sin(yu),pr=q.pr,cr=q.cr*(1-pr),eh=P.eh,lz=runK*.13*(1-pr),bd=q.bend;
+const U=v=>[P.x+cu*v[0]-su*v[2],base+v[1],P.z-su*v[0]-cu*v[2]];
+const ub=(v,sx,sy,sz,col,mt=7,me=1,pit=0,yy=0)=>{const p=U(v);box(p[0],p[1],p[2],sx,sy,sz,col,yu+yy,pit,0,me,mt)};
+const ul=(a,b,th,col,mt=7)=>limb(U(a),U(b),th,col,mt);
+const N=[0,eh-.2-bd*.22-lz*.2,-.1+lz+bd*.1],sh=g=>[g*.205,eh-.27-bd*.22-lz*.35,-.1+lz*.9+bd*.1];
+const hw=Wb(q.hip),dx=hw[0]-P.x,dz=hw[2]-P.z,B=[cu*dx-su*dz,hw[1]-base,-su*dx-cu*dz];
+if(!depthPass&&CAM){const w2c=p=>{const w=U(p),r=[w[0]-CAM.ex,w[1]-CAM.ey,w[2]-CAM.ez];return[r[0]*CAM.rx[0]+r[1]*CAM.rx[1]+r[2]*CAM.rx[2],r[0]*CAM.u[0]+r[1]*CAM.u[1]+r[2]*CAM.u[2],r[0]*CAM.bk[0]+r[1]*CAM.bk[1]+r[2]*CAM.bk[2]]};TPS={s:[w2c(sh(-1)),w2c(sh(1))],w2c,sh,pr}}
+const du=N[1]-B[1],dfw=N[2]-B[2],len=Math.hypot(du,dfw)||1,ang=Math.atan2(-dfw,du),side=pr>.5?-1:1,nu=-dfw/len*side,nf=du/len*side;
+const at=(k,off=0,x=0)=>[lerpN(B[0],N[0],k)+x,B[1]+du*k+nu*off,B[2]+dfw*k+nf*off];
+const dep=v=>v*lerpN(1,.8,pr);
+const coat=!!P.gear.coat,vest=!!P.gear.vest,JC=coat?C(0x3c4130):COL.sleeve,kk=coat?1.1:1,SK=COL.skin,DK=COL.cuff;
+/* таз и ремень */
+ub([B[0],B[1]-.04,B[2]],.335,.2,dep(.235),PANTS,7,1);
+ub(at(.02),.355,.055,dep(.25),BELT,7,1,ang);
+{const m=at(.02,dep(.25)*.5+.003);ub(m,.05,.042,.012,BUCKLE,14,0,ang)}
+for(const x of[-.17,.17])ub(at(.04,0,x),.07,.115,dep(.1),POUCH,7,1,ang);
+/* куртка: плавные овальные куски вдоль позвоночника */
+for(const[k,h,w,d]of[[.1,.2,.35,.235],[.3,.23,.355,.235],[.55,.27,.4*kk,.26*kk],[.8,.22,.435*kk,.235*kk]])ub(at(k),w,h,dep(d),JC,7,1,ang);
+ub(at(.95),.28,.1,dep(.17),JC,7,1,ang);
+for(const g of[-1,1])ub(sh(g),.18,.16,.18,JC,7,3);
+if(!vest){for(const k of[.2,.4,.62,.82])ub(at(k,dep(.255)*.5+.002),.014,.12,.01,DK,7,0,ang);
+for(const x of[-.1,.1])ub(at(.62,dep(.26)*.5+.002,x),.098,.07,.012,DK,7,0,ang);
+for(const x of[-.12,.12])ub(at(.26,dep(.235)*.5+.002,x),.11,.09,.012,DK,7,0,ang)}
+if(coat)for(const k of[.2,.32,.44,.56,.68,.8])ub(at(k,dep(.26)*.5*kk+.003),.34,.006,.01,C(0x262a1e),7,0,ang);
+/* бронежилёт-плитник поверх куртки */
+if(vest){const VC=C(0x40453a),VD=C(0x2c3027);
+ub(at(.6,dep(.26)*.5+.02),.31,.33,dep(.07),VC,7,1,ang);ub(at(.6,-dep(.26)*.5-.02),.31,.33,dep(.07),VC,7,1,ang);
+ub(at(.3),.385,.14,dep(.29),VC,7,1,ang);
+for(const g of[-1,1]){ub(at(.9,0,g*.125),.07,.07,dep(.27),VC,7,1,ang)}
+for(const x of[-.105,0,.105])ub(at(.32,dep(.29)*.5+.03,x),.082,.12,.06,VD,7,1,ang);
+ub(at(.78,dep(.26)*.5+.04,-.1),.07,.1,.04,C(0x20231c),7,1,ang);
+for(const x of[-.09,.09])ub(at(.6,dep(.26)*.5+.06,x),.1,.012,.012,C(0x232620),7,0,ang)}
+/* воротник, капюшон, шея, снуд */
+ub([0,N[1]+.035,N[2]+.012],.105,.115,.105,SK,7,2);
+ub(at(1.0),.2,.07,dep(.17),DK,7,1,ang);
+ub(at(1.02,-dep(.12)),.2,.12,.13,JC,7,1,ang);
+ub([0,N[1]+.055,N[2]+.016],.145,.08,.15,C(0x3a3f35),7,2);
+/* рюкзак */
+{const pk=P.pack,L_=PACKLOOK[pk],pc=PACKS[pk];
+if(pk==='bp_bag'&&pc){const c1=C(pc.col),c2=C(pc.col2);ub(at(.12,-dep(.25)*.5-.05,-.2),.3,.22,.11,c1,7,1,ang);ub(at(.17,-dep(.25)*.5-.07,-.2),.31,.1,.12,c2,7,1,ang);
+ul(at(.97,dep(.2)*.5,.12),at(.14,-dep(.25)*.5-.04,-.2),.034,c2,7)}
+else if(L_&&pc){const c1=C(pc.col),c2=C(pc.col2),bk=dep(.13)+L_.d/2,hh=L_.h/len;
+ub(at(L_.k,-bk),L_.w,L_.h,L_.d,c1,7,1,ang);
+ub(at(L_.k+hh*.5,-bk-.01),L_.w*.96,.08,L_.d*1.04,c2,7,1,ang);
+ub(at(L_.k-hh*.18,-bk-L_.d*.5-.02),L_.w*.72,L_.h*.38,.06,c2,7,1,ang);
+if(L_.side)for(const g of[-1,1])ub(at(L_.k-hh*.15,-bk,g*(L_.w*.5+.03)),.07,L_.h*.5,L_.d*.7,c2,7,1,ang);
+if(L_.molle)for(let j=0;j<3;j++)ub(at(L_.k-hh*.3+j*hh*.28,-bk-L_.d*.5-.012),L_.w*.86,.035,.02,DK,7,0,ang);
+if(L_.roll){const a_=at(L_.k-hh*.62,-bk-.02,-L_.w*.55),b_=at(L_.k-hh*.62,-bk-.02,L_.w*.55);ul(a_,b_,.13,C(0x46504a),7);ul(at(L_.k-hh*.62,-bk-.02,-L_.w*.2),at(L_.k-hh*.62,-bk-.02,-L_.w*.2),.01,DK,7)}
+for(const g of[-1,1]){ul(at(L_.k+hh*.38,-dep(.13)-.04,g*.13),at(.98,dep(.05),g*.14),.045,DK,7);ul(at(.98,dep(.05),g*.14),at(.58,dep(.26)*.5+.005,g*.14),.04,DK,7)}}}
+/* голова: череп, лицо, уши, шапка; наклон следует за взглядом */
+if(TP.hd){const ph=-Math.max(-.9,Math.min(.9,P.pit*.75)),Hc=[0,eh-.045,-.09+lz],e_=Math.cos(ph),f_=Math.sin(ph),hd=(x,y,z)=>[Hc[0]+x,Hc[1]+y*e_-z*f_,Hc[2]+y*f_+z*e_];
+const stub=C(0x9a7358),lip=C(0x7a4a40),BN=C(0x2b2e29),BN2=C(0x3b3e37);
+ub(hd(0,.015,0),.168,.215,.205,SK,7,3,ph);
+ub(hd(0,-.075,.03),.135,.1,.155,stub,7,1,ph);
+ub(hd(0,-.012,.098),.03,.05,.045,SK,7,1,ph);
+ub(hd(0,.03,.092),.13,.022,.035,SK,7,1,ph);
+for(const x of[-.04,.04]){ub(hd(x,.01,.098),.034,.016,.012,C(0x0d0d0d),7,0,ph);ub(hd(x,.032,.1),.05,.01,.014,C(0x2a1d14),7,0,ph)}
+ub(hd(0,-.062,.1),.05,.008,.012,lip,7,0,ph);
+for(const x of[-.087,.087])ub(hd(x,-.002,-.01),.032,.055,.045,SK,7,3,ph);
+ub(hd(0,.088,-.012),.19,.14,.225,BN,7,3,ph);
+ub(hd(0,.04,-.012),.195,.048,.228,BN2,7,1,ph)}
+/* тень: руки в простой позе, иначе у тени нет рук */
+if(depthPass)for(const g of[-1,1]){const S=sh(g),Wr=[g*.12,S[1]-.22+pr*.2,S[2]+.4],e=armIK(S,Wr,.3,.285,[g*.9,-.8,-.35]);ul(S,e,.125,COL.sleeve);ul(e,Wr,.1,COL.sleeve);ub(Wr,.09,.09,.09,COL.glove,7,3)}
+}
+
 /* ---------- подбор: рука тянется, хватает и убирает в рюкзак ---------- */
 const GRAB=.42;
 function pickTarget(asp){const w=pickPoint(),v=[w[0]-CAM.ex,w[1]-CAM.ey,w[2]-CAM.ez],dt3=b=>v[0]*b[0]+v[1]*b[1]+v[2]*b[2];
@@ -2277,7 +2370,7 @@ sx=Math.max(-hw*.62,Math.min(hw*.45,sx));sy=Math.max(-.44,Math.min(.14,sy));
 return[sx*D,sy*D+.015,-D]}
 
 /* открытая ладонь, которая сжимается; palm — центр ладони */
-function reachHand(p,close,elbow){const g=COL.glove,sk=COL.skin,wr=[p[0]-.014,p[1]-.004,p[2]+.062];
+function reachHand(p,close,elbow){const g=COL.glove,sk=COL.skin,wr=[p[0]-.014,p[1]-.004,p[2]+.062];elbow=tpArm(1,wr,elbow);
 const mid=mixV(wr,elbow,.3);
 limb(wr,mid,.062,sk,7);limb(wr,mixV(wr,mid,.35),.074,g,7);limb(mid,elbow,.108,COL.sleeve,7);limb(mid,mixV(mid,elbow,.1),.12,COL.cuff,7);
 wb(p[0],p[1],p[2]+.012,.092,.036,.095,g,7,1);
@@ -2504,7 +2597,7 @@ if(TF){const T_=TF.m,v=[side*.36-TF.ox,-.56-TF.oy,-.04-TF.oz],loc_=[T_[0]*v[0]+T
 if(under){wb(x,y-.032,z,.078,.034,.09,g,7,1);for(let i=0;i<4;i++){const fz=z-.032+i*.022;limb([x-.02*side,y-.036,fz],[x-.045*side,y-.002,fz],.022,g,7);limb([x-.045*side,y-.002,fz],[x-.032*side,y+.024,fz],.019,sk,7)}limb([x+.025*side,y-.03,z+.02],[x+.042*side,y+.018,z-.025],.024,sk,7)}
 else{wb(x+.028*side,y,z+.006,.04,.094,.07,g,7,1);for(let i=0;i<4;i++){const fy=y+.03-i*.022;limb([x+.03*side,fy,z-.025],[x-.004*side,fy-.004,z-.045],.023,g,7);limb([x-.004*side,fy-.004,z-.045],[x-.033*side,fy-.006,z-.018],.019,sk,7);wb(x+.047*side,fy+.002,z-.014,.013,.016,.018,g,7,3)}
 limb([x+.022*side,y+.036,z+.03],[x-.022*side,y+.052,z-.012],.026,sk,7)}
-const w0=under?[x+.012*side,y-.045,z+.035]:[x+.03*side,y-.025,z+.04],mid=[w0[0]+(elbow[0]-w0[0])*.28,w0[1]+(elbow[1]-w0[1])*.28,w0[2]+(elbow[2]-w0[2])*.28];
+const w0=under?[x+.012*side,y-.045,z+.035]:[x+.03*side,y-.025,z+.04];elbow=tpArm(side,w0,elbow);const mid=[w0[0]+(elbow[0]-w0[0])*.28,w0[1]+(elbow[1]-w0[1])*.28,w0[2]+(elbow[2]-w0[2])*.28];
 limb(w0,mid,.066,sk,7);limb([w0[0],w0[1],w0[2]],[w0[0]+(mid[0]-w0[0])*.4,w0[1]+(mid[1]-w0[1])*.4,w0[2]+(mid[2]-w0[2])*.4],.078,g,7);limb(mid,elbow,.11,COL.sleeve,7);limb(mid,[mid[0]+(elbow[0]-mid[0])*.12,mid[1]+(elbow[1]-mid[1])*.12,mid[2]+(elbow[2]-mid[2])*.12],.122,COL.cuff,7)}
 const bloody=()=>!NOHAND&&kills&&gore;
 const lhPos=(k,def)=>k.rig&&k.rig.lh?k.rig.lh:def;
@@ -2723,7 +2816,7 @@ seg(at(-.03,-30,R_+.004),at(.022,-30,R_+.004),.036,g);seg(at(-.036,-12,R_+.002),
 const t0=at(-.022,-62,R_+.012),t1=at(.016,-92,R_+.01),t2=at(.038,-134,R_+.002),t3=at(.052,-168,R_-.001);
 seg(at(-.036,-34,R_+.008),t0,.037,g);seg(t0,t1,.03,g);seg(t1,t2,.025,sk);seg(t2,t3,.021,sk);
 /* запястье, предплечье, рукав */
-const heel=at(-.038,-24,R_+.006),dir=nrm(elbow.map((v,i)=>v-heel[i])),along=l=>heel.map((v,i)=>v+dir[i]*l);
+const heel=at(-.038,-24,R_+.006);elbow=tpArm(side,heel,elbow);const dir=nrm(elbow.map((v,i)=>v-heel[i])),along=l=>heel.map((v,i)=>v+dir[i]*l);
 const len=Math.hypot(...elbow.map((v,i)=>v-heel[i])),w1=along(.04),m1=along(Math.max(.1,len*.34));
 seg(at(-.008,-32,R_+.006),heel,.05,g);limb(heel,w1,.058,g,7);limb(along(.028),along(.05),.064,COL.tape,7);limb(w1,m1,.062,sk,7);limb(along((.04+len*.34)/2),m1,.074,sk,7);limb(m1,elbow,.104,COL.sleeve,7);limb(m1,along(Math.max(.1,len*.34)+.028),.115,COL.cuff,7)}
 /* ---------- HUD ---------- */
