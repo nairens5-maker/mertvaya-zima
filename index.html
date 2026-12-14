@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Мёртвая зима — браузерная игра на выживание от первого и третьего лица. Без установки, на компьютере и телефоне.">
+<title>Мёртвая зима — браузерная игра на выживание</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#07090c">
+<link rel="canonical" href="https://nairens5-maker.github.io/mertvaya-zima/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Мёртвая зима — браузерная игра на выживание">
+<meta property="og:description" content="Заснеженный посёлок, заражённые, оружие и крафт. Играй бесплатно в браузере, на компьютере и телефоне.">
+<meta property="og:url" content="https://nairens5-maker.github.io/mertvaya-zima/">
+<meta property="og:image" content="https://nairens5-maker.github.io/mertvaya-zima/shot-menu.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Мёртвая зима","description":"Браузерная игра на выживание от первого и третьего лица в заснеженном посёлке.","url":"https://nairens5-maker.github.io/mertvaya-zima/","image":"https://nairens5-maker.github.io/mertvaya-zima/shot-menu.jpg","inLanguage":"ru","genre":["Выживание","Экшен"],"playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;700&display=swap">
+<style>
+/* Раскладка: тёмная ночная сцена, одна красная кнопка «Играть», остальное тише */
+:root{--bg:#07090c;--bg2:#0d1115;--panel:#12171c;--line:#262d33;--fg:#e4e1d8;--dim:#9aa09d;--blood:#b3141a;--blood2:#d4552b;--glow:#ffb35c;
+--disp:'Oswald','Arial Narrow',Impact,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);padding-block:0}
+.w{width:100%;max-width:1080px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;margin:0;text-wrap:balance;line-height:1.05}
+.eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--blood2);font-weight:600}
+
+/* шапка */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#07090ccc;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
+.logo{font-family:var(--disp);font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;font-size:18px}
+.logo b{color:var(--blood2);font-weight:700}
+nav{display:flex;gap:22px;align-items:center}
+nav a{text-decoration:none;color:var(--dim);font-size:14px}
+nav a:hover{color:var(--fg)}
+@media(max-width:620px){nav a.hide{display:none}}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:14px 30px;font-size:20px;background:var(--blood);color:#fff;border:2px solid #e0474a;box-shadow:0 0 28px #b3141a66;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{background:#c8191f;transform:translateY(-2px);box-shadow:0 0 40px #b3141a99}
+.btn:focus-visible,nav a:focus-visible,.shot:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+.btn.sm{font-size:14px;padding:8px 16px;box-shadow:none}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--fg);box-shadow:none}
+.btn.ghost:hover{border-color:var(--blood2);background:#ffffff08}
+
+/* заглавный экран */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:#05070a}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;opacity:.5}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05070af2 0%,#05070acc 45%,#05070a55 100%),linear-gradient(0deg,var(--bg),transparent 40%)}
+.hero .w{position:relative;z-index:2;padding-block:72px 80px}
+.hero h1{font-size:clamp(52px,12vw,128px);font-weight:700;color:#ece8dc;text-shadow:4px 4px 0 var(--blood),8px 10px 22px #000;line-height:.9;margin:14px 0 22px;transform:skewX(-4deg);transform-origin:left}
+.hero p.lead{max-width:34em;font-size:clamp(16px,2.4vw,19px);color:#c9cbc6;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.note{display:flex;flex-wrap:wrap;gap:8px 20px;margin:26px 0 0;padding:0;list-style:none;font-size:13px;color:var(--dim)}
+.note li::before{content:"";display:inline-block;width:6px;height:6px;background:var(--blood2);margin-right:8px;vertical-align:middle}
+
+section{padding-block:72px}
+section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.head{display:flex;flex-direction:column;gap:10px;margin-bottom:34px;max-width:36em}
+.head h2{font-size:clamp(30px,5vw,46px)}
+.head p{margin:0;color:var(--dim)}
+
+/* скриншоты */
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.shot{display:block;border:1px solid var(--line);background:#000;overflow:hidden;position:relative}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:844/390;object-fit:cover;transition:transform .4s}
+.shot:hover img{transform:scale(1.03)}
+.shot span{position:absolute;left:0;bottom:0;background:#05070acc;padding:5px 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+@media(max-width:620px){.shots{grid-template-columns:minmax(0,1fr)}}
+
+/* возможности */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.feat div{background:var(--bg);padding:26px 24px;min-width:0}
+.feat h3{font-size:21px;margin-bottom:8px;color:#efe9d8}
+.feat p{margin:0;color:var(--dim);font-size:15px}
+
+/* карты */
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.map{background:var(--panel);border:1px solid var(--line);padding:24px;min-width:0}
+.map h3{font-size:28px;margin:6px 0 10px}
+.map p{margin:0 0 14px;color:var(--dim);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.tags li{font-size:12px;background:#2a1e18;border:1px solid #5b3a2a;color:#e0b48a;padding:2px 9px;letter-spacing:.04em}
+
+/* управление */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.card{border:1px solid var(--line);background:var(--panel);padding:22px 24px;min-width:0}
+.card h3{font-size:22px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{width:46%;padding-right:12px;white-space:nowrap}
+td:last-child{color:var(--dim)}
+@media(max-width:480px){td:first-child{white-space:normal}}
+kbd{font-family:var(--body);font-size:12px;font-weight:600;background:#1c2329;border:1px solid #38424a;border-bottom-width:2px;padding:1px 7px;border-radius:3px;margin-right:3px}
+
+.final{text-align:center;padding-block:96px}
+.final h2{font-size:clamp(34px,6vw,60px);margin-bottom:14px}
+.final p{margin:0 auto 30px;max-width:30em;color:var(--dim)}
+footer{border-top:1px solid var(--line);padding-block:26px;font-size:13px;color:var(--dim)}
+footer .w{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="w">
+    <a class="logo" href="#top">Мёртвая <b>зима</b></a>
+    <nav>
+      <a class="hide" href="#maps">Карты</a>
+      <a class="hide" href="#controls">Управление</a>
+      <a class="btn sm" href="game.html">Играть</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <img class="bg" src="shot-menu.jpg" alt="">
+    <div class="w">
+      <div class="eyebrow">Россия · После катастрофы</div>
+      <h1>Мёртвая<br>зима</h1>
+      <p class="lead">Посёлок занесло снегом, а по улицам бродят заражённые. Ищи еду и воду, грейся у огня, мастери оружие и переживи как можно больше ночей.</p>
+      <div class="cta">
+        <a class="btn" href="game.html">Играть сейчас</a>
+        <a class="btn ghost" href="#controls">Как управлять</a>
+      </div>
+      <ul class="note">
+        <li>Бесплатно, без регистрации</li>
+        <li>Запускается в браузере</li>
+        <li>ПК и телефон</li>
+        <li>Сохранение прогресса на устройстве</li>
+      </ul>
+    </div>
+  </div>
+
+  <section>
+    <div class="w">
+      <div class="head">
+        <div class="eyebrow">Что внутри</div>
+        <h2>Холод, голод и заражённые</h2>
+      </div>
+      <div class="shots">
+        <a class="shot" href="game.html"><img src="shot-game1.jpg" alt="Вид от первого лица на заснеженной улице" loading="lazy"><span>Заснеженная дорога</span></a>
+        <a class="shot" href="game.html"><img src="shot-maps.jpg" alt="Выбор карты в главном меню" loading="lazy"><span>Выбор карты</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="w">
+      <div class="head">
+        <div class="eyebrow">Особенности</div>
+        <h2>Выживание без поблажек</h2>
+      </div>
+      <div class="feat">
+        <div><h3>Вид от 1 и 3 лица</h3><p>Переключай камеру клавишей <kbd>V</kbd>. Персонаж анимирован: шаг, бег, присед, ползком.</p></div>
+        <div><h3>Реалистичное оружие</h3><p>Отдача, баллистика, разные прицелы. Перезарядка, патроны и состояние оружия имеют значение.</p></div>
+        <div><h3>Огромный мир</h3><p>Деревни, трасса, военная база, глубокое озеро и заброшенный подземный бункер.</p></div>
+        <div><h3>Нужды героя</h3><p>Сытость, вода, тепло и силы. Ночью мороз опасен не меньше заражённых.</p></div>
+        <div><h3>Крафт и рюкзаки</h3><p>Верстак, склад, рюкзаки разной ёмкости. Собирай то, что поможет дожить до утра.</p></div>
+        <div><h3>Жестокие бои</h3><p>Укусы, кровь, повреждённые конечности. Заражённые без ноги ползут. Режим можно отключить в меню.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="maps">
+    <div class="w">
+      <div class="head">
+        <div class="eyebrow">Карты</div>
+        <h2>Выбери, где начать</h2>
+        <p>Карту, место старта и сложность выбирают в главном меню перед новой игрой.</p>
+      </div>
+      <div class="maps">
+        <div class="map"><div class="eyebrow">Весь край</div><h3>Большой мир</h3><p>Полная карта: несколько деревень, озеро, бункер и военная база. Можно начать в центре посёлка, в деревнях или на берегу озера.</p>
+          <ul class="tags"><li>500 × 430 м</li><li>Озеро</li><li>Бункер</li><li>Военная база</li><li>Машины</li></ul></div>
+        <div class="map"><div class="eyebrow">Быстрая игра</div><h3>Посёлок</h3><p>Компактная карта с плотной застройкой. Заражённые встречаются чаще, лут ближе. Подходит для коротких забегов.</p>
+          <ul class="tags"><li>280 × 280 м</li><li>Плотная застройка</li><li>Военная база</li><li>Машины</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="controls">
+    <div class="w">
+      <div class="head">
+        <div class="eyebrow">Управление</div>
+        <h2>Как играть</h2>
+      </div>
+      <div class="ctl">
+        <div class="card"><h3>Компьютер</h3>
+          <table>
+            <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>ходьба</td></tr>
+            <tr><td><kbd>Shift</kbd></td><td>бег</td></tr>
+            <tr><td><kbd>Пробел</kbd></td><td>прыжок</td></tr>
+            <tr><td><kbd>Z</kbd> / <kbd>X</kbd></td><td>присесть / лечь</td></tr>
+            <tr><td><kbd>E</kbd></td><td>взять, открыть дверь, сесть в машину</td></tr>
+            <tr><td><kbd>R</kbd></td><td>перезарядить</td></tr>
+            <tr><td><kbd>1</kbd>–<kbd>6</kbd></td><td>выбор оружия</td></tr>
+            <tr><td><kbd>C</kbd> / <kbd>I</kbd></td><td>крафт / рюкзак</td></tr>
+            <tr><td><kbd>V</kbd></td><td>вид от 1 и 3 лица</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>пауза и меню</td></tr>
+          </table></div>
+        <div class="card"><h3>Телефон</h3>
+          <table>
+            <tr><td>Левый джойстик</td><td>ходьба</td></tr>
+            <tr><td>Правая часть экрана</td><td>обзор</td></tr>
+            <tr><td>Кнопки на экране</td><td>удар, выстрел, прицел, прыжок, присесть</td></tr>
+            <tr><td>Кнопка «Вид»</td><td>камера от третьего лица</td></tr>
+            <tr><td>Рюкзак, крафт, карта</td><td>кнопки в углах экрана</td></tr>
+          </table>
+          <p style="margin:14px 0 0;font-size:14px;color:var(--dim)">Лучше играть в горизонтальном положении. Графику можно снизить в настройках, если игра идёт медленно.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="w">
+      <h2>Ночь уже наступает</h2>
+      <p>Игра запускается за несколько секунд. Прогресс сохраняется автоматически, поэтому можно вернуться позже и нажать «Продолжить».</p>
+      <a class="btn" href="game.html">Играть сейчас</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="w">
+    <span>Мёртвая зима · браузерная игра на выживание</span>
+    <span>18+ · Игра содержит насилие и расчленёнку</span>
+  </div>
+</footer>
+</body>
+</html>
