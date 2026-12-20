@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nairens5-maker.github.io/mertvaya-zima/sitemap.xml
